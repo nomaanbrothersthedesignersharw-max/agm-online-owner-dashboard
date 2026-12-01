@@ -1,15 +1,15 @@
 {
-  "name": "Showroom Inventory & CRM",
-  "short_name": "Inventory CRM",
-  "description": "Showroom Inventory, Matrix, 100k Customer History & Business Intelligence — Powered by Alif Growth Media",
+  "name": "Groom's Gallery — Executive Owner Dashboard",
+  "short_name": "Groom's Gallery",
+  "description": "Live Executive BI, Profit Analytics, Expenses & Inventory Intelligence — Powered by Alif Growth Media",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "landscape",
   "background_color": "#0A0A0A",
-  "theme_color": "#FFFFFF",
+  "theme_color": "#0A0A0A",
+  "orientation": "any",
   "icons": [
     {
-      "src": "/assets/erp_icon.png",
+      "src": "/assets/alif-growth-media-logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
