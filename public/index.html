@@ -1148,8 +1148,9 @@
 <!-- ==================== MODALS ==================== -->
 <div class="modal-overlay" id="modal-add-staff" onclick="if(event.target===this)closeModal('modal-add-staff')">
     <div class="modal-box">
-        <div class="modal-head"><span class="modal-title">Add Staff Member</span><button class="modal-close" onclick="closeModal('modal-add-staff')">&times;</button></div>
+        <div class="modal-head"><span class="modal-title" id="modal-staff-title">Add Staff Member</span><button class="modal-close" onclick="closeModal('modal-add-staff')">&times;</button></div>
         <form onsubmit="submitAddStaff(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="hidden" id="st-id" value="" />
             <div class="field"><label>Full Name</label><input id="st-name" class="input" required /></div>
             <div class="field"><label>Role</label><input id="st-role" class="input" value="Sales Executive" /></div>
             <div class="field"><label>Mobile Number</label><input id="st-phone" class="input mono" placeholder="10-digit number" /></div>
@@ -1161,13 +1162,14 @@
 
 <div class="modal-overlay" id="modal-add-expense" onclick="if(event.target===this)closeModal('modal-add-expense')">
     <div class="modal-box">
-        <div class="modal-head"><span class="modal-title">Log Shop Expense</span><button class="modal-close" onclick="closeModal('modal-add-expense')">&times;</button></div>
+        <div class="modal-head"><span class="modal-title" id="modal-exp-title">Log Shop Expense</span><button class="modal-close" onclick="closeModal('modal-add-expense')">&times;</button></div>
         <form onsubmit="submitAddExpense(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="hidden" id="ex-id" value="" />
             <div class="field"><label>Description</label><input id="ex-title" class="input" placeholder="e.g. Electricity Bill" required /></div>
             <div class="field"><label>Category</label>
                 <select id="ex-cat" class="select">
                     <option>Shop Maintenance</option><option>Rent</option><option>Electricity</option>
-                    <option>Tea &amp; Refreshments</option><option>Packaging</option><option>Marketing</option><option>Other</option>
+                    <option>Tea &amp; Refreshments</option><option>Packaging</option><option>Marketing</option><option>Staff Salary</option><option>Other</option>
                 </select>
             </div>
             <div class="field"><label>Amount (₹)</label><input id="ex-amount" type="number" min="1" step="0.01" class="input mono" required /></div>
@@ -1182,8 +1184,9 @@
 
 <div class="modal-overlay" id="modal-add-payable" onclick="if(event.target===this)closeModal('modal-add-payable')">
     <div class="modal-box">
-        <div class="modal-head"><span class="modal-title">Add Dealer Invoice</span><button class="modal-close" onclick="closeModal('modal-add-payable')">&times;</button></div>
+        <div class="modal-head"><span class="modal-title" id="modal-pb-title">Add Dealer Invoice</span><button class="modal-close" onclick="closeModal('modal-add-payable')">&times;</button></div>
         <form onsubmit="submitAddPayable(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="hidden" id="pb-id" value="" />
             <div class="field"><label>Dealer / Supplier Name</label><input id="pb-supplier" class="input" required /></div>
             <div class="field"><label>Invoice Number</label><input id="pb-inv" class="input mono" placeholder="Optional" /></div>
             <div class="field"><label>Items Summary</label><input id="pb-summary" class="input" placeholder="e.g. Sherwani & Kurtas lot" /></div>
@@ -1250,7 +1253,12 @@
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+        if (id === "modal-add-staff") { document.getElementById("st-id").value = ""; document.getElementById("modal-staff-title").textContent = "Add Staff Member"; }
+        if (id === "modal-add-expense") { document.getElementById("ex-id").value = ""; document.getElementById("modal-exp-title").textContent = "Log Shop Expense"; }
+        if (id === "modal-add-payable") { document.getElementById("pb-id").value = ""; document.getElementById("modal-pb-title").textContent = "Add Dealer Invoice"; }
+    }
 
     function toggleMobileSidebar(force) {
         const sb = document.getElementById("sidebar");
@@ -1567,13 +1575,43 @@
                     ${fmtINR(s.net_payable)}
                     <div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${s.payable_days || 0}d • ${s.paid_status}</div>
                 </td>
-                <td data-label="Action" style="text-align:right;">
-                    ${s.paid_status === "PAID"
-                        ? '<span class="badge badge-green">Paid</span>'
-                        : `<button class="btn btn-sm btn-dark" data-pay-staff-id="${s.id}" data-pay-staff-name="${esc(s.full_name)}" data-pay-staff-amt="${Number(s.net_payable || 0)}" data-pay-staff-month="${esc(s.month)}" onclick="handlePayStaffBtn(this)">Pay Salary</button>`}
+                <td data-label="Action" style="text-align:right;white-space:nowrap;">
+                    <div style="display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                        ${s.paid_status === "PAID"
+                            ? '<span class="badge badge-green">Paid</span>'
+                            : `<button class="btn btn-sm btn-dark" data-pay-staff-id="${s.id}" data-pay-staff-name="${esc(s.full_name)}" data-pay-staff-amt="${Number(s.net_payable || 0)}" data-pay-staff-month="${esc(s.month)}" onclick="handlePayStaffBtn(this)">Pay</button>`}
+                        <button class="btn btn-sm" onclick="openEditStaff(${s.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="delStaff(${s.id})">Del</button>
+                    </div>
                 </td>
             </tr>
         `).join("");
+    }
+
+    function openEditStaff(id) {
+        const list = (STATE.finance && STATE.finance.staff) || [];
+        const s = list.find((x) => Number(x.id) === Number(id));
+        if (!s) return;
+        document.getElementById("modal-staff-title").textContent = "Edit Staff Member";
+        document.getElementById("st-id").value = s.id;
+        document.getElementById("st-name").value = s.full_name || "";
+        document.getElementById("st-role").value = s.role || "";
+        document.getElementById("st-phone").value = s.phone || "";
+        document.getElementById("st-salary").value = Number(s.monthly_salary || 0);
+        openModal("modal-add-staff");
+    }
+
+    async function delStaff(id) {
+        if (!confirm("Delete this staff member and their attendance records?")) return;
+        try {
+            const res = await apiFetch("/api/finance?action=deleteStaff", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+            });
+            if (res && res.ok) { toast("Staff member deleted."); await refreshAllData(); }
+            else toast((res && res.error) || "Could not delete staff.");
+        } catch (ex) { toast(ex.message || "Network error."); }
     }
 
     async function handlePayStaffBtn(btn) {
@@ -1615,11 +1653,14 @@
         e.preventDefault();
         const btn = e.target.querySelector('button[type="submit"]');
         if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        const editId = Number(document.getElementById("st-id").value || 0);
+        const action = editId ? "editStaff" : "addStaff";
         try {
-            const res = await apiFetch("/api/finance?action=addStaff", {
+            const res = await apiFetch(`/api/finance?action=${action}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    id: editId || undefined,
                     full_name: document.getElementById("st-name").value,
                     role: document.getElementById("st-role").value,
                     phone: document.getElementById("st-phone").value,
@@ -1628,11 +1669,13 @@
             });
             if (res && res.ok) {
                 e.target.reset();
+                document.getElementById("st-id").value = "";
+                document.getElementById("modal-staff-title").textContent = "Add Staff Member";
                 closeModal("modal-add-staff");
-                toast("Staff member added.");
+                toast(editId ? "Staff member updated." : "Staff member added.");
                 await refreshAllData();
             } else {
-                toast((res && res.error) || "Could not add staff.");
+                toast((res && res.error) || "Could not save staff.");
             }
         } catch (ex) { toast(ex.message || "Network error."); }
         finally { if (btn) { btn.disabled = false; btn.textContent = "Save Staff"; } }
@@ -1668,22 +1711,43 @@
                 </td>
                 <td data-label="Status"><span class="badge ${x.status === "PAID" ? "badge-green" : "badge-amber"}">${esc(x.status)}</span></td>
                 <td data-label="Amount" class="mono" style="text-align:right;font-weight:800;">${fmtINR(x.amount)}</td>
-                <td data-label="Action" style="text-align:right;">
-                    ${x.status !== "PAID" ? `<button class="btn btn-sm btn-green" onclick="markExpPaid(${x.id})">Mark Paid</button>` : `<button class="btn btn-sm btn-danger" onclick="delExp(${x.id})">Delete</button>`}
+                <td data-label="Action" style="text-align:right;white-space:nowrap;">
+                    <div style="display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                        ${x.status !== "PAID" ? `<button class="btn btn-sm btn-green" onclick="markExpPaid(${x.id})">Paid</button>` : ""}
+                        <button class="btn btn-sm" onclick="openEditExpense(${x.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="delExp(${x.id})">Del</button>
+                    </div>
                 </td>
             </tr>
         `).join("");
+    }
+
+    function openEditExpense(id) {
+        const all = (STATE.finance && STATE.finance.expenses) || [];
+        const x = all.find((r) => Number(r.id) === Number(id));
+        if (!x) return;
+        document.getElementById("modal-exp-title").textContent = "Edit Expense";
+        document.getElementById("ex-id").value = x.id;
+        document.getElementById("ex-title").value = x.title || "";
+        document.getElementById("ex-cat").value = x.category || "Shop Maintenance";
+        document.getElementById("ex-amount").value = Number(x.amount || 0);
+        document.getElementById("ex-status").value = x.status || "PAID";
+        document.getElementById("ex-mode").value = x.payment_mode || "Cash";
+        openModal("modal-add-expense");
     }
 
     async function submitAddExpense(e) {
         e.preventDefault();
         const btn = e.target.querySelector('button[type="submit"]');
         if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        const editId = Number(document.getElementById("ex-id").value || 0);
+        const action = editId ? "editExpense" : "addExpense";
         try {
-            const res = await apiFetch("/api/finance?action=addExpense", {
+            const res = await apiFetch(`/api/finance?action=${action}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    id: editId || undefined,
                     title: document.getElementById("ex-title").value,
                     category: document.getElementById("ex-cat").value,
                     amount: Number(document.getElementById("ex-amount").value || 0),
@@ -1693,8 +1757,10 @@
             });
             if (res && res.ok) {
                 e.target.reset();
+                document.getElementById("ex-id").value = "";
+                document.getElementById("modal-exp-title").textContent = "Log Shop Expense";
                 closeModal("modal-add-expense");
-                toast("Expense saved.");
+                toast(editId ? "Expense updated." : "Expense saved.");
                 await refreshAllData();
             } else {
                 toast((res && res.error) || "Could not save expense.");
@@ -1744,13 +1810,45 @@
                 <td data-label="Total" class="mono">${fmtINR(p.grand_total)}</td>
                 <td data-label="Balance" class="mono" style="font-weight:800;color:${Number(p.balance_pending) > 0 ? "var(--red)" : "var(--green)"};">${fmtINR(p.balance_pending)}</td>
                 <td data-label="Status"><span class="badge ${p.payment_status === "PAID" ? "badge-green" : "badge-amber"}">${esc(p.payment_status || "PENDING")}</span></td>
-                <td data-label="Action" style="text-align:right;">
-                    ${p.payment_status !== "PAID"
-                        ? `<button class="btn btn-sm btn-dark" data-dealer-id="${p.id}" data-dealer-name="${esc(p.supplier_name)}" data-dealer-bal="${Number(p.balance_pending || 0)}" onclick="handleDealerPayBtn(this)">Pay</button>`
-                        : '<span style="font-size:0.78rem;color:var(--text-muted);">Settled</span>'}
+                <td data-label="Action" style="text-align:right;white-space:nowrap;">
+                    <div style="display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                        ${p.payment_status !== "PAID"
+                            ? `<button class="btn btn-sm btn-dark" data-dealer-id="${p.id}" data-dealer-name="${esc(p.supplier_name)}" data-dealer-bal="${Number(p.balance_pending || 0)}" onclick="handleDealerPayBtn(this)">Pay</button>`
+                            : ""}
+                        <button class="btn btn-sm" onclick="openEditPayable(${p.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="delPayable(${p.id})">Del</button>
+                    </div>
                 </td>
             </tr>
         `).join("");
+    }
+
+    function openEditPayable(id) {
+        const list = (STATE.finance && STATE.finance.payables) || [];
+        const p = list.find((x) => Number(x.id) === Number(id));
+        if (!p) return;
+        document.getElementById("modal-pb-title").textContent = "Edit Dealer Invoice";
+        document.getElementById("pb-id").value = p.id;
+        document.getElementById("pb-supplier").value = p.supplier_name || "";
+        document.getElementById("pb-inv").value = p.invoice_no || "";
+        document.getElementById("pb-summary").value = p.garment_summary || "";
+        document.getElementById("pb-total").value = Number(p.grand_total || 0);
+        document.getElementById("pb-paid").value = Number(p.paid_amount || 0);
+        document.getElementById("pb-due").value = p.due_date ? String(p.due_date).slice(0, 10) : "";
+        openModal("modal-add-payable");
+    }
+
+    async function delPayable(id) {
+        if (!confirm("Delete this dealer invoice?")) return;
+        try {
+            const res = await apiFetch("/api/finance?action=deletePayable", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+            });
+            if (res && res.ok) { toast("Dealer invoice deleted."); await refreshAllData(); }
+            else toast((res && res.error) || "Could not delete invoice.");
+        } catch (ex) { toast(ex.message || "Network error."); }
     }
 
     function handleDealerPayBtn(btn) {
@@ -1761,11 +1859,14 @@
         e.preventDefault();
         const btn = e.target.querySelector('button[type="submit"]');
         if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        const editId = Number(document.getElementById("pb-id").value || 0);
+        const action = editId ? "editPayable" : "addPayable";
         try {
-            const res = await apiFetch("/api/finance?action=addPayable", {
+            const res = await apiFetch(`/api/finance?action=${action}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    id: editId || undefined,
                     supplier_name: document.getElementById("pb-supplier").value,
                     invoice_no: document.getElementById("pb-inv").value,
                     garment_summary: document.getElementById("pb-summary").value,
@@ -1776,11 +1877,13 @@
             });
             if (res && res.ok) {
                 e.target.reset();
+                document.getElementById("pb-id").value = "";
+                document.getElementById("modal-pb-title").textContent = "Add Dealer Invoice";
                 closeModal("modal-add-payable");
-                toast("Dealer invoice added.");
+                toast(editId ? "Dealer invoice updated." : "Dealer invoice added.");
                 await refreshAllData();
             } else {
-                toast((res && res.error) || "Could not add dealer invoice.");
+                toast((res && res.error) || "Could not save dealer invoice.");
             }
         } catch (ex) { toast(ex.message || "Network error."); }
         finally { if (btn) { btn.disabled = false; btn.textContent = "Save Invoice"; } }

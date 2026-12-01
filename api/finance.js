@@ -304,6 +304,53 @@ module.exports = async function handler(req, res) {
                 return res.status(200).json({ ok: true });
             }
 
+            if (action === "editStaff") {
+                const id = Number(body.id || 0);
+                const fullName = String(body.full_name || "").trim();
+                const role = String(body.role || "Sales Executive").trim();
+                const phone = String(body.phone || "").trim();
+                const salary = Math.max(0, Number(body.monthly_salary || 0));
+                if (!id || !fullName) return res.status(400).json({ ok: false, error: "Valid staff ID and name required." });
+                await queryWrite(
+                    "UPDATE staff_members SET full_name=$1, role=$2, phone=$3, monthly_salary=$4 WHERE id=$5",
+                    [fullName, role, phone, salary, id]
+                );
+                return res.status(200).json({ ok: true });
+            }
+
+            if (action === "editExpense") {
+                const id = Number(body.id || 0);
+                const title = String(body.title || "").trim();
+                const category = String(body.category || "Shop Maintenance").trim();
+                const amount = Number(body.amount || 0);
+                const status = String(body.status || "PAID").toUpperCase() === "PENDING" ? "PENDING" : "PAID";
+                const mode = String(body.payment_mode || "Cash");
+                if (!id || !title || amount <= 0) return res.status(400).json({ ok: false, error: "Valid ID, title, and amount required." });
+                await queryWrite(
+                    "UPDATE shop_expenses SET title=$1, category=$2, amount=$3, status=$4, payment_mode=$5, paid_at=CASE WHEN $4='PAID' THEN COALESCE(paid_at, NOW()) ELSE NULL END WHERE id=$6",
+                    [title, category, amount, status, mode, id]
+                );
+                return res.status(200).json({ ok: true });
+            }
+
+            if (action === "editPayable") {
+                const id = Number(body.id || 0);
+                const supplier = String(body.supplier_name || "").trim();
+                const invNo = String(body.invoice_no || "").trim();
+                const summaryTxt = String(body.garment_summary || "").trim();
+                const totalAmt = Math.max(0, Number(body.grand_total || 0));
+                const paidAmt = Math.max(0, Number(body.paid_amount || 0));
+                const dueDate = body.due_date ? String(body.due_date).slice(0, 10) : null;
+                if (!id || !supplier || totalAmt <= 0) return res.status(400).json({ ok: false, error: "Valid ID, dealer name, and total required." });
+                const bal = +Math.max(0, totalAmt - paidAmt).toFixed(2);
+                const st = bal <= 0 ? "PAID" : (paidAmt > 0 ? "PARTIAL" : "PENDING");
+                await queryWrite(
+                    "UPDATE purchase_bills SET supplier_name=$1, invoice_no=$2, garment_summary=$3, grand_total=$4, paid_amount=$5, balance_pending=$6, payment_status=$7, due_date=$8::date WHERE id=$9",
+                    [supplier, invNo, summaryTxt, totalAmt, paidAmt, bal, st, dueDate, id]
+                );
+                return res.status(200).json({ ok: true });
+            }
+
             if (action === "addPayable") {
                 const supplier = String(body.supplier_name || "").trim();
                 const invNo = String(body.invoice_no || "").trim();
