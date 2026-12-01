@@ -2,115 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0A0A0A" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Groom's Gallery" />
+<meta name="apple-mobile-web-app-title" content="Owner Suite" />
 <link rel="manifest" href="/manifest.json" />
-<link rel="icon" type="image/png" href="/assets/app_icon.png" />
 <title>Groom's Gallery — AGM Online Owner Dashboard</title>
 <style>
     :root {
         --bg-app: #F8FAFC;
         --bg-card: #FFFFFF;
         --bg-sidebar: #0A0A0A;
-        --bg-sidebar-hover: #171717;
+        --bg-sidebar-hover: #18181B;
         --text-main: #0F172A;
         --text-secondary: #475569;
         --text-muted: #64748B;
         --border: #E2E8F0;
         --border-strong: #CBD5E1;
-        --accent: #2563EB;
+        --accent: #0A0A0A;
+        --blue: #2563EB;
         --green: #16A34A;
         --green-bg: #DCFCE7;
         --amber: #D97706;
         --amber-bg: #FEF3C7;
         --red: #DC2626;
         --red-bg: #FEE2E2;
-        --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-        --font-mono: "Cascadia Code", "Consolas", "SF Mono", monospace;
+        --radius: 12px;
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: "Cascadia Code", "SF Mono", Consolas, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
-        height: 100%;
+        min-height: 100dvh;
         font-family: var(--font-sans);
         background: var(--bg-app);
         color: var(--text-main);
         font-variant-numeric: tabular-nums;
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
     }
     .mono { font-family: var(--font-mono); }
 
-    /* LOGIN SCREEN */
+    /* ============================================================
+       1. MINIMALIST ZERO-LOGO LOGIN SCREEN
+    ============================================================ */
     #login-screen {
         position: fixed;
         inset: 0;
+        min-height: 100dvh;
         background: #0A0A0A;
         z-index: 9000;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 24px 18px;
     }
     .login-card {
         width: 100%;
-        max-width: 390px;
+        max-width: 380px;
         background: #FFFFFF;
-        border-radius: 14px;
-        padding: 28px 26px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        border-radius: 16px;
+        padding: 32px 28px 26px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 20px;
     }
-    .login-brand {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+    .login-head {
         text-align: center;
-        gap: 8px;
-    }
-    .login-brand img {
-        height: 46px;
-        width: auto;
-        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
     }
     .login-title {
-        font-size: 1.25rem;
-        font-weight: 900;
+        font-size: 1.3rem;
+        font-weight: 800;
         color: #0A0A0A;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.4px;
     }
     .login-sub {
-        font-size: 0.8rem;
+        font-size: 0.86rem;
         color: var(--text-muted);
+        font-weight: 500;
     }
     .login-err {
         display: none;
         background: var(--red-bg);
         color: var(--red);
         border: 1px solid #FECACA;
-        border-radius: 7px;
-        padding: 8px 10px;
-        font-size: 0.8rem;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.82rem;
         font-weight: 600;
         text-align: center;
     }
-
-    /* APP SHELL (EXACT DESKTOP SUITE UI/UX) */
-    #app-shell {
-        display: none;
-        min-height: 100vh;
-        width: 100%;
+    .login-foot {
+        text-align: center;
+        padding-top: 14px;
+        border-top: 1px solid #F1F5F9;
+        font-size: 0.78rem;
+        color: var(--text-muted);
     }
+    .login-foot a {
+        color: #0A0A0A;
+        font-weight: 700;
+        text-decoration: underline;
+    }
+
+    /* ============================================================
+       2. APP SHELL & DESKTOP SIDEBAR
+    ============================================================ */
+    #app-shell { display: none; min-height: 100dvh; width: 100%; }
     #app-shell.unlocked { display: flex; }
 
-    /* LEFT SIDEBAR (#0A0A0A) */
     .sidebar {
-        width: 235px;
+        width: 240px;
         background: var(--bg-sidebar);
         color: #E2E8F0;
         display: flex;
@@ -118,52 +127,42 @@
         flex-shrink: 0;
         position: sticky;
         top: 0;
-        height: 100vh;
+        height: 100dvh;
         z-index: 400;
-        transition: transform 0.22s ease;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sidebar-brand {
-        padding: 16px 14px;
+        padding: 22px 18px 18px;
         border-bottom: 1px solid #1E293B;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .sidebar-brand img {
-        width: 34px;
-        height: 34px;
-        border-radius: 7px;
-        object-fit: contain;
-        background: #FFF;
-        padding: 2px;
     }
     .sidebar-brand-name {
-        font-size: 0.96rem;
+        font-size: 1.04rem;
         font-weight: 800;
         color: #FFFFFF;
-        line-height: 1.2;
+        letter-spacing: -0.2px;
     }
     .sidebar-brand-sub {
-        font-size: 0.68rem;
+        font-size: 0.7rem;
         color: #94A3B8;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.8px;
+        margin-top: 3px;
     }
     .sidebar-nav {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        padding: 12px 10px;
+        padding: 14px 10px;
         flex: 1;
         overflow-y: auto;
     }
     .nav-btn {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         width: 100%;
-        padding: 10px 12px;
-        border-radius: 7px;
+        padding: 11px 13px;
+        border-radius: 9px;
         border: none;
         background: transparent;
         color: #94A3B8;
@@ -175,64 +174,73 @@
         transition: all 0.14s ease;
     }
     .nav-btn:hover { background: var(--bg-sidebar-hover); color: #FFFFFF; }
-    .nav-btn.active { background: #FFFFFF; color: #0A0A0A; font-weight: 800; }
-    .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-btn.active { background: #FFFFFF; color: #0A0A0A; font-weight: 700; }
+    .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
     .sidebar-footer {
-        padding: 12px;
+        padding: 14px;
         border-top: 1px solid #1E293B;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
     }
     .btn-logout {
         width: 100%;
-        padding: 8px 10px;
-        border-radius: 6px;
-        border: 1px solid #334155;
-        background: #171717;
+        height: 38px;
+        border-radius: 8px;
+        border: 1px solid #27272A;
+        background: #18181B;
         color: #E2E8F0;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 700;
         cursor: pointer;
     }
-    .btn-logout:hover { background: #DC2626; border-color: #DC2626; color: #FFF; }
+    .btn-logout:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
 
-    /* MAIN AREA */
+    /* ============================================================
+       3. MAIN WORKSPACE & TOPBAR
+    ============================================================ */
     .main-col {
         flex: 1;
         min-width: 0;
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
+        min-height: 100dvh;
     }
     .topbar {
-        background: #FFFFFF;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--border);
-        padding: 10px 20px;
+        padding: 10px 24px;
+        height: 58px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
         position: sticky;
         top: 0;
         z-index: 300;
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .mobile-menu-btn {
         display: none;
-        width: 34px;
-        height: 34px;
-        border-radius: 6px;
-        border: 1px solid var(--border-strong);
-        background: #FFF;
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #FFFFFF;
         color: #0F172A;
-        font-size: 1.1rem;
         cursor: pointer;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
     }
-    .topbar-title { font-size: 1.02rem; font-weight: 800; color: var(--text-main); }
-    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-title {
+        font-size: 1.04rem;
+        font-weight: 800;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .sync-pill {
         display: inline-flex;
         align-items: center;
@@ -240,227 +248,284 @@
         background: #ECFDF5;
         color: #15803D;
         border: 1px solid #BBF7D0;
-        padding: 4px 10px;
+        padding: 5px 10px;
         border-radius: 999px;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 700;
+        white-space: nowrap;
     }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; }
 
     .content-wrap {
-        padding: 18px 20px 32px;
+        padding: 22px 24px 36px;
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        max-width: 1460px;
+        gap: 20px;
+        max-width: 1360px;
         width: 100%;
         margin: 0 auto;
     }
-    .view-pane { display: none; flex-direction: column; gap: 16px; }
+    .view-pane { display: none; flex-direction: column; gap: 20px; }
     .view-pane.active { display: flex; }
 
-    /* COMMON CONTROLS */
+    .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .page-head-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; }
+    .page-head-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ============================================================
+       4. CLEAN CONTROLS & FORM FIELDS
+    ============================================================ */
     .btn {
-        height: 34px;
-        padding: 0 13px;
-        border-radius: 6px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 8px;
         border: 1px solid var(--border-strong);
         background: #FFFFFF;
         color: var(--text-main);
         font-family: inherit;
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         font-weight: 700;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
+        white-space: nowrap;
+        transition: background 0.14s ease, border-color 0.14s ease;
     }
     .btn:hover { background: #F1F5F9; }
     .btn-dark { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
-    .btn-dark:hover { background: #262626; }
+    .btn-dark:hover { background: #27272A; }
     .btn-green { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
     .btn-green:hover { background: #15803D; }
     .btn-danger { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
     .btn-danger:hover { background: #DC2626; color: #FFFFFF; }
-    .btn-xs { height: 26px; padding: 0 8px; font-size: 0.74rem; }
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 0.78rem; }
+    .btn-icon { width: 38px; padding: 0; }
 
     .input, .select, .textarea {
-        height: 36px;
-        padding: 0 10px;
+        height: 40px;
+        padding: 0 12px;
         border: 1px solid var(--border-strong);
-        border-radius: 6px;
+        border-radius: 8px;
         background: #FFFFFF;
         color: var(--text-main);
         font-family: inherit;
-        font-size: 0.85rem;
+        font-size: 0.88rem;
         width: 100%;
+        outline: none;
+        transition: border-color 0.14s ease;
     }
-    .textarea { height: auto; padding: 8px 10px; resize: vertical; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px; }
+    .input:focus, .select:focus, .textarea:focus { border-color: #0A0A0A; }
+    .textarea { height: auto; padding: 10px 12px; resize: vertical; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
 
-    /* KPI GRID */
-    .kpi-grid {
+    /* ============================================================
+       5. ORGANIZED KPI TIERS & CARDS
+    ============================================================ */
+    .kpi-grid-4 {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
     }
     .kpi-grid-3 {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
+        gap: 14px;
     }
     .kpi-card {
         background: var(--bg-card);
         border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 14px 15px;
+        border-radius: var(--radius);
+        padding: 18px 18px 16px;
         display: flex;
         flex-direction: column;
-        gap: 5px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        gap: 6px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .kpi-label {
         font-size: 0.72rem;
-        font-weight: 800;
+        font-weight: 700;
         color: var(--text-muted);
         text-transform: uppercase;
-        letter-spacing: 0.4px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 4px;
+        letter-spacing: 0.5px;
     }
     .kpi-val {
-        font-size: 1.4rem;
-        font-weight: 900;
+        font-size: clamp(1.12rem, 2.2vw, 1.55rem);
+        font-weight: 800;
         color: var(--text-main);
         font-family: var(--font-mono);
-        letter-spacing: -0.4px;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
     }
-    .kpi-sub { font-size: 0.74rem; color: var(--text-secondary); }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .mini-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .mini-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .mini-k { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .mini-v { font-size: 0.96rem; font-weight: 800; font-family: var(--font-mono); color: var(--text-main); }
 
     .badge {
-        display: inline-block;
-        padding: 2px 7px;
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
         border-radius: 999px;
-        font-size: 0.7rem;
+        font-size: 0.71rem;
         font-weight: 700;
+        white-space: nowrap;
     }
     .badge-green { background: var(--green-bg); color: #15803D; }
     .badge-amber { background: var(--amber-bg); color: #B45309; }
     .badge-red { background: var(--red-bg); color: #B91C1C; }
     .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+    .badge-slate { background: #F1F5F9; color: #475569; }
 
-    /* PANELS & TABLES */
+    /* ============================================================
+       6. PANELS, CHARTS & TABLES
+    ============================================================ */
     .panel {
         background: var(--bg-card);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: var(--radius);
         overflow: hidden;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .panel-head {
-        padding: 11px 15px;
+        padding: 14px 18px;
         border-bottom: 1px solid var(--border);
-        background: #F8FAFC;
+        background: #FFFFFF;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 10px;
         flex-wrap: wrap;
     }
-    .panel-title { font-size: 0.88rem; font-weight: 800; color: var(--text-main); }
-    .split-grid {
-        display: grid;
-        grid-template-columns: 1.35fr 0.65fr;
-        gap: 14px;
-        align-items: stretch;
-    }
-    .split-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-    }
+    .panel-title { font-size: 0.94rem; font-weight: 800; color: var(--text-main); }
+    .panel-body { padding: 18px; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .split-main { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 16px; align-items: start; }
+
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
     th {
-        padding: 9px 12px;
+        padding: 11px 16px;
         background: #F8FAFC;
         color: var(--text-muted);
-        font-size: 0.7rem;
-        font-weight: 800;
+        font-size: 0.71rem;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.5px;
         border-bottom: 1px solid var(--border);
         white-space: nowrap;
     }
     td {
-        padding: 10px 12px;
+        padding: 13px 16px;
         border-bottom: 1px solid #F1F5F9;
         color: var(--text-main);
         vertical-align: middle;
     }
-    tr:hover td { background: #F8FAFC; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #F8FAFC; }
 
     /* SWIPEABLE BI CHART DECK */
-    .bi-swipe-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 9px 14px;
-        border-bottom: 1px solid var(--border);
-        background: #F8FAFC;
-        flex-wrap: wrap;
-    }
     .bi-tab-group {
         display: inline-flex;
-        background: #E2E8F0;
-        padding: 2px;
-        border-radius: 6px;
+        background: #F1F5F9;
+        padding: 3px;
+        border-radius: 8px;
         gap: 2px;
     }
     .bi-tab-pill {
         border: none;
         background: transparent;
         color: #475569;
-        font-size: 0.74rem;
+        font-size: 0.76rem;
         font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 5px;
+        padding: 6px 12px;
+        border-radius: 6px;
         cursor: pointer;
     }
     .bi-tab-pill.active { background: #0A0A0A; color: #FFFFFF; }
     .bi-swipe-viewport { overflow: hidden; cursor: grab; touch-action: pan-y; }
-    .bi-swipe-viewport:active { cursor: grabbing; }
     .bi-swipe-track {
         display: flex;
         width: 200%;
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .bi-swipe-track.dragging { transition: none; }
-    .bi-swipe-slide { width: 50%; flex-shrink: 0; padding: 10px 14px 6px; }
-    .bi-swipe-dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0 10px; }
+    .bi-swipe-slide { width: 50%; flex-shrink: 0; padding: 14px 18px 8px; }
+    .bi-swipe-dots { display: flex; justify-content: center; gap: 6px; padding: 6px 0 14px; }
     .bi-swipe-dot { width: 7px; height: 7px; border-radius: 999px; background: #CBD5E1; border: none; cursor: pointer; }
-    .bi-swipe-dot.active { width: 20px; background: #0A0A0A; }
+    .bi-swipe-dot.active { width: 22px; background: #0A0A0A; }
+    .chart-box { position: relative; height: 245px; width: 100%; }
+
+    /* FILTER CHIPS */
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: #FFFFFF;
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .chip.active { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
 
     /* ATTENDANCE PILLS */
+    .att-group { display: inline-flex; gap: 5px; }
     .att-pill {
-        width: 28px; height: 26px; border-radius: 5px; border: 1px solid #CBD5E1;
-        background: #FFFFFF; color: #475569; font-weight: 800; font-size: 0.74rem; cursor: pointer;
+        width: 32px; height: 30px; border-radius: 7px; border: 1px solid var(--border-strong);
+        background: #FFFFFF; color: #475569; font-weight: 800; font-size: 0.76rem; cursor: pointer;
     }
     .att-pill.active-P { background: #16A34A; color: #FFF; border-color: #16A34A; }
     .att-pill.active-H { background: #D97706; color: #FFF; border-color: #D97706; }
     .att-pill.active-A { background: #DC2626; color: #FFF; border-color: #DC2626; }
 
-    /* MODALS */
+    /* SETTINGS SECTION GROUPS */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .settings-divider {
+        grid-column: 1 / -1;
+        font-size: 0.74rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding-top: 8px;
+        border-top: 1px solid #F1F5F9;
+        margin-top: 4px;
+    }
+
+    /* ============================================================
+       7. MODALS (CENTERED DESKTOP -> BOTTOM SHEET ON MOBILE)
+    ============================================================ */
     .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.55);
+        background: rgba(15, 23, 42, 0.52);
         z-index: 8000;
         display: none;
         align-items: center;
@@ -470,86 +535,191 @@
     .modal-overlay.open { display: flex; }
     .modal-box {
         width: 100%;
-        max-width: 490px;
+        max-width: 480px;
+        max-height: 90dvh;
+        overflow-y: auto;
         background: #FFFFFF;
-        border-radius: 12px;
-        border: 1px solid var(--border-strong);
-        padding: 18px 20px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 22px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
+    }
+    .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 800; }
+    .modal-close {
+        width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+        background: #F8FAFC; color: var(--text-main); font-size: 1.1rem; cursor: pointer;
     }
 
     /* TOAST */
     #toast-host {
         position: fixed;
-        top: 62px;
+        top: 66px;
         right: 18px;
         z-index: 9500;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
+        max-width: calc(100vw - 36px);
     }
     .toast-item {
         background: #0A0A0A;
         color: #FFFFFF;
-        padding: 9px 14px;
-        border-radius: 8px;
-        font-size: 0.8rem;
+        padding: 11px 16px;
+        border-radius: 10px;
+        font-size: 0.82rem;
         font-weight: 700;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
 
-    /* FOOTER */
+    /* FOOTER (ZERO LOGO — CLEAN TEXT ATTRIBUTION) */
     .suite-footer {
         margin-top: auto;
-        padding: 16px 20px;
+        padding: 16px 24px;
         border-top: 1px solid var(--border);
         background: #FFFFFF;
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 10px;
-        font-size: 0.8rem;
+        gap: 8px;
+        font-size: 0.78rem;
         color: var(--text-muted);
     }
-    .agm-attrib {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-weight: 600;
-        color: var(--text-secondary);
-    }
-    .agm-attrib img { height: 20px; width: auto; border-radius: 3px; }
-    .agm-attrib a { color: #0A0A0A; font-weight: 800; text-decoration: underline; }
+    .suite-footer a { color: #0A0A0A; font-weight: 700; text-decoration: underline; }
 
-    /* RESPONSIVE */
+    /* MOBILE BOTTOM NAV BAR */
+    .mobile-bottom-nav {
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 380;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2px;
+    }
+    .bnav-btn {
+        border: none;
+        background: transparent;
+        color: #64748B;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 2px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 0.66rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .bnav-btn svg { width: 19px; height: 19px; }
+    .bnav-btn.active { color: #0A0A0A; background: #F1F5F9; font-weight: 800; }
+
     #mobile-backdrop {
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.45);
-        z-index: 350;
+        background: rgba(15, 23, 42, 0.48);
+        z-index: 390;
     }
     #mobile-backdrop.open { display: block; }
-    @media (max-width: 1200px) {
-        .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .split-grid { grid-template-columns: 1fr; }
+
+    /* ============================================================
+       8. FULL RESPONSIVE BREAKPOINTS (TABLET -> PHONE -> 320px)
+    ============================================================ */
+    @media (max-width: 1120px) {
+        .kpi-grid-4, .mini-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .split-main { grid-template-columns: 1fr; }
     }
     @media (max-width: 860px) {
         .sidebar {
             position: fixed;
-            left: 0;
-            top: 0;
-            bottom: 0;
+            left: 0; top: 0; bottom: 0;
             transform: translateX(-100%);
         }
         .sidebar.open { transform: translateX(0); }
         .mobile-menu-btn { display: inline-flex; }
-        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .kpi-grid-3, .split-2 { grid-template-columns: 1fr; }
+        .mobile-bottom-nav { display: grid; }
+        .sync-pill-text { display: none; }
+        .topbar { padding: 8px 14px; height: 54px; }
+        .content-wrap { padding: 14px 14px 20px; gap: 16px; }
+        .split-2, .kpi-grid-3, .settings-grid { grid-template-columns: 1fr; }
+        .suite-footer {
+            padding: 14px 16px calc(76px + env(safe-area-inset-bottom));
+            justify-content: center;
+            text-align: center;
+        }
+        /* Prevent iOS Safari auto-zoom & ensure comfortable 44px touch targets */
+        .input, .select, .textarea { font-size: 16px; height: 44px; }
+        .btn { height: 42px; }
+        .btn-sm { height: 36px; }
+        .att-pill { width: 38px; height: 36px; font-size: 0.82rem; }
+        .chart-box { height: 210px; }
+    }
+    @media (max-width: 680px) {
+        .kpi-card { padding: 14px; }
+        .kpi-val { font-size: clamp(1.05rem, 4.4vw, 1.32rem); }
+        .panel-head { padding: 12px 14px; }
+        .panel-body { padding: 14px; }
+        /* Mobile Card-Tables: Zero awkward horizontal scrolling! */
+        table.mobile-cards thead { display: none; }
+        table.mobile-cards, table.mobile-cards tbody, table.mobile-cards tr, table.mobile-cards td {
+            display: block; width: 100%;
+        }
+        table.mobile-cards tr {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        table.mobile-cards tr:last-child { border-bottom: none; }
+        table.mobile-cards td {
+            padding: 0;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        table.mobile-cards td::before {
+            content: attr(data-label);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+        table.mobile-cards td.m-full { justify-content: flex-start; flex-wrap: wrap; }
+        table.mobile-cards td.m-full::before { display: none; }
+        /* Bottom-Sheet Modals on Phones */
+        .modal-overlay { align-items: flex-end; padding: 0; }
+        .modal-box {
+            max-width: 100%;
+            border-radius: 18px 18px 0 0;
+            padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+        }
+    }
+    @media (max-width: 350px) {
+        .kpi-grid-4, .mini-strip { grid-template-columns: 1fr; }
     }
 </style>
 </head>
@@ -557,1062 +727,1145 @@
 
 <div id="toast-host"></div>
 
-<!-- 1. PRODUCTION OWNER PASSWORD LOGIN SCREEN (DEFAULT: 12340) -->
+<!-- 1. MINIMALIST ZERO-LOGO LOGIN SCREEN -->
 <div id="login-screen">
     <div class="login-card">
-        <div class="login-brand">
-            <img src="/assets/grooms_gallery_logo.png" alt="Groom's Gallery" onerror="this.style.display='none'" />
+        <div class="login-head">
             <div class="login-title" id="login-store-name">Groom's Gallery</div>
-            <div class="login-sub">Executive Owner Dashboard &bull; Live Neon Cloud</div>
+            <div class="login-sub">Enter Password to Login</div>
         </div>
         <div id="login-err" class="login-err"></div>
-        <form onsubmit="submitOwnerLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-                <label>Owner Password</label>
-                <input type="password" id="login-password" class="input mono" placeholder="Enter Owner Password" autocomplete="current-password" required autofocus />
-            </div>
-            <button type="submit" id="btn-login-submit" class="btn btn-dark" style="height:40px;font-size:0.9rem;">Sign In to Dashboard</button>
+        <form onsubmit="submitOwnerLogin(event)" style="display:flex;flex-direction:column;gap:14px;">
+            <input type="password" id="login-password" class="input mono" placeholder="Enter Password" autocomplete="current-password" required autofocus style="height:46px;font-size:16px;text-align:center;letter-spacing:2px;" />
+            <button type="submit" id="btn-login-submit" class="btn btn-dark" style="height:46px;font-size:0.95rem;width:100%;">Login</button>
         </form>
-        <div style="text-align:center;padding-top:10px;border-top:1px solid #F1F5F9;">
-            <span class="agm-attrib" style="font-size:0.76rem;">
-                <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
-                <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
-            </span>
+        <div class="login-foot">
+            Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a>
         </div>
     </div>
 </div>
 
-<!-- 2. EXECUTIVE OWNER SUITE SHELL -->
+<!-- MOBILE BACKDROP -->
 <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
 
+<!-- 2. CLEAN EXECUTIVE OWNER SUITE -->
 <div id="app-shell">
-    <!-- COLLAPSIBLE LEFT SIDEBAR -->
-    <aside class="sidebar" id="app-sidebar">
+    <!-- LEFT SIDEBAR (TEXT-ONLY BRANDING, ZERO LOGOS) -->
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <img src="/assets/grooms_gallery_logo.png" alt="Logo" onerror="this.src='/assets/app_icon.png'" />
-            <div>
-                <div class="sidebar-brand-name" id="sidebar-store-name">Groom's Gallery</div>
-                <div class="sidebar-brand-sub" id="sidebar-owner-sub">Owner Executive Suite</div>
-            </div>
+            <div class="sidebar-brand-name" id="sidebar-store-name">Groom's Gallery</div>
+            <div class="sidebar-brand-sub">Owner Dashboard</div>
         </div>
-
         <nav class="sidebar-nav">
-            <button type="button" class="nav-btn active" id="nav-overview" onclick="switchView('overview')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <button class="nav-btn active" data-view="overview" onclick="switchView('overview')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                 <span>Overview</span>
             </button>
-            <button type="button" class="nav-btn" id="nav-staff" onclick="switchView('staff')">
+            <button class="nav-btn" data-view="staff" onclick="switchView('staff')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Staff &amp; Attendance</span>
             </button>
-            <button type="button" class="nav-btn" id="nav-expenses" onclick="switchView('expenses')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                <span>Expenses &amp; Maintenance</span>
+            <button class="nav-btn" data-view="expenses" onclick="switchView('expenses')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Expenses</span>
             </button>
-            <button type="button" class="nav-btn" id="nav-dealers" onclick="switchView('dealers')">
+            <button class="nav-btn" data-view="dealers" onclick="switchView('dealers')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <span>Dealers Pending Invoices</span>
+                <span>Dealers &amp; Invoices</span>
             </button>
-            <button type="button" class="nav-btn" id="nav-settings" onclick="switchView('settings')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span>Business Settings</span>
+            <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
             </button>
         </nav>
-
         <div class="sidebar-footer">
-            <button type="button" class="btn-logout" onclick="logoutOwner()">Lock / Sign Out</button>
+            <button class="btn-logout" onclick="logoutOwner()">Sign Out</button>
         </div>
     </aside>
 
-    <!-- MAIN WORKSPACE -->
+    <!-- MAIN CONTENT COLUMN -->
     <div class="main-col">
         <header class="topbar">
             <div class="topbar-left">
-                <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar(true)">&#9776;</button>
-                <span class="topbar-title" id="topbar-view-title">Executive Overview</span>
+                <button class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="topbar-title" id="topbar-title">Overview</div>
             </div>
             <div class="topbar-right">
-                <select id="ceo-period-select" class="select" style="width:auto;height:30px;font-size:0.78rem;font-weight:700;" onchange="onCeoPeriodChange()">
-                    <option value="today">Today</option>
-                    <option value="week">Last 7 Days</option>
-                    <option value="month">This Month</option>
-                    <option value="all" selected>All Time</option>
-                    <option value="custom">Custom</option>
-                </select>
-                <input type="date" id="ceo-start-date" class="input" style="display:none;width:125px;height:30px;font-size:0.74rem;" onchange="refreshAllData()" />
-                <input type="date" id="ceo-end-date" class="input" style="display:none;width:125px;height:30px;font-size:0.74rem;" onchange="refreshAllData()" />
-                <div class="sync-pill">
+                <span class="sync-pill" id="sync-status-pill" title="Live Neon Cloud Sync">
                     <span class="sync-dot"></span>
-                    <span id="sync-status-text">Neon Live</span>
-                </div>
-                <button type="button" class="btn btn-xs btn-dark" onclick="refreshAllData(true)">Refresh</button>
+                    <span class="sync-pill-text">Live Sync</span>
+                </span>
+                <select id="period-select" class="select" style="width:auto;height:36px;font-size:0.8rem;padding:0 10px;" onchange="refreshAllData()">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">7 Days</option>
+                    <option value="month">This Month</option>
+                </select>
+                <button class="btn btn-icon" style="height:36px;width:36px;" onclick="refreshAllData(true)" title="Refresh Data" aria-label="Refresh">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                </button>
             </div>
         </header>
 
         <main class="content-wrap">
-            <!-- VIEW 1: OVERVIEW -->
+            <!-- ==================== VIEW 1: OVERVIEW ==================== -->
             <section id="view-overview" class="view-pane active">
-                <div class="kpi-grid">
+                <!-- Primary 4 Executive KPIs -->
+                <div class="kpi-grid-4">
                     <div class="kpi-card">
-                        <div class="kpi-label"><span>Sales Revenue</span><span class="badge badge-green" id="kpi-bills-badge">0 Bills</span></div>
-                        <div class="kpi-val" id="kpi-sales-val">&#8377;0.00</div>
-                        <div class="kpi-sub" id="kpi-sales-sub">Period: All Time</div>
+                        <div class="kpi-label">Net Revenue</div>
+                        <div class="kpi-val" id="kpi-sales-val">₹0</div>
+                        <div class="kpi-sub" id="kpi-sales-sub">0 bills collected</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label"><span>Gross Profit</span><span class="badge badge-blue" id="kpi-gross-margin">0%</span></div>
-                        <div class="kpi-val" id="kpi-gross-val" style="color:#2563EB;">&#8377;0.00</div>
-                        <div class="kpi-sub" id="kpi-gross-sub">Price &#8722; Cost</div>
+                        <div class="kpi-label">Gross Profit</div>
+                        <div class="kpi-val" id="kpi-gross-val" style="color:var(--green);">₹0</div>
+                        <div class="kpi-sub" id="kpi-gross-sub">0% margin after discount</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label"><span>Total Expenses</span><span class="badge badge-amber" id="kpi-exp-due-badge">&#8377;0 Due</span></div>
-                        <div class="kpi-val" id="kpi-exp-val" style="color:#D97706;">&#8377;0.00</div>
-                        <div class="kpi-sub" id="kpi-exp-sub">Pending: 0</div>
+                        <div class="kpi-label">Net Profit</div>
+                        <div class="kpi-val" id="kpi-net-val">₹0</div>
+                        <div class="kpi-sub" id="kpi-net-sub">After all shop expenses</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label"><span>Net Profit</span><span class="badge badge-green" id="kpi-net-margin">0%</span></div>
-                        <div class="kpi-val" id="kpi-net-val" style="color:#16A34A;">&#8377;0.00</div>
-                        <div class="kpi-sub" id="kpi-net-sub">Profit &#8722; Expenses</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label"><span>Stock Value</span><span class="badge badge-amber" id="kpi-stock-units">0 Units</span></div>
-                        <div class="kpi-val" id="kpi-stock-val">&#8377;0.00</div>
-                        <div class="kpi-sub" id="kpi-stock-skus">0 Active SKUs</div>
-                    </div>
-                    <div class="kpi-card" style="cursor:pointer;" onclick="switchView('staff')">
-                        <div class="kpi-label"><span>Staff Today</span><span class="badge badge-green">Live</span></div>
-                        <div class="kpi-val" id="kpi-staff-today" style="color:#16A34A;">0 / 0</div>
-                        <div class="kpi-sub">Click to mark P / H / A</div>
+                        <div class="kpi-label">Total Expenses</div>
+                        <div class="kpi-val" id="kpi-exp-val" style="color:var(--red);">₹0</div>
+                        <div class="kpi-sub" id="kpi-exp-sub">0 pending bills</div>
                     </div>
                 </div>
 
-                <!-- SWIPEABLE DUAL BI CHART DECK + LIVE TILL -->
-                <div class="split-grid">
-                    <div class="panel" id="onl-bi-swipe-deck">
-                        <div class="bi-swipe-header">
-                            <div class="bi-tab-group">
-                                <button type="button" class="bi-tab-pill active" id="onl-bi-tab-0" onclick="switchBiSlide(0)">Sales Velocity</button>
-                                <button type="button" class="bi-tab-pill" id="onl-bi-tab-1" onclick="switchBiSlide(1)">Profit vs. Expenses</button>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:5px;">
-                                <span style="font-size:0.72rem;color:#64748B;font-weight:600;">Swipe &#8596;</span>
-                                <button type="button" class="btn btn-xs" onclick="switchBiSlide(0)">&#8249;</button>
-                                <button type="button" class="btn btn-xs" onclick="switchBiSlide(1)">&#8250;</button>
+                <!-- Secondary Quick Status Strip -->
+                <div class="mini-strip">
+                    <div class="mini-card">
+                        <span class="mini-k">Today's Sales</span>
+                        <span class="mini-v" id="mini-today-sales">₹0</span>
+                    </div>
+                    <div class="mini-card">
+                        <span class="mini-k">Staff Present</span>
+                        <span class="mini-v" id="mini-staff-present">0 / 0</span>
+                    </div>
+                    <div class="mini-card">
+                        <span class="mini-k">Dealers Due</span>
+                        <span class="mini-v" id="mini-dealers-due" style="color:var(--amber);">₹0</span>
+                    </div>
+                    <div class="mini-card">
+                        <span class="mini-k">Low Stock SKUs</span>
+                        <span class="mini-v" id="mini-low-stock">0</span>
+                    </div>
+                </div>
+
+                <!-- Analytics & Payment Mix -->
+                <div class="split-main">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <span class="panel-title">Sales &amp; Profit Analytics</span>
+                            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                                <div class="bi-tab-group">
+                                    <button class="bi-tab-pill active" id="tab-bi-0" onclick="setBiSlide(0)">Revenue &amp; Profit</button>
+                                    <button class="bi-tab-pill" id="tab-bi-1" onclick="setBiSlide(1)">Categories</button>
+                                </div>
+                                <select id="bi-range-select" class="select" style="width:auto;height:32px;font-size:0.76rem;padding:0 8px;" onchange="loadBiCharts()">
+                                    <option value="daily">30 Days</option>
+                                    <option value="monthly">12 Months</option>
+                                    <option value="yearly">5 Years</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="bi-swipe-viewport" id="onl-bi-swipe-viewport">
-                            <div class="bi-swipe-track" id="onl-bi-swipe-track">
-                                <div class="bi-swipe-slide">
-                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                                        <strong style="font-size:0.84rem;">Sales Velocity Studio</strong>
-                                        <div style="display:flex;gap:5px;">
-                                            <select id="bi-range" class="select" style="width:auto;height:26px;font-size:0.74rem;" onchange="loadBiCharts()">
-                                                <option value="daily">Daily</option>
-                                                <option value="monthly">Monthly</option>
-                                                <option value="yearly">Yearly</option>
-                                            </select>
-                                            <select id="bi-type" class="select" style="width:auto;height:26px;font-size:0.74rem;" onchange="renderBiCharts()">
-                                                <option value="line">Line</option>
-                                                <option value="bar">Bar</option>
-                                                <option value="pie">Pie (Category)</option>
-                                                <option value="doughnut">Doughnut (Pay)</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div style="height:235px;position:relative;"><canvas id="chart-sales"></canvas></div>
-                                </div>
-                                <div class="bi-swipe-slide">
-                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                                        <strong style="font-size:0.84rem;">Profit vs. Expenses (Movable)</strong>
-                                        <div style="display:flex;gap:5px;align-items:center;">
-                                            <button type="button" class="btn btn-xs" onclick="panProfit(-1)">&#9664;</button>
-                                            <input type="range" id="profit-slider" min="0" max="0" value="0" oninput="onProfitSlide(this.value)" style="width:74px;" />
-                                            <button type="button" class="btn btn-xs" onclick="panProfit(1)">&#9654;</button>
-                                            <select id="profit-type" class="select" style="width:auto;height:26px;font-size:0.74rem;" onchange="renderBiCharts()">
-                                                <option value="bar">Bar</option>
-                                                <option value="line">Area Line</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div style="height:235px;position:relative;"><canvas id="chart-profit"></canvas></div>
-                                </div>
+                        <div class="bi-swipe-viewport" id="bi-swipe-viewport">
+                            <div class="bi-swipe-track" id="bi-swipe-track">
+                                <div class="bi-swipe-slide"><div class="chart-box"><canvas id="chart-rev-profit"></canvas></div></div>
+                                <div class="bi-swipe-slide"><div class="chart-box"><canvas id="chart-cat-mix"></canvas></div></div>
                             </div>
                         </div>
                         <div class="bi-swipe-dots">
-                            <button type="button" class="bi-swipe-dot active" id="onl-bi-dot-0" onclick="switchBiSlide(0)"></button>
-                            <button type="button" class="bi-swipe-dot" id="onl-bi-dot-1" onclick="switchBiSlide(1)"></button>
+                            <button class="bi-swipe-dot active" id="dot-bi-0" onclick="setBiSlide(0)" aria-label="Slide 1"></button>
+                            <button class="bi-swipe-dot" id="dot-bi-1" onclick="setBiSlide(1)" aria-label="Slide 2"></button>
                         </div>
                     </div>
 
-                    <!-- LIVE TILL + FAST MOVERS -->
-                    <div class="panel" style="display:flex;flex-direction:column;">
-                        <div class="panel-head"><span class="panel-title">Live Till &amp; Collections</span><span class="badge badge-green">Real-Time</span></div>
-                        <div style="padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;">
-                            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;"><span>Cash in Register</span><strong class="mono" id="till-cash">&#8377;0.00</strong></div>
-                            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;"><span>UPI / QR Digital</span><strong class="mono" id="till-upi">&#8377;0.00</strong></div>
-                            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;"><span>Card Swipes</span><strong class="mono" id="till-card">&#8377;0.00</strong></div>
-                            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.95rem;"><span>Total Collected</span><strong class="mono" style="color:#16A34A;" id="till-total">&#8377;0.00</strong></div>
-                            <div style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);">
-                                <div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Category Stock Summary</div>
-                                <div id="cat-fast-list" style="display:flex;flex-direction:column;gap:5px;max-height:105px;overflow-y:auto;font-size:0.8rem;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RECENT BILLS + LOW STOCK -->
-                <div class="split-grid">
                     <div class="panel">
-                        <div class="panel-head"><span class="panel-title">Live Showroom Bills &amp; Receipts</span><span class="badge badge-blue" id="bills-count-tag">0 Invoices</span></div>
-                        <div class="table-wrap" style="max-height:320px;">
-                            <table>
-                                <thead><tr><th>Bill No</th><th>Date</th><th>Customer</th><th>Mode</th><th style="text-align:right;">Total</th></tr></thead>
-                                <tbody id="overview-bills-tbody"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Loading live bills...</td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="panel">
-                        <div class="panel-head"><span class="panel-title">Critical Low-Stock Alerts</span><span class="badge badge-red" id="low-stock-tag">0 Alerts</span></div>
-                        <div class="table-wrap" style="max-height:320px;">
-                            <table>
-                                <thead><tr><th>SKU / Garment</th><th>Size</th><th style="text-align:right;">Left</th></tr></thead>
-                                <tbody id="overview-low-tbody"><tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">All garments well stocked.</td></tr></tbody>
-                            </table>
+                        <div class="panel-head"><span class="panel-title">Payment Modes</span></div>
+                        <div class="panel-body" id="payment-mix-list" style="display:flex;flex-direction:column;gap:12px;">
+                            <div style="color:var(--text-muted);font-size:0.84rem;">Loading payment mix...</div>
                         </div>
                     </div>
                 </div>
-            </section>
 
-            <!-- VIEW 2: STAFF & ATTENDANCE -->
-            <section id="view-staff" class="view-pane">
-                <div class="panel">
-                    <div class="panel-head">
-                        <span class="panel-title">Add New Staff Member</span>
-                        <span class="badge badge-green" id="staff-present-pill">Present Today: 0 / 0</span>
-                    </div>
-                    <div style="padding:12px 15px;display:grid;grid-template-columns:1.2fr 1fr 1fr 0.8fr auto;gap:8px;align-items:end;">
-                        <div class="field"><label>Full Name</label><input type="text" id="new-staff-name" class="input" placeholder="e.g. Imran Khan" /></div>
-                        <div class="field"><label>Role</label><input type="text" id="new-staff-role" class="input" placeholder="Sales / Tailor" value="Sales Executive" /></div>
-                        <div class="field"><label>WhatsApp Phone</label><input type="text" id="new-staff-phone" class="input mono" placeholder="10-digit mobile" /></div>
-                        <div class="field"><label>Salary (&#8377;/mo)</label><input type="number" id="new-staff-sal" class="input mono" placeholder="15000" /></div>
-                        <button type="button" class="btn btn-dark" onclick="addStaffOnline()">+ Add Staff</button>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-head">
-                        <span class="panel-title">Daily Attendance (1-Click P / H / A) &amp; Month-End Payroll</span>
-                        <span class="badge badge-blue" id="staff-count-tag">0 Active</span>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Staff Member</th>
-                                    <th>Today (1-Click)</th>
-                                    <th>This Month</th>
-                                    <th style="text-align:right;">Net Payable</th>
-                                    <th>Salary &amp; WhatsApp</th>
-                                    <th style="text-align:right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="staff-tbody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">Loading staff...</td></tr></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VIEW 3: EXPENSES & MAINTENANCE -->
-            <section id="view-expenses" class="view-pane">
-                <div class="kpi-grid-3">
-                    <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-val" id="exp-sum-total">&#8377;0.00</div></div>
-                    <div class="kpi-card"><div class="kpi-label">Paid Expenses</div><div class="kpi-val" style="color:#16A34A;" id="exp-sum-paid">&#8377;0.00</div></div>
-                    <div class="kpi-card"><div class="kpi-label">Pending Expenses</div><div class="kpi-val" style="color:#DC2626;" id="exp-sum-pending">&#8377;0.00</div></div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-head"><span class="panel-title">Add Shop Maintenance / Expense</span></div>
-                    <div style="padding:12px 15px;display:grid;grid-template-columns:1.4fr 1fr 0.8fr 0.8fr 0.8fr auto;gap:8px;align-items:end;">
-                        <div class="field"><label>Title / Description</label><input type="text" id="exp-title" class="input" placeholder="Electricity bill, Tea, Rent..." /></div>
-                        <div class="field"><label>Category</label>
-                            <select id="exp-cat" class="select">
-                                <option value="Shop Maintenance">Shop Maintenance</option>
-                                <option value="Shop Rent">Shop Rent</option>
-                                <option value="Electricity & Utilities">Electricity &amp; Utilities</option>
-                                <option value="Staff Salary">Staff Salary</option>
-                                <option value="Tailoring & Alteration">Tailoring &amp; Alteration</option>
-                                <option value="Packaging & Bags">Packaging &amp; Bags</option>
-                                <option value="Tea / Hospitality">Tea / Hospitality</option>
-                                <option value="Marketing & Ads">Marketing &amp; Ads</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
-                        <div class="field"><label>Amount (&#8377;)</label><input type="number" id="exp-amt" class="input mono" placeholder="0" /></div>
-                        <div class="field"><label>Mode</label><select id="exp-mode" class="select"><option value="Cash">Cash</option><option value="Online">Online</option></select></div>
-                        <div class="field"><label>Status</label><select id="exp-status" class="select"><option value="PAID">Paid</option><option value="PENDING">Pending</option></select></div>
-                        <button type="button" class="btn btn-dark" onclick="addExpenseOnline()">+ Add</button>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-head"><span class="panel-title">Shop Expenses &amp; Salary Ledger</span><span class="badge badge-blue" id="exp-count-tag">0 Records</span></div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead><tr><th>Date</th><th>Title &amp; Category</th><th>Mode</th><th style="text-align:right;">Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
-                            <tbody id="expenses-tbody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">Loading expenses...</td></tr></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VIEW 4: DEALERS & PENDING INVOICES -->
-            <section id="view-dealers" class="view-pane">
-                <div class="kpi-grid-3">
-                    <div class="kpi-card"><div class="kpi-label">Total Dealer Invoices</div><div class="kpi-val" id="dlr-sum-total">&#8377;0.00</div></div>
-                    <div class="kpi-card"><div class="kpi-label">Total Paid to Dealers</div><div class="kpi-val" style="color:#16A34A;" id="dlr-sum-paid">&#8377;0.00</div></div>
-                    <div class="kpi-card"><div class="kpi-label">Total Balance Pending</div><div class="kpi-val" style="color:#DC2626;" id="dlr-sum-pending">&#8377;0.00</div></div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-head"><span class="panel-title">Add Dealer / Wholesale Pending Invoice</span></div>
-                    <div style="padding:12px 15px;display:grid;grid-template-columns:1.2fr 0.8fr 1.2fr 0.8fr 0.8fr 0.9fr auto;gap:8px;align-items:end;">
-                        <div class="field"><label>Dealer / Shop Name *</label><input type="text" id="dlr-name" class="input" placeholder="e.g. Surat Silk House" /></div>
-                        <div class="field"><label>Invoice No</label><input type="text" id="dlr-inv" class="input mono" placeholder="INV-884" /></div>
-                        <div class="field"><label>Garments / Fabrics</label><input type="text" id="dlr-summary" class="input" placeholder="12 Sherwanis / 5 Thaans" /></div>
-                        <div class="field"><label>Total Bill (&#8377;) *</label><input type="number" id="dlr-total" class="input mono" placeholder="50000" /></div>
-                        <div class="field"><label>Paid Now (&#8377;)</label><input type="number" id="dlr-paid" class="input mono" value="0" /></div>
-                        <div class="field"><label>Due Date</label><input type="date" id="dlr-due" class="input" /></div>
-                        <button type="button" class="btn btn-dark" onclick="addDealerBillOnline()">+ Add Bill</button>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-head"><span class="panel-title">Dealers &amp; Wholesale Pending Invoices</span><span class="badge badge-amber" id="dlr-count-tag">0 Invoices</span></div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead><tr><th>Dealer &amp; Invoice</th><th>Items Summary</th><th style="text-align:right;">Total</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Pending</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
-                            <tbody id="dealers-tbody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted);">Loading dealer invoices...</td></tr></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VIEW 5: BUSINESS SETTINGS & PASSWORD -->
-            <section id="view-settings" class="view-pane">
+                <!-- Recent Bills & Low Stock -->
                 <div class="split-2">
                     <div class="panel">
                         <div class="panel-head">
-                            <span class="panel-title">Business &amp; Owner Profile (Synced to Neon)</span>
-                            <button type="button" class="btn btn-xs btn-dark" onclick="saveBusinessSettingsOnline()">Save Business Profile</button>
+                            <span class="panel-title">Recent Bills</span>
+                            <span class="badge badge-slate" id="recent-bills-count">0 bills</span>
                         </div>
-                        <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                            <div class="field"><label>Business / Showroom Name</label><input type="text" id="set-store-name" class="input" placeholder="Groom's Gallery" /></div>
-                            <div class="field"><label>Owner Full Name</label><input type="text" id="set-owner-name" class="input" placeholder="Owner Name" /></div>
-                            <div class="field"><label>Primary Mobile Number</label><input type="text" id="set-phone" class="input mono" placeholder="+91 ..." /></div>
-                            <div class="field"><label>Alternate Phone</label><input type="text" id="set-alt-phone" class="input mono" placeholder="Optional" /></div>
-                            <div class="field"><label>Business Email</label><input type="email" id="set-email" class="input" placeholder="owner@showroom.com" /></div>
-                            <div class="field"><label>GSTIN Number</label><input type="text" id="set-gstin" class="input mono" placeholder="Optional" /></div>
-                            <div class="field" style="grid-column:span 2;"><label>Showroom Address Line 1</label><input type="text" id="set-addr1" class="input" /></div>
-                            <div class="field"><label>Address Line 2 / Landmark</label><input type="text" id="set-addr2" class="input" /></div>
-                            <div class="field"><label>City</label><input type="text" id="set-city" class="input" /></div>
-                            <div class="field"><label>Website URL</label><input type="text" id="set-website" class="input" placeholder="https://..." /></div>
-                            <div class="field"><label>Instagram URL</label><input type="text" id="set-instagram" class="input" placeholder="https://instagram.com/..." /></div>
-                            <div class="field"><label>Facebook URL</label><input type="text" id="set-facebook" class="input" placeholder="https://facebook.com/..." /></div>
-                            <div class="field"><label>Google Review Link</label><input type="text" id="set-google" class="input" placeholder="https://g.page/..." /></div>
-                            <div class="field" style="grid-column:span 2;"><label>Receipt Footer Message</label><textarea id="set-footer" class="textarea" rows="2"></textarea></div>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead>
+                                    <tr><th>Bill #</th><th>Customer</th><th>Mode</th><th style="text-align:right;">Total</th></tr>
+                                </thead>
+                                <tbody id="recent-bills-tbody">
+                                    <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">Loading bills...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    <div style="display:flex;flex-direction:column;gap:14px;">
-                        <div class="panel">
-                            <div class="panel-head"><span class="panel-title">Change Dashboard Login Password</span><span class="badge badge-blue">Secured</span></div>
-                            <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-                                <div class="field"><label>Current Password</label><input type="password" id="pwd-current" class="input mono" placeholder="Default: 12340" /></div>
-                                <div class="field"><label>New Password (min 4 chars)</label><input type="password" id="pwd-new" class="input mono" placeholder="Enter new password" /></div>
-                                <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm" class="input mono" placeholder="Re-enter new password" /></div>
-                                <button type="button" class="btn btn-dark" onclick="changeDashboardPassword()">Update Password</button>
-                            </div>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <span class="panel-title">Low Stock Alerts</span>
+                            <span class="badge badge-amber" id="low-stock-badge">0 items</span>
                         </div>
-
-                        <div class="panel">
-                            <div class="panel-head"><span class="panel-title">Neon Cloud Database Status</span><span class="badge badge-green" id="set-db-badge">Checking...</span></div>
-                            <div style="padding:16px;font-size:0.84rem;color:var(--text-secondary);line-height:1.55;" id="set-db-details">
-                                Checking live Neon PostgreSQL connection...
-                            </div>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead>
+                                    <tr><th>Item</th><th>Size</th><th style="text-align:right;">Stock</th></tr>
+                                </thead>
+                                <tbody id="low-stock-tbody">
+                                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">All items well stocked.</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 2: STAFF & ATTENDANCE ==================== -->
+            <section id="view-staff" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Staff &amp; Attendance</div>
+                        <div class="page-head-sub">Mark daily attendance and manage monthly salaries</div>
+                    </div>
+                    <button class="btn btn-dark" onclick="openModal('modal-add-staff')">+ Add Staff</button>
+                </div>
+                <div class="kpi-grid-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Active Staff</div>
+                        <div class="kpi-val" id="staff-kpi-total">0</div>
+                        <div class="kpi-sub">Showroom team members</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Present Today</div>
+                        <div class="kpi-val" id="staff-kpi-present" style="color:var(--green);">0</div>
+                        <div class="kpi-sub">Marked Present or Half-Day</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Monthly Payroll</div>
+                        <div class="kpi-val" id="staff-kpi-payroll">₹0</div>
+                        <div class="kpi-sub">Estimated payable this month</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Team Roster</span></div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead>
+                                <tr><th>Staff Member</th><th>Salary / Mo</th><th>Today</th><th>Payable</th><th style="text-align:right;">Action</th></tr>
+                            </thead>
+                            <tbody id="staff-tbody">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No staff members yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 3: EXPENSES ==================== -->
+            <section id="view-expenses" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Expenses &amp; Maintenance</div>
+                        <div class="page-head-sub">Track rent, utilities, salaries, and daily showroom costs</div>
+                    </div>
+                    <button class="btn btn-dark" onclick="openModal('modal-add-expense')">+ Log Expense</button>
+                </div>
+                <div class="kpi-grid-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Expenses</div>
+                        <div class="kpi-val" id="exp-kpi-total">₹0</div>
+                        <div class="kpi-sub">All recorded entries</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Paid Out</div>
+                        <div class="kpi-val" id="exp-kpi-paid" style="color:var(--green);">₹0</div>
+                        <div class="kpi-sub">Settled expenses</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Pending</div>
+                        <div class="kpi-val" id="exp-kpi-pending" style="color:var(--amber);">₹0</div>
+                        <div class="kpi-sub">Awaiting payment</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <span class="panel-title">Expense Ledger</span>
+                        <div class="chip-row">
+                            <button class="chip active" onclick="filterExpenses('ALL', this)">All</button>
+                            <button class="chip" onclick="filterExpenses('PAID', this)">Paid</button>
+                            <button class="chip" onclick="filterExpenses('PENDING', this)">Pending</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead>
+                                <tr><th>Date</th><th>Title &amp; Category</th><th>Status</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Action</th></tr>
+                            </thead>
+                            <tbody id="expenses-tbody">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No expenses recorded.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 4: DEALERS & PENDING INVOICES ==================== -->
+            <section id="view-dealers" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Dealers &amp; Pending Invoices</div>
+                        <div class="page-head-sub">Monitor wholesale supplier bills and record settlements</div>
+                    </div>
+                    <button class="btn btn-dark" onclick="openModal('modal-add-payable')">+ Add Invoice</button>
+                </div>
+                <div class="kpi-grid-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Pending Due</div>
+                        <div class="kpi-val" id="dealer-kpi-due" style="color:var(--red);">₹0</div>
+                        <div class="kpi-sub">Outstanding balance</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Open Invoices</div>
+                        <div class="kpi-val" id="dealer-kpi-open">0</div>
+                        <div class="kpi-sub">Pending or partial</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Settled</div>
+                        <div class="kpi-val" id="dealer-kpi-paid" style="color:var(--green);">₹0</div>
+                        <div class="kpi-sub">Paid to dealers</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Supplier Payables</span></div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead>
+                                <tr><th>Dealer &amp; Invoice</th><th>Total</th><th>Balance Due</th><th>Status</th><th style="text-align:right;">Action</th></tr>
+                            </thead>
+                            <tbody id="dealers-tbody">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No dealer invoices recorded.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 5: BUSINESS SETTINGS ==================== -->
+            <section id="view-settings" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Business Settings</div>
+                        <div class="page-head-sub">Manage store identity, contact details, and owner login password</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Business Profile</span></div>
+                    <form class="panel-body" onsubmit="saveBusinessProfile(event)" style="display:flex;flex-direction:column;gap:16px;">
+                        <div class="settings-grid">
+                            <div class="field"><label>Business Name</label><input id="set-store-name" class="input" required /></div>
+                            <div class="field"><label>Owner Name</label><input id="set-owner-name" class="input" placeholder="Full Name" /></div>
+                            <div class="field"><label>Primary Phone</label><input id="set-phone" class="input mono" placeholder="+91 ..." /></div>
+                            <div class="field"><label>Alternate Phone</label><input id="set-alt-phone" class="input mono" placeholder="Optional" /></div>
+                            <div class="field"><label>Business Email</label><input id="set-email" type="email" class="input" placeholder="store@domain.com" /></div>
+                            <div class="field"><label>GSTIN</label><input id="set-gstin" class="input mono" placeholder="Optional" /></div>
+
+                            <div class="settings-divider">Address &amp; Location</div>
+                            <div class="field"><label>Address Line 1</label><input id="set-addr1" class="input" /></div>
+                            <div class="field"><label>Address Line 2</label><input id="set-addr2" class="input" /></div>
+                            <div class="field"><label>City / State</label><input id="set-city" class="input" /></div>
+                            <div class="field"><label>Website URL</label><input id="set-website" class="input" placeholder="https://..." /></div>
+
+                            <div class="settings-divider">Social &amp; Receipt Links</div>
+                            <div class="field"><label>Instagram URL</label><input id="set-insta" class="input" placeholder="https://instagram.com/..." /></div>
+                            <div class="field"><label>Facebook URL</label><input id="set-fb" class="input" placeholder="https://facebook.com/..." /></div>
+                            <div class="field"><label>Google Review Link</label><input id="set-google" class="input" placeholder="https://g.page/..." /></div>
+                            <div class="field"><label>Receipt Footer Note</label><input id="set-footer" class="input" placeholder="Thank you for shopping with us!" /></div>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button type="submit" class="btn btn-dark">Save Business Profile</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Security &amp; Login Password</span></div>
+                    <form class="panel-body" onsubmit="changeOwnerPassword(event)" style="display:flex;flex-direction:column;gap:14px;max-width:460px;">
+                        <div class="field"><label>Current Password</label><input type="password" id="pwd-current" class="input mono" required /></div>
+                        <div class="field"><label>New Password</label><input type="password" id="pwd-new" class="input mono" minlength="4" required /></div>
+                        <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm" class="input mono" minlength="4" required /></div>
+                        <div>
+                            <button type="submit" class="btn btn-dark">Update Password</button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>
 
-        <!-- POWERED BY ALIF GROWTH MEDIA FOOTER -->
+        <!-- CLEAN TEXT-ONLY FOOTER -->
         <footer class="suite-footer">
-            <span id="footer-store-copy">Groom's Gallery &copy; 2026 &mdash; Executive Owner Suite</span>
-            <span class="agm-attrib">
-                <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
-                <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
-            </span>
+            <span id="footer-store-copy">Groom's Gallery &bull; Live Cloud Dashboard</span>
+            <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
         </footer>
     </div>
 </div>
 
-<!-- SALARY PAY RECEIPT MODAL -->
-<div id="modal-staff-pay" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-staff-pay')">
+<!-- STICKY MOBILE BOTTOM NAVIGATION BAR -->
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+    <button class="bnav-btn active" data-view="overview" onclick="switchView('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Overview</span>
+    </button>
+    <button class="bnav-btn" data-view="staff" onclick="switchView('staff')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Staff</span>
+    </button>
+    <button class="bnav-btn" data-view="expenses" onclick="switchView('expenses')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Expenses</span>
+    </button>
+    <button class="bnav-btn" data-view="dealers" onclick="switchView('dealers')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Dealers</span>
+    </button>
+    <button class="bnav-btn" data-view="settings" onclick="switchView('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+    </button>
+</nav>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-overlay" id="modal-add-staff" onclick="if(event.target===this)closeModal('modal-add-staff')">
     <div class="modal-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:1rem;">Month-End Salary Receipt</strong>
-            <button type="button" class="btn btn-xs" onclick="closeModal('modal-staff-pay')">&times;</button>
-        </div>
-        <div id="staff-pay-receipt-box" style="background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.85rem;line-height:1.6;"></div>
-        <div style="display:flex;gap:8px;">
-            <select id="onl-pay-mode" class="select" style="flex:1;"><option value="Cash">Cash</option><option value="Online">Online (UPI)</option></select>
-            <button type="button" class="btn" onclick="window.print()">Print PDF</button>
-        </div>
-        <button type="button" id="btn-confirm-staff-pay" class="btn btn-green" style="height:40px;font-size:0.88rem;" onclick="confirmStaffPayOnline()">
-            Mark Paid &amp; Send Receipt on WhatsApp
-        </button>
+        <div class="modal-head"><span class="modal-title">Add Staff Member</span><button class="modal-close" onclick="closeModal('modal-add-staff')">&times;</button></div>
+        <form onsubmit="submitAddStaff(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field"><label>Full Name</label><input id="st-name" class="input" required /></div>
+            <div class="field"><label>Role</label><input id="st-role" class="input" value="Sales Executive" /></div>
+            <div class="field"><label>Mobile Number</label><input id="st-phone" class="input mono" placeholder="10-digit number" /></div>
+            <div class="field"><label>Monthly Salary (₹)</label><input id="st-salary" type="number" min="0" class="input mono" required /></div>
+            <button type="submit" class="btn btn-dark" style="width:100%;">Save Staff</button>
+        </form>
     </div>
 </div>
 
-<!-- BILL DETAIL MODAL -->
-<div id="modal-bill-detail" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-bill-detail')">
-    <div class="modal-box" style="max-width:540px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong id="modal-bill-title" style="font-size:1rem;">Invoice Details</strong>
-            <button type="button" class="btn btn-xs" onclick="closeModal('modal-bill-detail')">&times;</button>
-        </div>
-        <div id="modal-bill-meta" style="font-size:0.83rem;color:var(--text-secondary);"></div>
-        <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px;">
-            <table>
-                <thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr></thead>
-                <tbody id="modal-bill-items"></tbody>
-            </table>
-        </div>
-        <div id="modal-bill-total" class="mono" style="text-align:right;font-weight:900;font-size:1.05rem;"></div>
+<div class="modal-overlay" id="modal-add-expense" onclick="if(event.target===this)closeModal('modal-add-expense')">
+    <div class="modal-box">
+        <div class="modal-head"><span class="modal-title">Log Shop Expense</span><button class="modal-close" onclick="closeModal('modal-add-expense')">&times;</button></div>
+        <form onsubmit="submitAddExpense(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field"><label>Description</label><input id="ex-title" class="input" placeholder="e.g. Electricity Bill" required /></div>
+            <div class="field"><label>Category</label>
+                <select id="ex-cat" class="select">
+                    <option>Shop Maintenance</option><option>Rent</option><option>Electricity</option>
+                    <option>Tea &amp; Refreshments</option><option>Packaging</option><option>Marketing</option><option>Other</option>
+                </select>
+            </div>
+            <div class="field"><label>Amount (₹)</label><input id="ex-amount" type="number" min="1" step="0.01" class="input mono" required /></div>
+            <div class="split-2">
+                <div class="field"><label>Status</label><select id="ex-status" class="select"><option value="PAID">Paid</option><option value="PENDING">Pending</option></select></div>
+                <div class="field"><label>Mode</label><select id="ex-mode" class="select"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-dark" style="width:100%;">Save Expense</button>
+        </form>
     </div>
 </div>
 
-<script src="/vendor/chart.umd.min.js"></script>
+<div class="modal-overlay" id="modal-add-payable" onclick="if(event.target===this)closeModal('modal-add-payable')">
+    <div class="modal-box">
+        <div class="modal-head"><span class="modal-title">Add Dealer Invoice</span><button class="modal-close" onclick="closeModal('modal-add-payable')">&times;</button></div>
+        <form onsubmit="submitAddPayable(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field"><label>Dealer / Supplier Name</label><input id="pb-supplier" class="input" required /></div>
+            <div class="field"><label>Invoice Number</label><input id="pb-inv" class="input mono" placeholder="Optional" /></div>
+            <div class="field"><label>Items Summary</label><input id="pb-summary" class="input" placeholder="e.g. Sherwani & Kurtas lot" /></div>
+            <div class="split-2">
+                <div class="field"><label>Total Amount (₹)</label><input id="pb-total" type="number" min="1" step="0.01" class="input mono" required /></div>
+                <div class="field"><label>Paid Now (₹)</label><input id="pb-paid" type="number" min="0" step="0.01" class="input mono" value="0" /></div>
+            </div>
+            <div class="field"><label>Due Date</label><input id="pb-due" type="date" class="input" /></div>
+            <button type="submit" class="btn btn-dark" style="width:100%;">Save Invoice</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-pay-dealer" onclick="if(event.target===this)closeModal('modal-pay-dealer')">
+    <div class="modal-box">
+        <div class="modal-head"><span class="modal-title">Record Dealer Payment</span><button class="modal-close" onclick="closeModal('modal-pay-dealer')">&times;</button></div>
+        <form onsubmit="submitDealerPayment(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="hidden" id="dp-id" />
+            <div id="dp-info" style="font-size:0.86rem;color:var(--text-secondary);"></div>
+            <div class="field"><label>Payment Amount (₹)</label><input id="dp-amount" type="number" min="1" step="0.01" class="input mono" required /></div>
+            <div class="field"><label>Mode</label><select id="dp-mode" class="select"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
+            <button type="submit" class="btn btn-green" style="width:100%;">Confirm Payment</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-bill-detail" onclick="if(event.target===this)closeModal('modal-bill-detail')">
+    <div class="modal-box">
+        <div class="modal-head"><span class="modal-title" id="bd-title">Bill Detail</span><button class="modal-close" onclick="closeModal('modal-bill-detail')">&times;</button></div>
+        <div id="bd-body" style="font-size:0.86rem;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
-const fmtINR = (v) => "₹" + Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (iso) => {
-    if (!iso) return "—";
-    const d = new Date(iso);
-    return isNaN(d.getTime()) ? String(iso).slice(0, 10) : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-};
+    let STATE = { finance: null, bootstrap: null, expensesFilter: "ALL", biSlide: 0 };
+    let chartRev = null, chartCat = null;
 
-function showToast(msg) {
-    const host = document.getElementById("toast-host");
-    if (!host) return;
-    const el = document.createElement("div");
-    el.className = "toast-item";
-    el.textContent = msg;
-    host.appendChild(el);
-    setTimeout(() => el.remove(), 3500);
-}
-
-function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
-function toggleMobileSidebar(open) {
-    document.getElementById("app-sidebar")?.classList.toggle("open", open);
-    document.getElementById("mobile-backdrop")?.classList.toggle("open", open);
-}
-
-const VIEW_TITLES = {
-    overview: "Executive Overview",
-    staff: "Staff & Daily Attendance",
-    expenses: "Shop Expenses & Maintenance",
-    dealers: "Dealers & Pending Invoices",
-    settings: "Business Settings & Security",
-};
-
-function switchView(v) {
-    ["overview", "staff", "expenses", "dealers", "settings"].forEach((id) => {
-        document.getElementById(`view-${id}`)?.classList.toggle("active", id === v);
-        document.getElementById(`nav-${id}`)?.classList.toggle("active", id === v);
-    });
-    const t = document.getElementById("topbar-view-title");
-    if (t) t.textContent = VIEW_TITLES[v] || "Executive Overview";
-    toggleMobileSidebar(false);
-    if (v === "settings") loadBusinessSettingsOnline();
-}
-
-// ============================================================================
-// AUTHENTICATION (DEFAULT PASSWORD: 12340)
-// ============================================================================
-async function checkAuthOnLoad() {
-    try {
-        const r = await fetch("/api/auth?action=status");
-        const data = await r.json();
-        if (data && data.authenticated) {
-            unlockAppShell();
-            return;
-        }
-    } catch (_) {}
-    document.getElementById("login-screen").style.display = "flex";
-}
-
-async function submitOwnerLogin(e) {
-    e.preventDefault();
-    const pwd = document.getElementById("login-password")?.value || "";
-    const errEl = document.getElementById("login-err");
-    const btn = document.getElementById("btn-login-submit");
-    if (errEl) errEl.style.display = "none";
-    if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
-    try {
-        const r = await fetch("/api/auth?action=login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password: pwd }),
-        });
-        const data = await r.json();
-        if (!r.ok || !data.ok) {
-            if (errEl) { errEl.textContent = data.error || "Invalid password."; errEl.style.display = "block"; }
-            return;
-        }
-        document.getElementById("login-password").value = "";
-        unlockAppShell();
-    } catch (err) {
-        if (errEl) { errEl.textContent = "Connection error. Please retry."; errEl.style.display = "block"; }
-    } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "Sign In to Dashboard"; }
+    function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-}
+    function fmtINR(n) {
+        const num = Number(n || 0);
+        const sign = num < 0 ? "-" : "";
+        return sign + "₹" + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+    function fmtDate(d) {
+        if (!d) return "—";
+        try { return new Date(d).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "2-digit" }); }
+        catch (_) { return String(d).slice(0, 10); }
+    }
+    function toast(msg) {
+        const host = document.getElementById("toast-host");
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        el.textContent = msg;
+        host.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+    }
 
-async function logoutOwner() {
-    await fetch("/api/auth?action=logout", { method: "POST" }).catch(() => {});
-    document.getElementById("app-shell").classList.remove("unlocked");
-    document.getElementById("login-screen").style.display = "flex";
-}
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-function unlockAppShell() {
-    document.getElementById("login-screen").style.display = "none";
-    document.getElementById("app-shell").classList.add("unlocked");
-    refreshAllData();
-    loadBiCharts();
-    loadBusinessSettingsOnline();
-}
+    function toggleMobileSidebar(force) {
+        const sb = document.getElementById("sidebar");
+        const bd = document.getElementById("mobile-backdrop");
+        const show = force !== undefined ? force : !sb.classList.contains("open");
+        sb.classList.toggle("open", show);
+        bd.classList.toggle("open", show);
+    }
 
-// ============================================================================
-// DATA LOADING & LIVE SYNC
-// ============================================================================
-let _staffList = [];
-let _payingStaff = null;
+    const VIEW_TITLES = {
+        overview: "Overview",
+        staff: "Staff & Attendance",
+        expenses: "Expenses",
+        dealers: "Dealers & Invoices",
+        settings: "Settings",
+    };
 
-function onCeoPeriodChange() {
-    const p = document.getElementById("ceo-period-select")?.value || "all";
-    document.getElementById("ceo-start-date").style.display = p === "custom" ? "inline-block" : "none";
-    document.getElementById("ceo-end-date").style.display = p === "custom" ? "inline-block" : "none";
-    refreshAllData();
-}
+    function switchView(name) {
+        document.querySelectorAll(".view-pane").forEach((el) => el.classList.remove("active"));
+        const target = document.getElementById("view-" + name);
+        if (target) target.classList.add("active");
+        document.querySelectorAll(".nav-btn, .bnav-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.view === name);
+        });
+        document.getElementById("topbar-title").textContent = VIEW_TITLES[name] || "Overview";
+        toggleMobileSidebar(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-async function refreshAllData(manual = false) {
-    const period = document.getElementById("ceo-period-select")?.value || "all";
-    const startDate = document.getElementById("ceo-start-date")?.value || "";
-    const endDate = document.getElementById("ceo-end-date")?.value || "";
-
-    const [bootRes, finRes, healthRes] = await Promise.all([
-        fetch("/api/bootstrap").then((r) => r.json()).catch(() => null),
-        fetch(`/api/finance?action=overview&period=${encodeURIComponent(period)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`).then((r) => r.json()).catch(() => null),
-        fetch("/api/health").then((r) => r.json()).catch(() => null),
-    ]);
-
-    if (healthRes) {
-        const ok = Boolean(healthRes.ok && healthRes.dual_db && healthRes.dual_db.primary && healthRes.dual_db.primary.online);
-        document.getElementById("sync-status-text").textContent = ok ? "Neon Live" : "DB Offline";
-        const dbBadge = document.getElementById("set-db-badge");
-        const dbDet = document.getElementById("set-db-details");
-        if (dbBadge) {
-            dbBadge.textContent = ok ? "Connected" : "Not Configured";
-            dbBadge.className = "badge " + (ok ? "badge-green" : "badge-red");
+    async function apiFetch(url, opts = {}) {
+        const res = await fetch(url, { credentials: "same-origin", ...opts });
+        if (res.status === 401) {
+            showLoginGate();
+            throw new Error("Session expired");
         }
-        if (dbDet) {
-            dbDet.innerHTML = ok
-                ? `<strong>Neon Cloud PostgreSQL is ONLINE.</strong><br>All desktop bills, inventory, expenses, dealer invoices, and staff attendance sync automatically in ~1.2s.`
-                : `<strong>DATABASE_URL is not configured on Vercel.</strong><br>Add <code>DATABASE_URL</code> in Vercel Project Settings &rarr; Environment Variables and redeploy.`;
+        return res.json();
+    }
+
+    function showLoginGate() {
+        document.getElementById("app-shell").classList.remove("unlocked");
+        document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function unlockDashboard() {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-shell").classList.add("unlocked");
+    }
+
+    async function checkAuthOnBoot() {
+        try {
+            const st = await fetch("/api/auth?action=status", { credentials: "same-origin" }).then((r) => r.json());
+            if (st && st.store_name) applyStoreName(st.store_name);
+            if (st && st.authenticated) {
+                unlockDashboard();
+                await refreshAllData();
+                await loadBusinessSettings();
+                return;
+            }
+        } catch (_) {}
+        showLoginGate();
+    }
+
+    function applyStoreName(name) {
+        const clean = String(name || "Groom's Gallery").trim();
+        document.getElementById("login-store-name").textContent = clean;
+        document.getElementById("sidebar-store-name").textContent = clean;
+        document.getElementById("footer-store-copy").textContent = `${clean} • Live Cloud Dashboard`;
+        document.title = `${clean} — AGM Online Owner Dashboard`;
+    }
+
+    async function submitOwnerLogin(e) {
+        e.preventDefault();
+        const pwd = document.getElementById("login-password").value;
+        const err = document.getElementById("login-err");
+        const btn = document.getElementById("btn-login-submit");
+        err.style.display = "none";
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        try {
+            const res = await fetch("/api/auth?action=login", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: pwd }),
+            }).then((r) => r.json());
+            if (!res || !res.ok) {
+                err.textContent = (res && res.error) || "Incorrect password.";
+                err.style.display = "block";
+                return;
+            }
+            document.getElementById("login-password").value = "";
+            unlockDashboard();
+            await refreshAllData();
+            await loadBusinessSettings();
+        } catch (ex) {
+            err.textContent = "Unable to connect. Please try again.";
+            err.style.display = "block";
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Login";
         }
     }
 
-    if (bootRes && bootRes.ok) {
-        const s = bootRes.settings || {};
-        if (s.store_name) {
-            document.getElementById("sidebar-store-name").textContent = s.store_name;
-            document.getElementById("login-store-name").textContent = s.store_name;
-            document.getElementById("footer-store-copy").innerHTML = `${s.store_name} &copy; 2026 &mdash; Executive Owner Suite`;
+    async function logoutOwner() {
+        await fetch("/api/auth?action=logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
+        showLoginGate();
+        toast("Signed out.");
+    }
+
+    async function refreshAllData(showMsg = false) {
+        const period = document.getElementById("period-select").value || "all";
+        try {
+            const [fin, boot] = await Promise.all([
+                apiFetch(`/api/finance?period=${encodeURIComponent(period)}`),
+                apiFetch("/api/bootstrap"),
+            ]);
+            STATE.finance = fin;
+            STATE.bootstrap = boot;
+            if (boot && boot.settings && boot.settings.store_name) applyStoreName(boot.settings.store_name);
+            renderOverview();
+            renderStaff();
+            renderExpenses();
+            renderDealers();
+            await loadBiCharts();
+            if (showMsg) toast("Synced with live Neon cloud.");
+        } catch (e) {
+            if (e.message !== "Session expired") toast("Sync error: " + e.message);
         }
-        if (s.owner_name) document.getElementById("sidebar-owner-sub").textContent = s.owner_name;
+    }
 
-        const k = bootRes.kpis || {};
-        document.getElementById("kpi-stock-val").textContent = fmtINR(k.stock_valuation || 0);
-        document.getElementById("kpi-stock-units").textContent = `${k.total_stock_units || 0} Units`;
-        document.getElementById("kpi-stock-skus").textContent = `${(bootRes.garments || []).length} Active SKUs`;
+    function renderOverview() {
+        const f = (STATE.finance && STATE.finance.summary) || {};
+        const b = STATE.bootstrap || {};
+        const k = b.kpis || {};
 
-        // Live Till
-        const bills = bootRes.recent_bills || [];
-        let cash = 0, upi = 0, card = 0;
-        bills.forEach((b) => {
-            cash += Number(b.cash_paid || (b.payment_mode === "Cash" ? b.grand_total : 0));
-            upi += Number(b.upi_paid || (b.payment_mode === "UPI" ? b.grand_total : 0));
-            card += Number(b.card_paid || (b.payment_mode === "Card" ? b.grand_total : 0));
-        });
-        document.getElementById("till-cash").textContent = fmtINR(cash);
-        document.getElementById("till-upi").textContent = fmtINR(upi);
-        document.getElementById("till-card").textContent = fmtINR(card);
-        document.getElementById("till-total").textContent = fmtINR(cash + upi + card);
+        const revenue = Number(f.total_revenue ?? f.total_sales_lines ?? k.total_revenue ?? 0);
+        const gross = Number(f.gross_profit_total ?? f.gross_profit_share ?? 0);
+        const net = Number(f.net_profit_after_all_expenses ?? f.net_profit_total ?? 0);
+        const exp = Number(f.expenses_all_total ?? 0);
 
-        // Categories
-        const cats = bootRes.categories || [];
-        document.getElementById("cat-fast-list").innerHTML = cats.length
-            ? cats.slice(0, 6).map((c) => `<div style="display:flex;justify-content:space-between;"><span>${c.category}</span><strong class="mono">${c.total_units || 0} u &bull; ${fmtINR(c.stock_value || 0)}</strong></div>`).join("")
-            : `<div style="color:var(--text-muted);">No categories yet.</div>`;
+        document.getElementById("kpi-sales-val").textContent = fmtINR(revenue);
+        document.getElementById("kpi-sales-sub").textContent = `${f.bills_count || 0} bills${Number(f.total_discount || 0) > 0 ? ` • ${fmtINR(f.total_discount)} disc` : ""}`;
+
+        document.getElementById("kpi-gross-val").textContent = fmtINR(gross);
+        document.getElementById("kpi-gross-sub").textContent = `${f.gross_margin_pct || 0}% margin`;
+
+        const netEl = document.getElementById("kpi-net-val");
+        netEl.textContent = fmtINR(net);
+        netEl.style.color = net >= 0 ? "var(--green)" : "var(--red)";
+        document.getElementById("kpi-net-sub").textContent = `${f.net_margin_pct || 0}% net margin`;
+
+        document.getElementById("kpi-exp-val").textContent = fmtINR(exp);
+        document.getElementById("kpi-exp-sub").textContent = `${f.pending_expenses_count || 0} pending (${fmtINR(f.pending_expenses_amount || 0)})`;
+
+        document.getElementById("mini-today-sales").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
+        document.getElementById("mini-staff-present").textContent = `${f.staff_present_today || 0} / ${f.staff_total || 0}`;
+        document.getElementById("mini-dealers-due").textContent = fmtINR(f.pending_wholesale_amount || 0);
+        document.getElementById("mini-low-stock").textContent = String(k.low_stock_count || 0);
 
         // Recent Bills
-        document.getElementById("bills-count-tag").textContent = `${bills.length} Invoices`;
-        document.getElementById("overview-bills-tbody").innerHTML = bills.length
-            ? bills.slice(0, 20).map((b) => `
-                <tr style="cursor:pointer;" onclick="openBillModal(${b.id})">
-                    <td class="mono"><strong>${b.bill_no}</strong></td>
-                    <td class="mono" style="font-size:0.78rem;color:var(--text-muted);">${fmtDate(b.created_at)}</td>
-                    <td><strong>${b.customer_name || "Walk-in"}</strong><div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${b.customer_phone || ""}</div></td>
-                    <td><span class="badge badge-blue">${b.payment_mode || "Cash"}</span></td>
-                    <td class="mono" style="text-align:right;font-weight:800;">${fmtINR(b.grand_total)}</td>
-                </tr>`).join("")
-            : `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No bills synced yet.</td></tr>`;
+        const bills = (b.recent_bills || []).slice(0, 12);
+        document.getElementById("recent-bills-count").textContent = `${bills.length} recent`;
+        const bTbody = document.getElementById("recent-bills-tbody");
+        if (!bills.length) {
+            bTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No bills yet.</td></tr>';
+        } else {
+            bTbody.innerHTML = bills.map((row) => `
+                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})">
+                    <td data-label="Bill #" class="mono" style="font-weight:700;">${esc(row.bill_no)}<div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${fmtDate(row.created_at)}</div></td>
+                    <td data-label="Customer">${esc(row.customer_name || "Walk-in")}</td>
+                    <td data-label="Mode"><span class="badge badge-slate">${esc(row.payment_mode || "Cash")}</span></td>
+                    <td data-label="Total" class="mono" style="text-align:right;font-weight:800;">${fmtINR(row.grand_total)}</td>
+                </tr>
+            `).join("");
+        }
 
         // Low Stock
-        const low = (bootRes.garments || []).filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert || 3));
-        document.getElementById("low-stock-tag").textContent = `${low.length} Alerts`;
-        document.getElementById("overview-low-tbody").innerHTML = low.length
-            ? low.slice(0, 15).map((g) => `
-                <tr>
-                    <td><strong>${g.name}</strong><div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${g.sku}</div></td>
-                    <td>${g.size || "—"}</td>
-                    <td class="mono" style="text-align:right;font-weight:800;color:#DC2626;">${g.stock_qty}</td>
-                </tr>`).join("")
-            : `<tr><td colspan="3" style="text-align:center;padding:20px;color:#16A34A;font-weight:600;">All garments well stocked.</td></tr>`;
-    }
-
-    if (finRes && finRes.ok) {
-        const f = finRes.summary || {};
-        document.getElementById("kpi-sales-val").textContent = fmtINR(f.total_sales_lines || 0);
-        document.getElementById("kpi-bills-badge").textContent = `${f.bills_count || 0} Bills`;
-        document.getElementById("kpi-sales-sub").textContent = `Period: ${f.period_label || "All Time"}`;
-
-        document.getElementById("kpi-gross-val").textContent = fmtINR(f.gross_profit_share || 0);
-        document.getElementById("kpi-gross-margin").textContent = `${f.gross_margin_pct || 0}%`;
-        document.getElementById("kpi-gross-sub").textContent = `Cost: ${fmtINR(f.total_cost_lines || 0)}`;
-
-        document.getElementById("kpi-exp-val").textContent = fmtINR(f.expenses_all_total || 0);
-        document.getElementById("kpi-exp-due-badge").textContent = `${fmtINR(f.total_remaining_amount || 0)} Due`;
-        document.getElementById("kpi-exp-sub").textContent = `Exp: ${f.pending_expenses_count || 0} • Dealers: ${f.pending_wholesale_count || 0}`;
-
-        const netVal = Number(f.net_profit_after_all_expenses || 0);
-        const netEl = document.getElementById("kpi-net-val");
-        netEl.textContent = fmtINR(netVal);
-        netEl.style.color = netVal >= 0 ? "#16A34A" : "#DC2626";
-        document.getElementById("kpi-net-margin").textContent = `${f.net_margin_pct || 0}%`;
-
-        // Staff
-        _staffList = finRes.staff || [];
-        renderStaffView();
-
-        // Expenses
-        const exps = finRes.expenses || [];
-        const expTotal = exps.reduce((a, b) => a + Number(b.amount || 0), 0);
-        const expPaid = exps.filter((x) => x.status === "PAID").reduce((a, b) => a + Number(b.amount || 0), 0);
-        const expPend = exps.filter((x) => x.status !== "PAID").reduce((a, b) => a + Number(b.amount || 0), 0);
-        document.getElementById("exp-sum-total").textContent = fmtINR(expTotal);
-        document.getElementById("exp-sum-paid").textContent = fmtINR(expPaid);
-        document.getElementById("exp-sum-pending").textContent = fmtINR(expPend);
-        document.getElementById("exp-count-tag").textContent = `${exps.length} Records`;
-        document.getElementById("expenses-tbody").innerHTML = exps.length
-            ? exps.map((e) => `
-                <tr>
-                    <td class="mono" style="font-size:0.78rem;">${String(e.expense_date || "").slice(0, 10)}</td>
-                    <td><strong>${e.title}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${e.category}</div></td>
-                    <td>${e.payment_mode || "Cash"}</td>
-                    <td class="mono" style="text-align:right;font-weight:800;">${fmtINR(e.amount)}</td>
-                    <td><span class="badge ${e.status === "PAID" ? "badge-green" : "badge-amber"}">${e.status}</span></td>
-                    <td style="text-align:right;white-space:nowrap;">
-                        ${e.status !== "PAID" ? `<button type="button" class="btn btn-xs btn-green" onclick="markExpensePaidOnline(${e.id})">Mark Paid</button>` : ""}
-                        <button type="button" class="btn btn-xs btn-danger" onclick="deleteExpenseOnline(${e.id})">Del</button>
-                    </td>
-                </tr>`).join("")
-            : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">No expenses recorded yet.</td></tr>`;
-
-        // Dealers
-        const pays = finRes.payables || [];
-        const dTot = pays.reduce((a, b) => a + Number(b.grand_total || 0), 0);
-        const dPaid = pays.reduce((a, b) => a + Number(b.paid_amount || 0), 0);
-        const dBal = pays.reduce((a, b) => a + Number(b.balance_pending || 0), 0);
-        document.getElementById("dlr-sum-total").textContent = fmtINR(dTot);
-        document.getElementById("dlr-sum-paid").textContent = fmtINR(dPaid);
-        document.getElementById("dlr-sum-pending").textContent = fmtINR(dBal);
-        document.getElementById("dlr-count-tag").textContent = `${pays.length} Invoices`;
-        document.getElementById("dealers-tbody").innerHTML = pays.length
-            ? pays.map((p) => {
-                const bal = Number(p.balance_pending || 0);
-                return `
-                <tr>
-                    <td><strong>${p.supplier_name || "Dealer"}</strong><div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${p.invoice_no || p.purchase_no || ""}${p.due_date ? " • Due " + String(p.due_date).slice(0, 10) : ""}</div></td>
-                    <td>${p.garment_summary || "—"}</td>
-                    <td class="mono" style="text-align:right;">${fmtINR(p.grand_total)}</td>
-                    <td class="mono" style="text-align:right;color:#16A34A;">${fmtINR(p.paid_amount)}</td>
-                    <td class="mono" style="text-align:right;font-weight:800;color:${bal > 0 ? "#DC2626" : "#16A34A"};">${fmtINR(bal)}</td>
-                    <td><span class="badge ${p.payment_status === "PAID" ? "badge-green" : "badge-amber"}">${p.payment_status || "PENDING"}</span></td>
-                    <td style="text-align:right;white-space:nowrap;">
-                        ${bal > 0 ? `<button type="button" class="btn btn-xs btn-dark" onclick="payDealerBalanceOnline(${p.id}, ${bal})">Pay</button>` : ""}
-                        <button type="button" class="btn btn-xs btn-danger" onclick="deleteDealerOnline(${p.id})">Del</button>
-                    </td>
-                </tr>`;
-            }).join("")
-            : `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted);">No dealer invoices recorded yet.</td></tr>`;
-    }
-    if (manual) showToast("Dashboard synced with Neon Cloud.");
-}
-
-// ============================================================================
-// STAFF, EXPENSES, DEALERS & SETTINGS ACTIONS
-// ============================================================================
-function renderStaffView() {
-    const list = _staffList || [];
-    const present = list.filter((s) => s.today_status === "PRESENT" || s.today_status === "HALF_DAY").length;
-    document.getElementById("kpi-staff-today").textContent = `${present} / ${list.length}`;
-    document.getElementById("staff-present-pill").textContent = `Present Today: ${present} / ${list.length}`;
-    document.getElementById("staff-count-tag").textContent = `${list.length} Active`;
-    document.getElementById("staff-tbody").innerHTML = list.length
-        ? list.map((s) => {
-            const tst = s.today_status || "UNMARKED";
-            const isPaid = s.paid_status === "PAID";
-            return `
-            <tr>
-                <td><strong>${s.full_name}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${s.role} &bull; ${s.phone || "No phone"}</div></td>
-                <td>
-                    <div style="display:inline-flex;gap:4px;">
-                        <button type="button" class="att-pill ${tst === "PRESENT" ? "active-P" : ""}" onclick="markStaffAttOnline(${s.id}, 'PRESENT')">P</button>
-                        <button type="button" class="att-pill ${tst === "HALF_DAY" ? "active-H" : ""}" onclick="markStaffAttOnline(${s.id}, 'HALF_DAY')">H</button>
-                        <button type="button" class="att-pill ${tst === "ABSENT" ? "active-A" : ""}" onclick="markStaffAttOnline(${s.id}, 'ABSENT')">A</button>
-                    </div>
-                </td>
-                <td class="mono" style="font-size:0.8rem;"><span style="color:#16A34A;font-weight:700;">${s.present_days}P</span> / <span style="color:#D97706;font-weight:700;">${s.half_days}H</span> / <span style="color:#DC2626;font-weight:700;">${s.absent_days}A</span></td>
-                <td class="mono" style="text-align:right;font-weight:800;">${fmtINR(s.net_payable)}</td>
-                <td><span class="badge ${isPaid ? "badge-green" : "badge-amber"}">${isPaid ? "&#10003; Paid &amp; Messaged" : "Pending"}</span></td>
-                <td style="text-align:right;white-space:nowrap;">
-                    <button type="button" class="btn btn-xs ${isPaid ? "" : "btn-dark"}" onclick="openStaffPayModal(${s.id})">${isPaid ? "Receipt" : "Pay"}</button>
-                    <button type="button" class="btn btn-xs btn-danger" onclick="deleteStaffOnline(${s.id})">Del</button>
-                </td>
-            </tr>`;
-        }).join("")
-        : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">No staff members added yet.</td></tr>`;
-}
-
-async function addStaffOnline() {
-    const payload = {
-        full_name: document.getElementById("new-staff-name")?.value || "",
-        role: document.getElementById("new-staff-role")?.value || "Sales Executive",
-        phone: document.getElementById("new-staff-phone")?.value || "",
-        monthly_salary: Number(document.getElementById("new-staff-sal")?.value || 0),
-    };
-    if (!payload.full_name.trim()) return showToast("Enter staff full name.");
-    await fetch("/api/finance?action=addStaff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    document.getElementById("new-staff-name").value = "";
-    document.getElementById("new-staff-phone").value = "";
-    document.getElementById("new-staff-sal").value = "";
-    showToast("Staff member added.");
-    refreshAllData();
-}
-
-async function markStaffAttOnline(staffId, status) {
-    const st = _staffList.find((x) => Number(x.id) === Number(staffId));
-    if (st) st.today_status = status;
-    renderStaffView();
-    await fetch("/api/finance?action=markAttendance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ staff_id: staffId, status }) });
-    refreshAllData();
-}
-
-function openStaffPayModal(staffId) {
-    const s = _staffList.find((x) => Number(x.id) === Number(staffId));
-    if (!s) return;
-    _payingStaff = s;
-    document.getElementById("staff-pay-receipt-box").innerHTML = `
-        <div style="text-align:center;font-weight:900;font-size:0.95rem;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px;">SALARY RECEIPT (${s.month})</div>
-        <div>Staff Name: <strong>${s.full_name}</strong> (${s.role})</div>
-        <div>Mobile: <span class="mono">${s.phone || "Not set"}</span></div>
-        <div>Attendance: <strong style="color:#16A34A;">${s.present_days} Present</strong> &bull; <strong style="color:#D97706;">${s.half_days} Half</strong> &bull; <strong style="color:#DC2626;">${s.absent_days} Absent</strong></div>
-        <div>Advances: <span class="mono" style="color:#DC2626;">-${fmtINR(s.total_advances)}</span></div>
-        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:1.05rem;font-weight:900;color:#16A34A;">Net Payable: <span class="mono">${fmtINR(s.net_payable)}</span></div>
-    `;
-    document.getElementById("onl-pay-mode").value = s.paid_mode || "Cash";
-    document.getElementById("modal-staff-pay").classList.add("open");
-}
-
-async function confirmStaffPayOnline() {
-    if (!_payingStaff) return;
-    const s = _payingStaff;
-    const mode = document.getElementById("onl-pay-mode")?.value || "Cash";
-    await fetch("/api/finance?action=paySalary", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ staff_id: s.id, staff_name: s.full_name, month: s.month, amount: s.net_payable, payment_mode: mode }),
-    });
-    const digits = String(s.phone || "").replace(/\D/g, "");
-    const phone = digits.length === 10 ? "91" + digits : digits;
-    const store = document.getElementById("sidebar-store-name")?.textContent || "Groom's Gallery";
-    if (phone) {
-        const msg = `*${store}*\n\nDear ${s.full_name},\n\nYour monthly salary for ${s.month} has been processed and settled via ${mode}.\n\nPresent Days: ${s.present_days}\nHalf Days: ${s.half_days}\nAdvances Deducted: ${fmtINR(s.total_advances)}\nNet Salary Paid: ${fmtINR(s.net_payable)}\n\nThank you for your dedication and hard work.\n\nWarm regards,\n*${store} Management*`;
-        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-    closeModal("modal-staff-pay");
-    showToast("Salary marked paid & WhatsApp receipt opened.");
-    refreshAllData();
-}
-
-async function deleteStaffOnline(id) {
-    if (!confirm("Permanently delete this staff member?")) return;
-    await fetch("/api/finance?action=deleteStaff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    showToast("Staff member deleted.");
-    refreshAllData();
-}
-
-async function addExpenseOnline() {
-    const payload = {
-        title: document.getElementById("exp-title")?.value || "",
-        category: document.getElementById("exp-cat")?.value || "Shop Maintenance",
-        amount: Number(document.getElementById("exp-amt")?.value || 0),
-        payment_mode: document.getElementById("exp-mode")?.value || "Cash",
-        status: document.getElementById("exp-status")?.value || "PAID",
-    };
-    if (!payload.title.trim() || payload.amount <= 0) return showToast("Enter expense title and amount.");
-    await fetch("/api/finance?action=addExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    document.getElementById("exp-title").value = "";
-    document.getElementById("exp-amt").value = "";
-    showToast("Expense recorded.");
-    refreshAllData();
-}
-
-async function markExpensePaidOnline(id) {
-    await fetch("/api/finance?action=markExpensePaid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    showToast("Expense marked Paid.");
-    refreshAllData();
-}
-
-async function deleteExpenseOnline(id) {
-    if (!confirm("Delete this expense permanently?")) return;
-    await fetch("/api/finance?action=deleteExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    showToast("Expense deleted.");
-    refreshAllData();
-}
-
-async function addDealerBillOnline() {
-    const payload = {
-        supplier_name: document.getElementById("dlr-name")?.value || "",
-        invoice_no: document.getElementById("dlr-inv")?.value || "",
-        garment_summary: document.getElementById("dlr-summary")?.value || "",
-        grand_total: Number(document.getElementById("dlr-total")?.value || 0),
-        paid_amount: Number(document.getElementById("dlr-paid")?.value || 0),
-        due_date: document.getElementById("dlr-due")?.value || null,
-    };
-    if (!payload.supplier_name.trim() || payload.grand_total <= 0) return showToast("Enter dealer name and total bill amount.");
-    await fetch("/api/finance?action=addPayable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    ["dlr-name", "dlr-inv", "dlr-summary", "dlr-total", "dlr-due"].forEach((id) => { document.getElementById(id).value = ""; });
-    document.getElementById("dlr-paid").value = "0";
-    showToast("Dealer pending invoice added.");
-    refreshAllData();
-}
-
-async function payDealerBalanceOnline(id, bal) {
-    const amt = Number(prompt(`Enter payment amount to dealer (Pending: ${fmtINR(bal)}):`, String(bal)) || 0);
-    if (!amt || amt <= 0) return;
-    const mode = confirm("Click OK for Cash, or Cancel for Online (UPI/Bank)") ? "Cash" : "Online";
-    await fetch("/api/finance?action=recordPayablePayment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, amount: amt, payment_mode: mode }) });
-    showToast("Dealer payment recorded.");
-    refreshAllData();
-}
-
-async function deleteDealerOnline(id) {
-    if (!confirm("Delete this dealer invoice permanently?")) return;
-    await fetch("/api/finance?action=deletePayable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    showToast("Dealer invoice deleted.");
-    refreshAllData();
-}
-
-async function openBillModal(billId) {
-    const r = await fetch(`/api/bills?id=${billId}`).then((x) => x.json()).catch(() => null);
-    if (!r || !r.ok || !r.bill) return;
-    const b = r.bill;
-    document.getElementById("modal-bill-title").textContent = `Invoice ${b.bill_no}`;
-    document.getElementById("modal-bill-meta").innerHTML = `Customer: <strong>${b.customer_name || "Walk-in"}</strong> (${b.customer_phone || "—"}) &bull; ${fmtDate(b.created_at)} &bull; <strong>${b.payment_mode}</strong>`;
-    document.getElementById("modal-bill-items").innerHTML = (r.items || []).map((it) => `
-        <tr><td>${it.garment_name} (${it.size || ""}/${it.colour || ""})</td><td style="text-align:center;" class="mono">${it.qty}</td><td style="text-align:right;" class="mono">${fmtINR(it.unit_price)}</td><td style="text-align:right;font-weight:700;" class="mono">${fmtINR(it.line_total)}</td></tr>
-    `).join("");
-    document.getElementById("modal-bill-total").textContent = `Grand Total: ${fmtINR(b.grand_total)}`;
-    document.getElementById("modal-bill-detail").classList.add("open");
-}
-
-async function loadBusinessSettingsOnline() {
-    const r = await fetch("/api/finance?action=businessSettings").then((x) => x.json()).catch(() => null);
-    if (!r || !r.ok || !r.settings) return;
-    const s = r.settings;
-    const sv = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
-    sv("set-store-name", s.store_name);
-    sv("set-owner-name", s.owner_name);
-    sv("set-phone", s.phone);
-    sv("set-alt-phone", s.alt_phone);
-    sv("set-email", s.email);
-    sv("set-gstin", s.gstin);
-    sv("set-addr1", s.address_line1);
-    sv("set-addr2", s.address_line2);
-    sv("set-city", s.city);
-    sv("set-website", s.website_url);
-    sv("set-instagram", s.instagram_url);
-    sv("set-facebook", s.facebook_url);
-    sv("set-google", s.google_review_url);
-    sv("set-footer", s.footer_note);
-}
-
-async function saveBusinessSettingsOnline() {
-    const gv = (id) => document.getElementById(id)?.value || "";
-    const payload = {
-        store_name: gv("set-store-name"),
-        owner_name: gv("set-owner-name"),
-        phone: gv("set-phone"),
-        alt_phone: gv("set-alt-phone"),
-        email: gv("set-email"),
-        gstin: gv("set-gstin"),
-        address_line1: gv("set-addr1"),
-        address_line2: gv("set-addr2"),
-        city: gv("set-city"),
-        website_url: gv("set-website"),
-        instagram_url: gv("set-instagram"),
-        facebook_url: gv("set-facebook"),
-        google_review_url: gv("set-google"),
-        footer_note: gv("set-footer"),
-    };
-    const r = await fetch("/api/finance?action=saveBusinessSettings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then((x) => x.json());
-    if (!r || !r.ok) return showToast((r && r.error) || "Failed to save settings.");
-    showToast("Business profile saved to Neon Cloud!");
-    refreshAllData();
-}
-
-async function changeDashboardPassword() {
-    const cur = document.getElementById("pwd-current")?.value || "";
-    const nw = document.getElementById("pwd-new")?.value || "";
-    const cf = document.getElementById("pwd-confirm")?.value || "";
-    if (nw.length < 4) return showToast("New password must be at least 4 characters.");
-    if (nw !== cf) return showToast("New password and confirm password do not match.");
-    const r = await fetch("/api/auth?action=changePassword", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword: cur, newPassword: nw }) }).then((x) => x.json());
-    if (!r || !r.ok) return showToast((r && r.error) || "Could not change password.");
-    document.getElementById("pwd-current").value = "";
-    document.getElementById("pwd-new").value = "";
-    document.getElementById("pwd-confirm").value = "";
-    showToast("Dashboard password updated!");
-}
-
-// ============================================================================
-// SWIPEABLE DUAL BI CHARTS
-// ============================================================================
-let _biCache = null, _salesChart = null, _profitChart = null, _panOffset = 0, _biSlide = 0;
-
-function switchBiSlide(idx) {
-    _biSlide = idx === 1 ? 1 : 0;
-    const track = document.getElementById("onl-bi-swipe-track");
-    if (track) { track.classList.remove("dragging"); track.style.transform = `translateX(-${_biSlide * 50}%)`; }
-    [0, 1].forEach((i) => {
-        document.getElementById(`onl-bi-tab-${i}`)?.classList.toggle("active", i === _biSlide);
-        document.getElementById(`onl-bi-dot-${i}`)?.classList.toggle("active", i === _biSlide);
-    });
-    setTimeout(() => { try { _salesChart?.resize(); _profitChart?.resize(); } catch (_) {} }, 340);
-}
-
-async function loadBiCharts() {
-    const range = document.getElementById("bi-range")?.value || "daily";
-    const res = await fetch(`/api/finance?action=biAnalytics&range=${encodeURIComponent(range)}`).then((r) => r.json()).catch(() => null);
-    if (!res || !res.ok) return;
-    _biCache = res;
-    const maxPan = Math.max(0, (res.labels || []).length - 10);
-    _panOffset = maxPan;
-    const sl = document.getElementById("profit-slider");
-    if (sl) { sl.max = String(maxPan); sl.value = String(maxPan); }
-    renderBiCharts();
-}
-
-function panProfit(delta) {
-    if (!_biCache) return;
-    const maxPan = Math.max(0, (_biCache.labels || []).length - 10);
-    _panOffset = Math.max(0, Math.min(maxPan, _panOffset + delta));
-    const sl = document.getElementById("profit-slider");
-    if (sl) sl.value = String(_panOffset);
-    renderBiCharts();
-}
-
-function onProfitSlide(v) { _panOffset = Number(v || 0); renderBiCharts(); }
-
-function renderBiCharts() {
-    if (!_biCache || typeof Chart === "undefined") return;
-    const d = _biCache;
-    const colors = ["#0A0A0A", "#2563EB", "#16A34A", "#D97706", "#DC2626", "#7C3AED", "#0891B2"];
-
-    const sCanvas = document.getElementById("chart-sales");
-    if (sCanvas) {
-        if (_salesChart) _salesChart.destroy();
-        const type = document.getElementById("bi-type")?.value || "line";
-        if (type === "pie" || type === "doughnut") {
-            const src = type === "pie" ? (d.categoryBreakdown || []) : (d.paymentBreakdown || []);
-            _salesChart = new Chart(sCanvas.getContext("2d"), {
-                type,
-                data: {
-                    labels: src.length ? src.map((x) => x.category || x.payment_mode) : ["No Data"],
-                    datasets: [{ data: src.length ? src.map((x) => Number(x.total || 0)) : [1], backgroundColor: colors }],
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right" } } },
-            });
+        const low = (b.garments || []).filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert || 3)).slice(0, 10);
+        document.getElementById("low-stock-badge").textContent = `${low.length} alerts`;
+        const lTbody = document.getElementById("low-stock-tbody");
+        if (!low.length) {
+            lTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">All garments well stocked.</td></tr>';
         } else {
-            _salesChart = new Chart(sCanvas.getContext("2d"), {
-                type,
-                data: {
-                    labels: d.labels || [],
-                    datasets: [{ label: "Sales (₹)", data: d.revenueSeries || [], borderColor: "#0A0A0A", backgroundColor: type === "bar" ? "#0A0A0A" : "rgba(10,10,10,0.08)", fill: type === "line", tension: 0.3 }],
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
-            });
+            lTbody.innerHTML = low.map((g) => `
+                <tr>
+                    <td data-label="Item" style="font-weight:700;">${esc(g.name)}<div style="font-size:0.72rem;color:var(--text-muted);">${esc(g.category || "")}</div></td>
+                    <td data-label="Size">${esc(g.size || "—")}</td>
+                    <td data-label="Stock" style="text-align:right;"><span class="badge ${Number(g.stock_qty) <= 0 ? "badge-red" : "badge-amber"}">${Number(g.stock_qty || 0)} left</span></td>
+                </tr>
+            `).join("");
         }
     }
 
-    const pCanvas = document.getElementById("chart-profit");
-    if (pCanvas) {
-        if (_profitChart) _profitChart.destroy();
-        const pType = document.getElementById("profit-type")?.value || "bar";
-        const labels = (d.labels || []).slice(_panOffset, _panOffset + 10);
-        const gross = (d.grossSeries || []).slice(_panOffset, _panOffset + 10);
-        const exp = (d.expenseSeries || []).slice(_panOffset, _panOffset + 10);
-        const net = (d.netSeries || []).slice(_panOffset, _panOffset + 10);
-        _profitChart = new Chart(pCanvas.getContext("2d"), {
-            type: pType,
-            data: {
-                labels,
-                datasets: [
-                    { label: "Gross Profit", data: gross, borderColor: "#2563EB", backgroundColor: pType === "bar" ? "#2563EB" : "rgba(37,99,235,0.12)", fill: pType === "line", tension: 0.3 },
-                    { label: "Expenses", data: exp, borderColor: "#DC2626", backgroundColor: pType === "bar" ? "#DC2626" : "rgba(220,38,38,0.12)", fill: pType === "line", tension: 0.3 },
-                    { label: "Net Profit", data: net, borderColor: "#16A34A", backgroundColor: pType === "bar" ? "#16A34A" : "rgba(22,163,74,0.12)", fill: pType === "line", tension: 0.3 },
-                ],
-            },
-            options: { responsive: true, maintainAspectRatio: false },
-        });
+    async function loadBiCharts() {
+        const range = document.getElementById("bi-range-select").value || "daily";
+        try {
+            const d = await apiFetch(`/api/finance?action=biAnalytics&range=${encodeURIComponent(range)}`);
+            if (!d || !d.ok) return;
+
+            const ctx1 = document.getElementById("chart-rev-profit").getContext("2d");
+            if (chartRev) chartRev.destroy();
+            chartRev = new Chart(ctx1, {
+                type: "bar",
+                data: {
+                    labels: (d.labels || []).map((l) => l.length === 10 ? l.slice(5) : l),
+                    datasets: [
+                        { label: "Revenue", data: d.revenueSeries || [], backgroundColor: "#0A0A0A", borderRadius: 4 },
+                        { label: "Gross Profit", data: d.grossSeries || [], backgroundColor: "#16A34A", borderRadius: 4 },
+                        { label: "Net Profit", data: d.netSeries || [], type: "line", borderColor: "#2563EB", backgroundColor: "transparent", tension: 0.3, borderWidth: 2, pointRadius: 2 },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxTicksLimit: 6, font: { size: 10 } } },
+                        y: { ticks: { font: { size: 10 } } },
+                    },
+                },
+            });
+
+            const cats = d.categoryBreakdown || [];
+            const ctx2 = document.getElementById("chart-cat-mix").getContext("2d");
+            if (chartCat) chartCat.destroy();
+            chartCat = new Chart(ctx2, {
+                type: "doughnut",
+                data: {
+                    labels: cats.map((c) => c.category),
+                    datasets: [{ data: cats.map((c) => Number(c.total || 0)), backgroundColor: ["#0A0A0A", "#2563EB", "#16A34A", "#D97706", "#DC2626", "#7C3AED", "#0891B2"] }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "right", labels: { boxWidth: 10, font: { size: 11 } } } },
+                },
+            });
+
+            // Payment Mix List
+            const pays = d.paymentBreakdown || [];
+            const totPay = pays.reduce((s, p) => s + Number(p.total || 0), 0) || 1;
+            const pmEl = document.getElementById("payment-mix-list");
+            if (!pays.length) {
+                pmEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.84rem;">No payments in this period.</div>';
+            } else {
+                pmEl.innerHTML = pays.map((p) => {
+                    const pct = Math.round((Number(p.total || 0) / totPay) * 100);
+                    return `
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+                                <span style="font-weight:700;">${esc(p.payment_mode)}</span>
+                                <span class="mono" style="font-weight:700;">${fmtINR(p.total)} <span style="color:var(--text-muted);font-weight:500;">(${pct}%)</span></span>
+                            </div>
+                            <div style="height:6px;background:#F1F5F9;border-radius:999px;overflow:hidden;">
+                                <div style="height:100%;width:${pct}%;background:#0A0A0A;border-radius:999px;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+        } catch (_) {}
     }
-}
 
-(function initSwipe() {
-    const vp = document.getElementById("onl-bi-swipe-viewport");
-    const track = document.getElementById("onl-bi-swipe-track");
-    if (!vp || !track) return;
-    let sx = 0, dragging = false, dx = 0;
-    const isCtrl = (el) => Boolean(el && el.closest("input, select, button"));
-    vp.addEventListener("touchstart", (e) => { if (!isCtrl(e.target) && e.touches[0]) { dragging = true; sx = e.touches[0].clientX; dx = 0; track.classList.add("dragging"); } }, { passive: true });
-    vp.addEventListener("touchmove", (e) => { if (dragging && e.touches[0]) { dx = e.touches[0].clientX - sx; track.style.transform = `translateX(${Math.max(-54, Math.min(4, -_biSlide * 50 + (dx / (vp.clientWidth || 400)) * 50))}%)`; } }, { passive: true });
-    vp.addEventListener("touchend", () => { if (!dragging) return; dragging = false; track.classList.remove("dragging"); if (dx < -40 && _biSlide === 0) switchBiSlide(1); else if (dx > 40 && _biSlide === 1) switchBiSlide(0); else switchBiSlide(_biSlide); });
-})();
+    function setBiSlide(idx) {
+        STATE.biSlide = idx;
+        document.getElementById("bi-swipe-track").style.transform = `translateX(-${idx * 50}%)`;
+        document.getElementById("tab-bi-0").classList.toggle("active", idx === 0);
+        document.getElementById("tab-bi-1").classList.toggle("active", idx === 1);
+        document.getElementById("dot-bi-0").classList.toggle("active", idx === 0);
+        document.getElementById("dot-bi-1").classList.toggle("active", idx === 1);
+    }
 
-checkAuthOnLoad();
-setInterval(() => { if (document.getElementById("app-shell")?.classList.contains("unlocked")) refreshAllData(); }, 15000);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // Touch swipe for BI charts
+    (function initSwipe() {
+        const vp = document.getElementById("bi-swipe-viewport");
+        let startX = 0;
+        vp.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+        vp.addEventListener("touchend", (e) => {
+            const dx = e.changedTouches[0].clientX - startX;
+            if (dx < -45) setBiSlide(1);
+            else if (dx > 45) setBiSlide(0);
+        }, { passive: true });
+    })();
+
+    // ==================== STAFF & ATTENDANCE ====================
+    function renderStaff() {
+        const list = (STATE.finance && STATE.finance.staff) || [];
+        const present = list.filter((s) => s.today_status === "PRESENT" || s.today_status === "HALF_DAY").length;
+        const payroll = list.reduce((acc, s) => acc + Number(s.net_payable || 0), 0);
+        document.getElementById("staff-kpi-total").textContent = String(list.length);
+        document.getElementById("staff-kpi-present").textContent = String(present);
+        document.getElementById("staff-kpi-payroll").textContent = fmtINR(payroll);
+
+        const tbody = document.getElementById("staff-tbody");
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No active staff members.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map((s) => `
+            <tr>
+                <td data-label="Staff">
+                    <div style="font-weight:700;">${esc(s.full_name)}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">${esc(s.role || "Staff")} ${s.phone ? "• " + esc(s.phone) : ""}</div>
+                </td>
+                <td data-label="Monthly" class="mono">${fmtINR(s.monthly_salary)}</td>
+                <td data-label="Today">
+                    <div class="att-group">
+                        <button class="att-pill ${s.today_status === "PRESENT" ? "active-P" : ""}" onclick="markAtt(${s.id},'PRESENT')">P</button>
+                        <button class="att-pill ${s.today_status === "HALF_DAY" ? "active-H" : ""}" onclick="markAtt(${s.id},'HALF_DAY')">H</button>
+                        <button class="att-pill ${s.today_status === "ABSENT" ? "active-A" : ""}" onclick="markAtt(${s.id},'ABSENT')">A</button>
+                    </div>
+                </td>
+                <td data-label="Payable" class="mono" style="font-weight:800;">
+                    ${fmtINR(s.net_payable)}
+                    <div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${s.payable_days || 0}d • ${s.paid_status}</div>
+                </td>
+                <td data-label="Action" style="text-align:right;">
+                    ${s.paid_status === "PAID"
+                        ? '<span class="badge badge-green">Paid</span>'
+                        : `<button class="btn btn-sm btn-dark" onclick="payStaffSalary(${s.id}, '${esc(s.full_name)}', ${Number(s.net_payable || 0)}, '${esc(s.month)}')">Pay Salary</button>`}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function markAtt(staffId, status) {
+        const res = await apiFetch("/api/finance?action=markAttendance", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ staff_id: staffId, status }),
+        });
+        if (res && res.ok) { toast("Attendance updated."); await refreshAllData(); }
+    }
+
+    async function payStaffSalary(staffId, name, amount, month) {
+        if (!confirm(`Mark ${fmtINR(amount)} salary as PAID for ${name} (${month})?`)) return;
+        const res = await apiFetch("/api/finance?action=paySalary", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ staff_id: staffId, staff_name: name, amount, month, payment_mode: "Cash" }),
+        });
+        if (res && res.ok) { toast("Salary recorded."); await refreshAllData(); }
+    }
+
+    async function submitAddStaff(e) {
+        e.preventDefault();
+        const res = await apiFetch("/api/finance?action=addStaff", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                full_name: document.getElementById("st-name").value,
+                role: document.getElementById("st-role").value,
+                phone: document.getElementById("st-phone").value,
+                monthly_salary: Number(document.getElementById("st-salary").value || 0),
+            }),
+        });
+        if (res && res.ok) {
+            e.target.reset();
+            closeModal("modal-add-staff");
+            toast("Staff member added.");
+            await refreshAllData();
+        }
+    }
+
+    // ==================== EXPENSES ====================
+    function filterExpenses(st, btn) {
+        STATE.expensesFilter = st;
+        document.querySelectorAll("#view-expenses .chip").forEach((c) => c.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        renderExpenses();
+    }
+
+    function renderExpenses() {
+        const all = (STATE.finance && STATE.finance.expenses) || [];
+        const f = (STATE.finance && STATE.finance.summary) || {};
+        document.getElementById("exp-kpi-total").textContent = fmtINR(f.expenses_all_total || 0);
+        document.getElementById("exp-kpi-paid").textContent = fmtINR(f.expenses_paid_total || 0);
+        document.getElementById("exp-kpi-pending").textContent = fmtINR(f.pending_expenses_amount || 0);
+
+        const rows = STATE.expensesFilter === "ALL" ? all : all.filter((x) => x.status === STATE.expensesFilter);
+        const tbody = document.getElementById("expenses-tbody");
+        if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No expenses found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map((x) => `
+            <tr>
+                <td data-label="Date" class="mono" style="font-size:0.8rem;">${fmtDate(x.expense_date)}</td>
+                <td data-label="Expense">
+                    <div style="font-weight:700;">${esc(x.title)}</div>
+                    <div style="font-size:0.74rem;color:var(--text-muted);">${esc(x.category || "General")} • ${esc(x.payment_mode || "Cash")}</div>
+                </td>
+                <td data-label="Status"><span class="badge ${x.status === "PAID" ? "badge-green" : "badge-amber"}">${esc(x.status)}</span></td>
+                <td data-label="Amount" class="mono" style="text-align:right;font-weight:800;">${fmtINR(x.amount)}</td>
+                <td data-label="Action" style="text-align:right;">
+                    ${x.status !== "PAID" ? `<button class="btn btn-sm btn-green" onclick="markExpPaid(${x.id})">Mark Paid</button>` : `<button class="btn btn-sm btn-danger" onclick="delExp(${x.id})">Delete</button>`}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function submitAddExpense(e) {
+        e.preventDefault();
+        const res = await apiFetch("/api/finance?action=addExpense", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: document.getElementById("ex-title").value,
+                category: document.getElementById("ex-cat").value,
+                amount: Number(document.getElementById("ex-amount").value || 0),
+                status: document.getElementById("ex-status").value,
+                payment_mode: document.getElementById("ex-mode").value,
+            }),
+        });
+        if (res && res.ok) {
+            e.target.reset();
+            closeModal("modal-add-expense");
+            toast("Expense saved.");
+            await refreshAllData();
+        }
+    }
+
+    async function markExpPaid(id) {
+        await apiFetch("/api/finance?action=markExpensePaid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+        toast("Marked as paid.");
+        await refreshAllData();
+    }
+    async function delExp(id) {
+        if (!confirm("Delete this expense entry?")) return;
+        await apiFetch("/api/finance?action=deleteExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+        toast("Expense deleted.");
+        await refreshAllData();
+    }
+
+    // ==================== DEALERS & PAYABLES ====================
+    function renderDealers() {
+        const list = (STATE.finance && STATE.finance.payables) || [];
+        const totalDue = list.reduce((s, p) => s + (p.payment_status !== "PAID" ? Number(p.balance_pending || 0) : 0), 0);
+        const openCnt = list.filter((p) => p.payment_status !== "PAID" && Number(p.balance_pending || 0) > 0).length;
+        const totalPaid = list.reduce((s, p) => s + Number(p.paid_amount || 0), 0);
+
+        document.getElementById("dealer-kpi-due").textContent = fmtINR(totalDue);
+        document.getElementById("dealer-kpi-open").textContent = String(openCnt);
+        document.getElementById("dealer-kpi-paid").textContent = fmtINR(totalPaid);
+
+        const tbody = document.getElementById("dealers-tbody");
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No dealer invoices recorded.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map((p) => `
+            <tr>
+                <td data-label="Dealer">
+                    <div style="font-weight:700;">${esc(p.supplier_name)}</div>
+                    <div style="font-size:0.74rem;color:var(--text-muted);">${esc(p.invoice_no || p.purchase_no || "")}${p.due_date ? " • Due " + fmtDate(p.due_date) : ""}</div>
+                </td>
+                <td data-label="Total" class="mono">${fmtINR(p.grand_total)}</td>
+                <td data-label="Balance" class="mono" style="font-weight:800;color:${Number(p.balance_pending) > 0 ? "var(--red)" : "var(--green)"};">${fmtINR(p.balance_pending)}</td>
+                <td data-label="Status"><span class="badge ${p.payment_status === "PAID" ? "badge-green" : "badge-amber"}">${esc(p.payment_status || "PENDING")}</span></td>
+                <td data-label="Action" style="text-align:right;">
+                    ${p.payment_status !== "PAID"
+                        ? `<button class="btn btn-sm btn-dark" onclick="openDealerPay(${p.id}, '${esc(p.supplier_name)}', ${Number(p.balance_pending || 0)})">Pay</button>`
+                        : '<span style="font-size:0.78rem;color:var(--text-muted);">Settled</span>'}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function submitAddPayable(e) {
+        e.preventDefault();
+        const res = await apiFetch("/api/finance?action=addPayable", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                supplier_name: document.getElementById("pb-supplier").value,
+                invoice_no: document.getElementById("pb-inv").value,
+                garment_summary: document.getElementById("pb-summary").value,
+                grand_total: Number(document.getElementById("pb-total").value || 0),
+                paid_amount: Number(document.getElementById("pb-paid").value || 0),
+                due_date: document.getElementById("pb-due").value || null,
+            }),
+        });
+        if (res && res.ok) {
+            e.target.reset();
+            closeModal("modal-add-payable");
+            toast("Dealer invoice added.");
+            await refreshAllData();
+        }
+    }
+
+    function openDealerPay(id, name, bal) {
+        document.getElementById("dp-id").value = id;
+        document.getElementById("dp-info").textContent = `${name} — Pending Balance: ${fmtINR(bal)}`;
+        document.getElementById("dp-amount").value = bal;
+        openModal("modal-pay-dealer");
+    }
+
+    async function submitDealerPayment(e) {
+        e.preventDefault();
+        const res = await apiFetch("/api/finance?action=recordPayablePayment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id: Number(document.getElementById("dp-id").value),
+                amount: Number(document.getElementById("dp-amount").value || 0),
+                payment_mode: document.getElementById("dp-mode").value,
+            }),
+        });
+        if (res && res.ok) {
+            closeModal("modal-pay-dealer");
+            toast("Dealer payment recorded.");
+            await refreshAllData();
+        }
+    }
+
+    // ==================== BILL DETAIL ====================
+    async function openBillDetail(billId) {
+        try {
+            const d = await apiFetch(`/api/bills?id=${billId}`);
+            if (!d || !d.ok || !d.bill) return;
+            const b = d.bill;
+            const items = d.items || [];
+            document.getElementById("bd-title").textContent = `Bill ${b.bill_no}`;
+            document.getElementById("bd-body").innerHTML = `
+                <div style="display:flex;justify-content:space-between;color:var(--text-secondary);">
+                    <span>${esc(b.customer_name || "Walk-in")} ${b.customer_phone ? "• " + esc(b.customer_phone) : ""}</span>
+                    <span>${fmtDate(b.created_at)}</span>
+                </div>
+                <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+                    ${items.map((it) => `
+                        <div style="display:flex;justify-content:space-between;gap:8px;">
+                            <span>${esc(it.garment_name || "Item")} × ${Number(it.qty || 1)}</span>
+                            <span class="mono" style="font-weight:700;">${fmtINR(it.line_total)}</span>
+                        </div>
+                    `).join("")}
+                </div>
+                <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:4px;">
+                    ${Number(b.discount_amount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--text-muted);"><span>Discount</span><span class="mono">- ${fmtINR(b.discount_amount)}</span></div>` : ""}
+                    <div style="display:flex;justify-content:space-between;font-size:1rem;font-weight:800;">
+                        <span>Grand Total (${esc(b.payment_mode || "Cash")})</span>
+                        <span class="mono">${fmtINR(b.grand_total)}</span>
+                    </div>
+                </div>
+            `;
+            openModal("modal-bill-detail");
+        } catch (_) {}
+    }
+
+    // ==================== BUSINESS SETTINGS & PASSWORD ====================
+    async function loadBusinessSettings() {
+        try {
+            const res = await apiFetch("/api/finance?action=businessSettings");
+            const s = (res && res.settings) || {};
+            if (s.store_name) applyStoreName(s.store_name);
+            document.getElementById("set-store-name").value = s.store_name || "";
+            document.getElementById("set-owner-name").value = s.owner_name || "";
+            document.getElementById("set-phone").value = s.phone || "";
+            document.getElementById("set-alt-phone").value = s.alt_phone || "";
+            document.getElementById("set-email").value = s.email || "";
+            document.getElementById("set-gstin").value = s.gstin || "";
+            document.getElementById("set-addr1").value = s.address_line1 || "";
+            document.getElementById("set-addr2").value = s.address_line2 || "";
+            document.getElementById("set-city").value = s.city || "";
+            document.getElementById("set-website").value = s.website_url || "";
+            document.getElementById("set-insta").value = s.instagram_url || "";
+            document.getElementById("set-fb").value = s.facebook_url || "";
+            document.getElementById("set-google").value = s.google_review_url || "";
+            document.getElementById("set-footer").value = s.footer_note || "";
+        } catch (_) {}
+    }
+
+    async function saveBusinessProfile(e) {
+        e.preventDefault();
+        const payload = {
+            store_name: document.getElementById("set-store-name").value,
+            owner_name: document.getElementById("set-owner-name").value,
+            phone: document.getElementById("set-phone").value,
+            alt_phone: document.getElementById("set-alt-phone").value,
+            email: document.getElementById("set-email").value,
+            gstin: document.getElementById("set-gstin").value,
+            address_line1: document.getElementById("set-addr1").value,
+            address_line2: document.getElementById("set-addr2").value,
+            city: document.getElementById("set-city").value,
+            website_url: document.getElementById("set-website").value,
+            instagram_url: document.getElementById("set-insta").value,
+            facebook_url: document.getElementById("set-fb").value,
+            google_review_url: document.getElementById("set-google").value,
+            footer_note: document.getElementById("set-footer").value,
+        };
+        const res = await apiFetch("/api/finance?action=saveBusinessSettings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        if (res && res.ok) {
+            applyStoreName(payload.store_name);
+            toast("Business profile saved.");
+        }
+    }
+
+    async function changeOwnerPassword(e) {
+        e.preventDefault();
+        const cur = document.getElementById("pwd-current").value;
+        const nw = document.getElementById("pwd-new").value;
+        const cf = document.getElementById("pwd-confirm").value;
+        if (nw !== cf) { toast("New passwords do not match."); return; }
+        const res = await apiFetch("/api/auth?action=changePassword", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ current_password: cur, new_password: nw }),
+        });
+        if (res && res.ok) {
+            e.target.reset();
+            toast("Owner password updated.");
+        } else {
+            toast((res && res.error) || "Could not update password.");
+        }
+    }
+
+    checkAuthOnBoot();
 </script>
 </body>
 </html>

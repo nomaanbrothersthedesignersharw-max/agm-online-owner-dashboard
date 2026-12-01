@@ -8,15 +8,19 @@ async function safeQuery(sql, params = []) {
     }
 }
 
+function getISTDateString(dateObj = new Date()) {
+    const ist = new Date(dateObj.getTime() + 5.5 * 60 * 60 * 1000);
+    return ist.toISOString().slice(0, 10);
+}
+
 function getPeriodBounds(period = "all", customStart = "", customEnd = "") {
     const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const today = getISTDateString(now);
     const p = String(period || "all").toLowerCase();
     if (p === "today") return { start: today, end: today, label: "Today" };
     if (p === "week") {
-        const d = new Date(now);
-        d.setDate(d.getDate() - 6);
-        return { start: d.toISOString().slice(0, 10), end: today, label: "Last 7 Days" };
+        const d = new Date(now.getTime() - 6 * 86400000);
+        return { start: getISTDateString(d), end: today, label: "Last 7 Days" };
     }
     if (p === "month") {
         return { start: `${today.slice(0, 7)}-01`, end: today, label: "This Month" };
@@ -29,28 +33,39 @@ function getPeriodBounds(period = "all", customStart = "", customEnd = "") {
 
 async function computeSummary(period = "all", customStart = "", customEnd = "") {
     const bounds = getPeriodBounds(period, customStart, customEnd);
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getISTDateString();
 
-    const [grossRows, expRows, wholesaleRows, staffRows] = await Promise.all([
+    const [billRows, costRows, expRows, wholesaleRows, staffRows] = await Promise.all([
         safeQuery(`
             SELECT
-                COUNT(DISTINCT b.id)::int AS bills_count,
-                COALESCE(SUM(bi.line_total), 0) AS total_sales_lines,
+                COUNT(*)::int AS bills_count,
+                COALESCE(SUM(grand_total), 0) AS total_revenue,
+                COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN grand_total ELSE 0 END), 0) AS today_revenue,
+                COALESCE(SUM(grand_total - COALESCE(total_gst, 0)), 0) AS total_net_ex_gst,
+                COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN (grand_total - COALESCE(total_gst, 0)) ELSE 0 END), 0) AS today_net_ex_gst,
+                COALESCE(SUM(COALESCE(discount_amount, 0)), 0) AS total_discount
+            FROM bills
+            WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+              AND (created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
+              AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+        `, [bounds.start, bounds.end]),
+        safeQuery(`
+            SELECT
                 COALESCE(SUM(COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty), 0) AS total_cost_lines,
-                COALESCE(SUM(bi.line_total - (COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty)), 0) AS total_gross,
-                COALESCE(SUM(CASE WHEN b.created_at::date = CURRENT_DATE THEN bi.line_total - (COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty) ELSE 0 END), 0) AS today_gross
+                COALESCE(SUM(CASE WHEN (b.created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty ELSE 0 END), 0) AS today_cost_lines
             FROM bill_items bi
             JOIN bills b ON b.id = bi.bill_id
             LEFT JOIN garments g ON g.id = bi.garment_id
-            WHERE COALESCE(b.status, 'COMPLETED') != 'VOID'
-              AND b.created_at::date >= $1::date AND b.created_at::date <= $2::date
+            WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+              AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
+              AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
         `, [bounds.start, bounds.end]),
         safeQuery(`
             SELECT
                 COALESCE(SUM(amount), 0) AS all_total,
-                COALESCE(SUM(CASE WHEN expense_date = CURRENT_DATE THEN amount ELSE 0 END), 0) AS all_today,
+                COALESCE(SUM(CASE WHEN expense_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN amount ELSE 0 END), 0) AS all_today,
                 COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END), 0) AS paid_total,
-                COALESCE(SUM(CASE WHEN status = 'PAID' AND expense_date = CURRENT_DATE THEN amount ELSE 0 END), 0) AS paid_today,
+                COALESCE(SUM(CASE WHEN status = 'PAID' AND expense_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN amount ELSE 0 END), 0) AS paid_today,
                 COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending_count,
                 COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) AS pending_amount
             FROM shop_expenses
@@ -74,32 +89,40 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
         `, [todayStr]),
     ]);
 
-    const g = grossRows[0] || {};
+    const b = billRows[0] || {};
+    const c = costRows[0] || {};
     const e = expRows[0] || {};
     const w = wholesaleRows[0] || {};
     const st = staffRows[0] || {};
 
-    const totalSales = Number(g.total_sales_lines || 0);
-    const totalCost = Number(g.total_cost_lines || 0);
-    const totalGross = Number(g.total_gross || 0);
-    const todayGross = Number(g.today_gross || 0);
+    const totalRevenue = Number(b.total_revenue || 0);
+    const todayRevenue = Number(b.today_revenue || 0);
+    const totalNetExGst = Number(b.total_net_ex_gst || 0);
+    const todayNetExGst = Number(b.today_net_ex_gst || 0);
+    const totalCost = Number(c.total_cost_lines || 0);
+    const todayCost = Number(c.today_cost_lines || 0);
+    const totalGross = +(totalNetExGst - totalCost).toFixed(2);
+    const todayGross = +(todayNetExGst - todayCost).toFixed(2);
     const allExpTotal = Number(e.all_total || 0);
     const allExpToday = Number(e.all_today || 0);
     const paidTotal = Number(e.paid_total || 0);
     const paidToday = Number(e.paid_today || 0);
     const netAfterAll = +(totalGross - allExpTotal).toFixed(2);
     const netTodayAfterAll = +(todayGross - allExpToday).toFixed(2);
-    const grossMarginPct = totalSales > 0 ? +((totalGross / totalSales) * 100).toFixed(1) : 0;
-    const netMarginPct = totalSales > 0 ? +((netAfterAll / totalSales) * 100).toFixed(1) : 0;
+    const grossMarginPct = totalNetExGst > 0 ? +((totalGross / totalNetExGst) * 100).toFixed(1) : 0;
+    const netMarginPct = totalNetExGst > 0 ? +((netAfterAll / totalNetExGst) * 100).toFixed(1) : 0;
 
     return {
         period_label: bounds.label,
-        bills_count: Number(g.bills_count || 0),
-        total_sales_lines: +totalSales.toFixed(2),
+        bills_count: Number(b.bills_count || 0),
+        total_revenue: +totalRevenue.toFixed(2),
+        today_revenue: +todayRevenue.toFixed(2),
+        total_discount: +Number(b.total_discount || 0).toFixed(2),
+        total_sales_lines: +totalRevenue.toFixed(2),
         total_cost_lines: +totalCost.toFixed(2),
-        gross_profit_total: +totalGross.toFixed(2),
-        gross_profit_share: +totalGross.toFixed(2),
-        gross_profit_today: +todayGross.toFixed(2),
+        gross_profit_total: totalGross,
+        gross_profit_share: totalGross,
+        gross_profit_today: todayGross,
         gross_margin_pct: grossMarginPct,
         expenses_all_total: +allExpTotal.toFixed(2),
         expenses_paid_total: +paidTotal.toFixed(2),
@@ -120,7 +143,7 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
 }
 
 async function getStaffAttendanceOverview() {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getISTDateString();
     const ym = todayStr.slice(0, 7);
     const [yr, mo] = ym.split("-").map(Number);
     const daysInMonth = new Date(yr, mo, 0).getDate();
@@ -387,38 +410,48 @@ module.exports = async function handler(req, res) {
             const range = String((req.query && req.query.range) || "daily").toLowerCase();
             const now = new Date();
             let sDate = startDate;
-            let eDate = endDate || now.toISOString().slice(0, 10);
-            let groupSql = "TO_CHAR(b.created_at::date, 'YYYY-MM-DD')";
+            let eDate = endDate || getISTDateString(now);
+            let groupSql = "TO_CHAR((b.created_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD')";
             let expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM-DD')";
 
             if (range === "daily") {
-                const d = new Date(now);
-                d.setDate(d.getDate() - 29);
-                sDate = sDate || d.toISOString().slice(0, 10);
+                const d = new Date(now.getTime() - 29 * 86400000);
+                sDate = sDate || getISTDateString(d);
             } else if (range === "monthly") {
                 const d = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-                sDate = sDate || d.toISOString().slice(0, 10);
-                groupSql = "TO_CHAR(b.created_at, 'YYYY-MM')";
+                sDate = sDate || getISTDateString(d);
+                groupSql = "TO_CHAR(b.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM')";
                 expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM')";
             } else if (range === "yearly") {
                 sDate = sDate || `${now.getFullYear() - 4}-01-01`;
-                groupSql = "TO_CHAR(b.created_at, 'YYYY')";
+                groupSql = "TO_CHAR(b.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY')";
                 expGroupSql = "TO_CHAR(expense_date, 'YYYY')";
             } else if (!sDate) {
-                const d = new Date(now);
-                d.setDate(d.getDate() - 14);
-                sDate = d.toISOString().slice(0, 10);
+                const d = new Date(now.getTime() - 14 * 86400000);
+                sDate = getISTDateString(d);
             }
 
-            const [salesRows, expRows, catRows, payRows] = await Promise.all([
+            const [billRows, costRows, expRows, catRows, payRows] = await Promise.all([
                 safeQuery(
                     `SELECT ${groupSql} AS bucket,
-                            COALESCE(SUM(bi.line_total), 0) AS revenue,
-                            COALESCE(SUM(bi.line_total - (COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty)), 0) AS gross_profit
+                            COALESCE(SUM(b.grand_total), 0) AS revenue,
+                            COALESCE(SUM(b.grand_total - COALESCE(b.total_gst, 0)), 0) AS net_ex_gst
+                     FROM bills b
+                     WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
+                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+                     GROUP BY 1 ORDER BY 1 ASC`,
+                    [sDate, eDate]
+                ),
+                safeQuery(
+                    `SELECT ${groupSql} AS bucket,
+                            COALESCE(SUM(COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty), 0) AS cogs
                      FROM bill_items bi
                      JOIN bills b ON b.id = bi.bill_id
                      LEFT JOIN garments g ON g.id = bi.garment_id
-                     WHERE b.created_at::date >= $1::date AND b.created_at::date <= $2::date
+                     WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
+                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
                      GROUP BY 1 ORDER BY 1 ASC`,
                     [sDate, eDate]
                 ),
@@ -433,25 +466,35 @@ module.exports = async function handler(req, res) {
                     `SELECT COALESCE(NULLIF(bi.category,''), 'Other') AS category, COALESCE(SUM(bi.line_total), 0) AS total
                      FROM bill_items bi
                      JOIN bills b ON b.id = bi.bill_id
-                     WHERE b.created_at::date >= $1::date AND b.created_at::date <= $2::date
+                     WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
+                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
                      GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,
                     [sDate, eDate]
                 ),
                 safeQuery(
                     `SELECT COALESCE(NULLIF(payment_mode,''), 'Cash') AS payment_mode, COALESCE(SUM(grand_total), 0) AS total
                      FROM bills
-                     WHERE created_at::date >= $1::date AND created_at::date <= $2::date
+                     WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                       AND (created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
+                       AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
                      GROUP BY 1 ORDER BY 2 DESC`,
                     [sDate, eDate]
                 ),
             ]);
 
             const bucketMap = new Map();
-            for (const r of salesRows) {
-                bucketMap.set(r.bucket, { revenue: +Number(r.revenue || 0).toFixed(2), gross: +Number(r.gross_profit || 0).toFixed(2), expenses: 0 });
+            for (const r of billRows) {
+                bucketMap.set(r.bucket, { revenue: +Number(r.revenue || 0).toFixed(2), netExGst: +Number(r.net_ex_gst || 0).toFixed(2), cogs: 0, gross: +Number(r.net_ex_gst || 0).toFixed(2), expenses: 0 });
+            }
+            for (const r of costRows) {
+                const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
+                cur.cogs = +Number(r.cogs || 0).toFixed(2);
+                cur.gross = +(cur.netExGst - cur.cogs).toFixed(2);
+                bucketMap.set(r.bucket, cur);
             }
             for (const r of expRows) {
-                const cur = bucketMap.get(r.bucket) || { revenue: 0, gross: 0, expenses: 0 };
+                const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
                 cur.expenses = +Number(r.expenses || 0).toFixed(2);
                 bucketMap.set(r.bucket, cur);
             }

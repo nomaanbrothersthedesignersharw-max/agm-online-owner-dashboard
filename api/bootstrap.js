@@ -26,14 +26,15 @@ module.exports = async function handler(req, res) {
             queryRead("SELECT * FROM garments WHERE active = TRUE ORDER BY id ASC"),
             queryRead(`
                 SELECT
-                    COALESCE(SUM(CASE WHEN DATE(created_at) = CURRENT_DATE THEN grand_total ELSE 0 END), 0)::numeric(14,2) AS today_revenue,
-                    COALESCE(COUNT(CASE WHEN DATE(created_at) = CURRENT_DATE THEN 1 END), 0)::int AS today_bills,
+                    COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN grand_total ELSE 0 END), 0)::numeric(14,2) AS today_revenue,
+                    COALESCE(COUNT(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN 1 END), 0)::int AS today_bills,
                     COALESCE(SUM(grand_total), 0)::numeric(14,2) AS total_revenue,
                     COALESCE(COUNT(*), 0)::int AS total_bills,
                     COALESCE(SUM(total_gst), 0)::numeric(14,2) AS total_gst_collected,
                     COALESCE(SUM(cgst_amount), 0)::numeric(14,2) AS total_cgst,
                     COALESCE(SUM(sgst_amount), 0)::numeric(14,2) AS total_sgst
                 FROM bills
+                WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
             `),
             queryRead(`
                 SELECT
