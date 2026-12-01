@@ -254,7 +254,7 @@ module.exports = async function handler(req, res) {
                 if (!title || amount <= 0) return res.status(400).json({ ok: false, error: "Title and positive amount required" });
                 await queryWrite(
                     `INSERT INTO shop_expenses (expense_date, expense_type, category, title, amount, status, paid_at, payment_mode)
-                     VALUES (CURRENT_DATE, 'SHOP_MAINTENANCE', $1, $2, $3, $4, CASE WHEN $4='PAID' THEN NOW() ELSE NULL END, $5)`,
+                     VALUES (CURRENT_DATE, 'SHOP_MAINTENANCE', $1, $2, $3, $4::text, CASE WHEN $4::text='PAID' THEN NOW() ELSE NULL END, $5)`,
                     [category, title, amount, status, mode]
                 );
                 return res.status(200).json({ ok: true });
@@ -327,7 +327,7 @@ module.exports = async function handler(req, res) {
                 const mode = String(body.payment_mode || "Cash");
                 if (!id || !title || amount <= 0) return res.status(400).json({ ok: false, error: "Valid ID, title, and amount required." });
                 await queryWrite(
-                    "UPDATE shop_expenses SET title=$1, category=$2, amount=$3, status=$4, payment_mode=$5, paid_at=CASE WHEN $4='PAID' THEN COALESCE(paid_at, NOW()) ELSE NULL END WHERE id=$6",
+                    "UPDATE shop_expenses SET title=$1, category=$2, amount=$3, status=$4::text, payment_mode=$5, paid_at=CASE WHEN $4::text='PAID' THEN COALESCE(paid_at, NOW()) ELSE NULL END WHERE id=$6",
                     [title, category, amount, status, mode, id]
                 );
                 return res.status(200).json({ ok: true });
