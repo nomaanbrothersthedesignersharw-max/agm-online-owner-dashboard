@@ -11,1426 +11,1608 @@
 <link rel="icon" type="image/png" href="/assets/app_icon.png" />
 <title>Groom's Gallery — AGM Online Owner Dashboard</title>
 <style>
-    @font-face {
-        font-family: "Aref Ruqaa";
-        src: url("/assets/fonts/ArefRuqaa-Bold.ttf") format("truetype");
-        font-weight: 700;
-        font-style: normal;
-        font-display: swap;
-    }
-    @font-face {
-        font-family: "Amiri";
-        src: url("/assets/fonts/Amiri-Regular.ttf") format("truetype");
-        font-weight: 400;
-        font-style: normal;
-        font-display: swap;
-    }
-
     :root {
-        --bg-main: #0A0A0A;
-        --bg-card: #141414;
-        --bg-hover: #1F1F1F;
-        --border: #262626;
-        --border-subtle: #1C1C1C;
-        --text-primary: #FFFFFF;
-        --text-secondary: #A3A3A3;
-        --text-muted: #737373;
-        --accent-green: #22C55E;
-        --accent-blue: #3B82F6;
-        --accent-amber: #F59E0B;
-        --font-serif: "Aref Ruqaa", serif;
-        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --bg-app: #F8FAFC;
+        --bg-card: #FFFFFF;
+        --bg-sidebar: #0A0A0A;
+        --bg-sidebar-hover: #171717;
+        --text-main: #0F172A;
+        --text-secondary: #475569;
+        --text-muted: #64748B;
+        --border: #E2E8F0;
+        --border-strong: #CBD5E1;
+        --accent: #2563EB;
+        --green: #16A34A;
+        --green-bg: #DCFCE7;
+        --amber: #D97706;
+        --amber-bg: #FEF3C7;
+        --red: #DC2626;
+        --red-bg: #FEE2E2;
+        --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: "Cascadia Code", "Consolas", "SF Mono", monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-        background-color: var(--bg-main);
-        color: var(--text-primary);
+    html, body {
+        height: 100%;
         font-family: var(--font-sans);
+        background: var(--bg-app);
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
         -webkit-font-smoothing: antialiased;
-        min-height: 100vh;
-        padding-bottom: 60px;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+        position: fixed;
+        inset: 0;
+        background: #0A0A0A;
+        z-index: 9000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .login-card {
+        width: 100%;
+        max-width: 390px;
+        background: #FFFFFF;
+        border-radius: 14px;
+        padding: 28px 26px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .login-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+    }
+    .login-brand img {
+        height: 46px;
+        width: auto;
+        border-radius: 8px;
+    }
+    .login-title {
+        font-size: 1.25rem;
+        font-weight: 900;
+        color: #0A0A0A;
+        letter-spacing: -0.3px;
+    }
+    .login-sub {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .login-err {
+        display: none;
+        background: var(--red-bg);
+        color: var(--red);
+        border: 1px solid #FECACA;
+        border-radius: 7px;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-align: center;
     }
 
-    /* TOP NAVBAR */
-    .topbar {
+    /* APP SHELL (EXACT DESKTOP SUITE UI/UX) */
+    #app-shell {
+        display: none;
+        min-height: 100vh;
+        width: 100%;
+    }
+    #app-shell.unlocked { display: flex; }
+
+    /* LEFT SIDEBAR (#0A0A0A) */
+    .sidebar {
+        width: 235px;
+        background: var(--bg-sidebar);
+        color: #E2E8F0;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
         position: sticky;
         top: 0;
-        z-index: 1000;
-        background: rgba(10, 10, 10, 0.85);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border);
-        padding: 12px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+        height: 100vh;
+        z-index: 400;
+        transition: transform 0.22s ease;
     }
-    .brand-group {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-    .brand-logo {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: #000;
-    }
-    .brand-title {
-        font-family: var(--font-serif);
-        font-size: 1.25rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        color: #FFFFFF;
-        line-height: 1.1;
-    }
-    .brand-subtitle {
-        font-size: 0.72rem;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-    .topbar-actions {
+    .sidebar-brand {
+        padding: 16px 14px;
+        border-bottom: 1px solid #1E293B;
         display: flex;
         align-items: center;
         gap: 10px;
     }
+    .sidebar-brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 7px;
+        object-fit: contain;
+        background: #FFF;
+        padding: 2px;
+    }
+    .sidebar-brand-name {
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        line-height: 1.2;
+    }
+    .sidebar-brand-sub {
+        font-size: 0.68rem;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 10px;
+        flex: 1;
+        overflow-y: auto;
+    }
+    .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 7px;
+        border: none;
+        background: transparent;
+        color: #94A3B8;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.14s ease;
+    }
+    .nav-btn:hover { background: var(--bg-sidebar-hover); color: #FFFFFF; }
+    .nav-btn.active { background: #FFFFFF; color: #0A0A0A; font-weight: 800; }
+    .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sidebar-footer {
+        padding: 12px;
+        border-top: 1px solid #1E293B;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .btn-logout {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #171717;
+        color: #E2E8F0;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .btn-logout:hover { background: #DC2626; border-color: #DC2626; color: #FFF; }
+
+    /* MAIN AREA */
+    .main-col {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+    .topbar {
+        background: #FFFFFF;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: sticky;
+        top: 0;
+        z-index: 300;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .mobile-menu-btn {
+        display: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: #FFF;
+        color: #0F172A;
+        font-size: 1.1rem;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+    }
+    .topbar-title { font-size: 1.02rem; font-weight: 800; color: var(--text-main); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sync-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #171717;
-        border: 1px solid var(--border);
+        background: #ECFDF5;
+        color: #15803D;
+        border: 1px solid #BBF7D0;
+        padding: 4px 10px;
         border-radius: 999px;
-        padding: 4px 12px;
         font-size: 0.75rem;
-        color: var(--text-secondary);
+        font-weight: 700;
     }
-    .sync-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent-green);
-        box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-    }
-    .btn-refresh {
-        background: #FFFFFF;
-        color: #0A0A0A;
-        border: none;
-        border-radius: 6px;
-        padding: 6px 14px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: opacity 0.2s;
-    }
-    .btn-refresh:hover { opacity: 0.9; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; }
 
-    /* CONTAINER */
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
+    .content-wrap {
+        padding: 18px 20px 32px;
+        flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 16px;
+        max-width: 1460px;
+        width: 100%;
+        margin: 0 auto;
     }
+    .view-pane { display: none; flex-direction: column; gap: 16px; }
+    .view-pane.active { display: flex; }
 
-    /* SECTION HEADER */
-    .sec-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        border-bottom: 1px solid var(--border-subtle);
-        padding-bottom: 8px;
-        margin-bottom: 12px;
-    }
-    .sec-title {
-        font-size: 0.95rem;
+    /* COMMON CONTROLS */
+    .btn {
+        height: 34px;
+        padding: 0 13px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: #FFFFFF;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.82rem;
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-        color: var(--text-secondary);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
     }
-    .sec-badge {
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        font-family: var(--font-mono);
-    }
+    .btn:hover { background: #F1F5F9; }
+    .btn-dark { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
+    .btn-dark:hover { background: #262626; }
+    .btn-green { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
+    .btn-green:hover { background: #15803D; }
+    .btn-danger { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+    .btn-danger:hover { background: #DC2626; color: #FFFFFF; }
+    .btn-xs { height: 26px; padding: 0 8px; font-size: 0.74rem; }
 
-    /* KPI CARDS GRID */
+    .input, .select, .textarea {
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background: #FFFFFF;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.85rem;
+        width: 100%;
+    }
+    .textarea { height: auto; padding: 8px 10px; resize: vertical; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px; }
+
+    /* KPI GRID */
     .kpi-grid {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 12px;
     }
-    @media (max-width: 1280px) {
-        .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 720px) {
-        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .ceo-tab-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
-    .ceo-tab-btn {
-        background:#141414; color:#A3A3A3; border:1px solid #262626; border-radius:7px;
-        padding:7px 14px; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.15s ease;
-    }
-    .ceo-tab-btn.active { background:#FFFFFF; color:#0A0A0A; border-color:#FFFFFF; }
-    .ceo-tab-pane { display:none; }
-    .ceo-tab-pane.active { display:block; }
-    .att-pill {
-        width:28px; height:26px; border-radius:5px; border:1px solid #333; background:#1A1A1A;
-        color:#A3A3A3; font-weight:800; font-size:0.74rem; cursor:pointer;
-    }
-    .att-pill.active-P { background:#16A34A; color:#FFF; border-color:#16A34A; }
-    .att-pill.active-H { background:#D97706; color:#FFF; border-color:#D97706; }
-    .att-pill.active-A { background:#DC2626; color:#FFF; border-color:#DC2626; }
-
-    /* SWIPEABLE LEFT-SIDE DUAL-CHART DECK */
-    .onl-swipe-deck {
-        padding: 0 !important;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        user-select: none;
-        touch-action: pan-y;
-    }
-    .onl-swipe-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--border);
-        background: #141414;
-        flex-wrap: wrap;
-    }
-    .onl-tab-group {
-        display: inline-flex;
-        background: #0A0A0A;
-        border: 1px solid #262626;
-        padding: 3px;
-        border-radius: 7px;
-        gap: 3px;
-    }
-    .onl-tab-pill {
-        border: none;
-        background: transparent;
-        color: #A3A3A3;
-        font-size: 0.76rem;
-        font-weight: 700;
-        padding: 5px 11px;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: all 0.18s ease;
-    }
-    .onl-tab-pill.active {
-        background: #FFFFFF;
-        color: #0A0A0A;
-    }
-    .onl-swipe-nav-btn {
-        width: 26px;
-        height: 26px;
-        border-radius: 5px;
-        border: 1px solid #333;
-        background: #1F1F1F;
-        color: #FFF;
-        font-weight: 800;
-        font-size: 0.9rem;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .onl-swipe-nav-btn:hover { background: #FFF; color: #0A0A0A; }
-    .onl-swipe-viewport {
-        flex: 1;
-        overflow: hidden;
-        cursor: grab;
-        position: relative;
-    }
-    .onl-swipe-viewport:active { cursor: grabbing; }
-    .onl-swipe-track {
-        display: flex;
-        width: 200%;
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        will-change: transform;
-    }
-    .onl-swipe-track.dragging { transition: none; }
-    .onl-swipe-slide {
-        width: 50%;
-        flex-shrink: 0;
-        padding: 12px 16px 8px;
-    }
-    .onl-swipe-dots {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 7px;
-        padding: 4px 0 10px;
-    }
-    .onl-swipe-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 999px;
-        background: #333;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .onl-swipe-dot.active {
-        width: 22px;
-        background: #FFFFFF;
+    .kpi-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
     }
     .kpi-card {
         background: var(--bg-card);
         border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
+        border-radius: 10px;
+        padding: 14px 15px;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        position: relative;
-        overflow: hidden;
-    }
-    .kpi-card.highlight {
-        border-color: #333333;
-        background: linear-gradient(145deg, #1A1A1A 0%, #111111 100%);
+        gap: 5px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .kpi-label {
-        font-size: 0.8rem;
+        font-size: 0.72rem;
+        font-weight: 800;
         color: var(--text-muted);
         text-transform: uppercase;
-        letter-spacing: 0.8px;
+        letter-spacing: 0.4px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 4px;
     }
     .kpi-val {
-        font-size: 1.85rem;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        color: #FFFFFF;
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--text-main);
         font-family: var(--font-mono);
+        letter-spacing: -0.4px;
     }
-    .kpi-sub {
-        font-size: 0.78rem;
-        color: var(--text-secondary);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .kpi-badge {
+    .kpi-sub { font-size: 0.74rem; color: var(--text-secondary); }
+
+    .badge {
         display: inline-block;
         padding: 2px 7px;
-        border-radius: 4px;
-        font-size: 0.72rem;
-        font-weight: 600;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
     }
-    .kpi-badge.green { background: rgba(34, 197, 94, 0.15); color: #4ADE80; }
-    .kpi-badge.blue { background: rgba(59, 130, 246, 0.15); color: #60A5FA; }
-    .kpi-badge.amber { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
+    .badge-green { background: var(--green-bg); color: #15803D; }
+    .badge-amber { background: var(--amber-bg); color: #B45309; }
+    .badge-red { background: var(--red-bg); color: #B91C1C; }
+    .badge-blue { background: #DBEAFE; color: #1D4ED8; }
 
-    /* DUAL SPLIT CARDS (Collections + Shift Status) */
-    .split-grid {
-        display: grid;
-        grid-template-columns: 1.2fr 0.8fr;
-        gap: 16px;
-    }
-    @media (max-width: 860px) {
-        .split-grid { grid-template-columns: 1fr; }
-    }
-
-    /* PANEL BOX */
+    /* PANELS & TABLES */
     .panel {
         background: var(--bg-card);
         border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-
-    /* COLLECTIONS BAR */
-    .col-row {
+    .panel-head {
+        padding: 11px 15px;
+        border-bottom: 1px solid var(--border);
+        background: #F8FAFC;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--border-subtle);
-    }
-    .col-row:last-child { border-bottom: none; }
-    .col-label {
-        font-size: 0.88rem;
-        color: var(--text-secondary);
-        display: flex;
-        align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
     }
-    .col-val {
-        font-family: var(--font-mono);
-        font-size: 1rem;
-        font-weight: 700;
-        color: #FFFFFF;
+    .panel-title { font-size: 0.88rem; font-weight: 800; color: var(--text-main); }
+    .split-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 14px;
+        align-items: stretch;
     }
-
-    /* RECENT BILLS TABLE */
-    .table-host {
-        width: 100%;
-        overflow-x: auto;
+    .split-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
     }
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-        font-size: 0.85rem;
-    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
     th {
-        padding: 10px 14px;
-        background: #171717;
+        padding: 9px 12px;
+        background: #F8FAFC;
         color: var(--text-muted);
-        font-weight: 600;
+        font-size: 0.7rem;
+        font-weight: 800;
         text-transform: uppercase;
-        font-size: 0.72rem;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.4px;
         border-bottom: 1px solid var(--border);
+        white-space: nowrap;
     }
     td {
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
+        padding: 10px 12px;
+        border-bottom: 1px solid #F1F5F9;
+        color: var(--text-main);
+        vertical-align: middle;
     }
-    tr:hover td {
-        background: var(--bg-hover);
-        color: #FFFFFF;
+    tr:hover td { background: #F8FAFC; }
+
+    /* SWIPEABLE BI CHART DECK */
+    .bi-swipe-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 14px;
+        border-bottom: 1px solid var(--border);
+        background: #F8FAFC;
+        flex-wrap: wrap;
     }
-    .mono { font-family: var(--font-mono); }
-    .bill-tag {
-        background: #262626;
-        color: #FFFFFF;
-        padding: 3px 8px;
-        border-radius: 4px;
+    .bi-tab-group {
+        display: inline-flex;
+        background: #E2E8F0;
+        padding: 2px;
+        border-radius: 6px;
+        gap: 2px;
+    }
+    .bi-tab-pill {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.74rem;
         font-weight: 700;
-        font-size: 0.78rem;
+        padding: 4px 10px;
+        border-radius: 5px;
+        cursor: pointer;
     }
-    .pay-badge {
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 0.72rem;
-        font-weight: 600;
+    .bi-tab-pill.active { background: #0A0A0A; color: #FFFFFF; }
+    .bi-swipe-viewport { overflow: hidden; cursor: grab; touch-action: pan-y; }
+    .bi-swipe-viewport:active { cursor: grabbing; }
+    .bi-swipe-track {
+        display: flex;
+        width: 200%;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .pay-Cash { background: #1C3322; color: #4ADE80; }
-    .pay-UPI { background: #1B2942; color: #60A5FA; }
-    .pay-Card { background: #382516; color: #FBBF24; }
-    .pay-Split { background: #2F1F3B; color: #C084FC; }
+    .bi-swipe-track.dragging { transition: none; }
+    .bi-swipe-slide { width: 50%; flex-shrink: 0; padding: 10px 14px 6px; }
+    .bi-swipe-dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0 10px; }
+    .bi-swipe-dot { width: 7px; height: 7px; border-radius: 999px; background: #CBD5E1; border: none; cursor: pointer; }
+    .bi-swipe-dot.active { width: 20px; background: #0A0A0A; }
 
-    /* FOOTER */
-    .footer {
-        text-align: center;
-        padding: 30px 20px 10px;
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        border-top: 1px solid var(--border-subtle);
-        margin-top: 20px;
+    /* ATTENDANCE PILLS */
+    .att-pill {
+        width: 28px; height: 26px; border-radius: 5px; border: 1px solid #CBD5E1;
+        background: #FFFFFF; color: #475569; font-weight: 800; font-size: 0.74rem; cursor: pointer;
     }
-    .footer a {
-        color: #FFFFFF;
-        text-decoration: none;
-        font-weight: 600;
-    }
+    .att-pill.active-P { background: #16A34A; color: #FFF; border-color: #16A34A; }
+    .att-pill.active-H { background: #D97706; color: #FFF; border-color: #D97706; }
+    .att-pill.active-A { background: #DC2626; color: #FFF; border-color: #DC2626; }
 
-    /* MODAL FOR BILL VIEW */
+    /* MODALS */
     .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0,0,0,0.75);
-        backdrop-filter: blur(6px);
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 8000;
         display: none;
         align-items: center;
         justify-content: center;
-        z-index: 10000;
         padding: 16px;
     }
     .modal-overlay.open { display: flex; }
-    .modal-content {
-        background: #171717;
-        border: 1px solid #333333;
+    .modal-box {
+        width: 100%;
+        max-width: 490px;
+        background: #FFFFFF;
         border-radius: 12px;
-        width: 500px;
-        max-width: 100%;
-        max-height: 85vh;
-        overflow-y: auto;
-        padding: 24px;
+        border: 1px solid var(--border-strong);
+        padding: 18px 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 12px;
+    }
+
+    /* TOAST */
+    #toast-host {
+        position: fixed;
+        top: 62px;
+        right: 18px;
+        z-index: 9500;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .toast-item {
+        background: #0A0A0A;
+        color: #FFFFFF;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    /* FOOTER */
+    .suite-footer {
+        margin-top: auto;
+        padding: 16px 20px;
+        border-top: 1px solid var(--border);
+        background: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .agm-attrib {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .agm-attrib img { height: 20px; width: auto; border-radius: 3px; }
+    .agm-attrib a { color: #0A0A0A; font-weight: 800; text-decoration: underline; }
+
+    /* RESPONSIVE */
+    #mobile-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 350;
+    }
+    #mobile-backdrop.open { display: block; }
+    @media (max-width: 1200px) {
+        .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            transform: translateX(-100%);
+        }
+        .sidebar.open { transform: translateX(0); }
+        .mobile-menu-btn { display: inline-flex; }
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .kpi-grid-3, .split-2 { grid-template-columns: 1fr; }
     }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand-group">
-        <img src="/assets/app_icon.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
-        <div>
-            <div class="brand-title">Groom's Gallery</div>
-            <div class="brand-subtitle">Executive Owner Overview</div>
+<div id="toast-host"></div>
+
+<!-- 1. PRODUCTION OWNER PASSWORD LOGIN SCREEN (DEFAULT: 12340) -->
+<div id="login-screen">
+    <div class="login-card">
+        <div class="login-brand">
+            <img src="/assets/grooms_gallery_logo.png" alt="Groom's Gallery" onerror="this.style.display='none'" />
+            <div class="login-title" id="login-store-name">Groom's Gallery</div>
+            <div class="login-sub">Executive Owner Dashboard &bull; Live Neon Cloud</div>
+        </div>
+        <div id="login-err" class="login-err"></div>
+        <form onsubmit="submitOwnerLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field">
+                <label>Owner Password</label>
+                <input type="password" id="login-password" class="input mono" placeholder="Enter Owner Password" autocomplete="current-password" required autofocus />
+            </div>
+            <button type="submit" id="btn-login-submit" class="btn btn-dark" style="height:40px;font-size:0.9rem;">Sign In to Dashboard</button>
+        </form>
+        <div style="text-align:center;padding-top:10px;border-top:1px solid #F1F5F9;">
+            <span class="agm-attrib" style="font-size:0.76rem;">
+                <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
+                <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
+            </span>
         </div>
     </div>
-    <div class="topbar-actions">
-        <div class="sync-pill">
-            <span class="sync-dot"></span>
-            <span id="sync-status-text">Neon DB Connected</span>
+</div>
+
+<!-- 2. EXECUTIVE OWNER SUITE SHELL -->
+<div id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
+<div id="app-shell">
+    <!-- COLLAPSIBLE LEFT SIDEBAR -->
+    <aside class="sidebar" id="app-sidebar">
+        <div class="sidebar-brand">
+            <img src="/assets/grooms_gallery_logo.png" alt="Logo" onerror="this.src='/assets/app_icon.png'" />
+            <div>
+                <div class="sidebar-brand-name" id="sidebar-store-name">Groom's Gallery</div>
+                <div class="sidebar-brand-sub" id="sidebar-owner-sub">Owner Executive Suite</div>
+            </div>
         </div>
-        <button class="btn-refresh" onclick="refreshDashboard()">Refresh</button>
-    </div>
-</header>
 
-<main class="container">
+        <nav class="sidebar-nav">
+            <button type="button" class="nav-btn active" id="nav-overview" onclick="switchView('overview')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Overview</span>
+            </button>
+            <button type="button" class="nav-btn" id="nav-staff" onclick="switchView('staff')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Staff &amp; Attendance</span>
+            </button>
+            <button type="button" class="nav-btn" id="nav-expenses" onclick="switchView('expenses')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Expenses &amp; Maintenance</span>
+            </button>
+            <button type="button" class="nav-btn" id="nav-dealers" onclick="switchView('dealers')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Dealers Pending Invoices</span>
+            </button>
+            <button type="button" class="nav-btn" id="nav-settings" onclick="switchView('settings')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Business Settings</span>
+            </button>
+        </nav>
 
-    <!-- 1. TOP CEO PERFORMANCE METRICS + PERIOD SELECTOR -->
-    <section>
-        <div class="sec-header" style="flex-wrap:wrap;gap:8px;">
-            <span class="sec-title">Executive Business Pulse</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <select id="ceo-period-select" onchange="onCeoPeriodChange()" style="background:#1A1A1A;color:#FFF;border:1px solid #333;border-radius:6px;padding:4px 9px;font-size:0.78rem;font-weight:700;">
+        <div class="sidebar-footer">
+            <button type="button" class="btn-logout" onclick="logoutOwner()">Lock / Sign Out</button>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-col">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar(true)">&#9776;</button>
+                <span class="topbar-title" id="topbar-view-title">Executive Overview</span>
+            </div>
+            <div class="topbar-right">
+                <select id="ceo-period-select" class="select" style="width:auto;height:30px;font-size:0.78rem;font-weight:700;" onchange="onCeoPeriodChange()">
                     <option value="today">Today</option>
                     <option value="week">Last 7 Days</option>
                     <option value="month">This Month</option>
                     <option value="all" selected>All Time</option>
-                    <option value="custom">Custom Range</option>
+                    <option value="custom">Custom</option>
                 </select>
-                <input type="date" id="ceo-start-date" onchange="refreshOnlineFinance()" style="display:none;background:#1A1A1A;color:#FFF;border:1px solid #333;border-radius:6px;padding:3px 6px;font-size:0.74rem;" />
-                <input type="date" id="ceo-end-date" onchange="refreshOnlineFinance()" style="display:none;background:#1A1A1A;color:#FFF;border:1px solid #333;border-radius:6px;padding:3px 6px;font-size:0.74rem;" />
-                <span class="sec-badge" id="current-datetime">Loading...</span>
-            </div>
-        </div>
-        <div class="kpi-grid">
-            <div class="kpi-card highlight">
-                <div class="kpi-label">
-                    <span id="kpi-sales-title">Sales Revenue</span>
-                    <span class="kpi-badge green" id="today-bills-count">0 Bills</span>
+                <input type="date" id="ceo-start-date" class="input" style="display:none;width:125px;height:30px;font-size:0.74rem;" onchange="refreshAllData()" />
+                <input type="date" id="ceo-end-date" class="input" style="display:none;width:125px;height:30px;font-size:0.74rem;" onchange="refreshAllData()" />
+                <div class="sync-pill">
+                    <span class="sync-dot"></span>
+                    <span id="sync-status-text">Neon Live</span>
                 </div>
-                <div class="kpi-val" id="kpi-today-sales">&#8377;0.00</div>
-                <div class="kpi-sub"><span id="kpi-sales-period-sub">Live counter revenue</span></div>
+                <button type="button" class="btn btn-xs btn-dark" onclick="refreshAllData(true)">Refresh</button>
             </div>
+        </header>
 
-            <div class="kpi-card highlight">
-                <div class="kpi-label">
-                    <span>Gross Profit</span>
-                    <span class="kpi-badge blue" id="kpi-gross-margin-badge">0%</span>
-                </div>
-                <div class="kpi-val" id="kpi-gross-profit" style="color:#60A5FA;">&#8377;0.00</div>
-                <div class="kpi-sub"><span id="kpi-gross-breakdown">Price &#8722; Cost</span></div>
-            </div>
-
-            <div class="kpi-card">
-                <div class="kpi-label">
-                    <span>Expenses</span>
-                    <span class="kpi-badge amber" id="kpi-pending-amount-badge">&#8377;0 Due</span>
-                </div>
-                <div class="kpi-val" id="kpi-total-expenses" style="color:#FBBF24;">&#8377;0.00</div>
-                <div class="kpi-sub"><span id="kpi-remaining-sub">Pending: 0</span></div>
-                <span id="kpi-remaining-count" style="display:none;"></span>
-                <span id="kpi-total-customers" style="display:none;">0</span>
-            </div>
-
-            <div class="kpi-card highlight">
-                <div class="kpi-label">
-                    <span>Net Profit</span>
-                    <span class="kpi-badge green" id="kpi-profit-margin-badge">0%</span>
-                </div>
-                <div class="kpi-val" id="kpi-live-profit" style="color:#4ADE80;">&#8377;0.00</div>
-                <div class="kpi-sub"><span id="kpi-profit-breakdown">Profit &#8722; Expenses</span></div>
-                <span id="kpi-total-sales" style="display:none;"></span>
-                <span id="total-bills-count" style="display:none;"></span>
-                <span id="kpi-gst-collected" style="display:none;"></span>
-            </div>
-
-            <div class="kpi-card">
-                <div class="kpi-label">
-                    <span>Stock Value</span>
-                    <span class="kpi-badge amber" id="total-stock-units">0 Units</span>
-                </div>
-                <div class="kpi-val" id="kpi-stock-valuation">&#8377;0.00</div>
-                <div class="kpi-sub"><span id="kpi-active-skus">0 Active SKUs</span></div>
-            </div>
-
-            <div class="kpi-card highlight" style="cursor:pointer;" onclick="document.getElementById('sec-staff-attendance').scrollIntoView({behavior:'smooth'})">
-                <div class="kpi-label">
-                    <span>Staff Today</span>
-                    <span class="kpi-badge green">Live</span>
-                </div>
-                <div class="kpi-val" id="kpi-staff-present" style="color:#4ADE80;">0 / 0</div>
-                <div class="kpi-sub"><span>Click to mark P / H / A</span></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 1B. LEFT-SIDE SWIPEABLE DUAL-CHART DECK (58%) + RIGHT-SIDE LIVE COLLECTIONS & CATEGORIES (42%) -->
-    <section>
-        <div class="split-grid" style="grid-template-columns:1.35fr 0.65fr;align-items:stretch;">
-            <div class="panel onl-swipe-deck" id="onl-bi-swipe-deck">
-                <div class="onl-swipe-header">
-                    <div class="onl-tab-group">
-                        <button type="button" class="onl-tab-pill active" id="onl-bi-tab-0" onclick="switchOnlBiSlide(0)">Sales Velocity</button>
-                        <button type="button" class="onl-tab-pill" id="onl-bi-tab-1" onclick="switchOnlBiSlide(1)">Profit vs. Expenses</button>
+        <main class="content-wrap">
+            <!-- VIEW 1: OVERVIEW -->
+            <section id="view-overview" class="view-pane active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label"><span>Sales Revenue</span><span class="badge badge-green" id="kpi-bills-badge">0 Bills</span></div>
+                        <div class="kpi-val" id="kpi-sales-val">&#8377;0.00</div>
+                        <div class="kpi-sub" id="kpi-sales-sub">Period: All Time</div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:0.72rem;color:#737373;font-weight:600;">Swipe &#8596;</span>
-                        <button type="button" class="onl-swipe-nav-btn" onclick="switchOnlBiSlide(0)" title="Sales Velocity">&#8249;</button>
-                        <button type="button" class="onl-swipe-nav-btn" onclick="switchOnlBiSlide(1)" title="Profit vs Expenses">&#8250;</button>
+                    <div class="kpi-card">
+                        <div class="kpi-label"><span>Gross Profit</span><span class="badge badge-blue" id="kpi-gross-margin">0%</span></div>
+                        <div class="kpi-val" id="kpi-gross-val" style="color:#2563EB;">&#8377;0.00</div>
+                        <div class="kpi-sub" id="kpi-gross-sub">Price &#8722; Cost</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label"><span>Total Expenses</span><span class="badge badge-amber" id="kpi-exp-due-badge">&#8377;0 Due</span></div>
+                        <div class="kpi-val" id="kpi-exp-val" style="color:#D97706;">&#8377;0.00</div>
+                        <div class="kpi-sub" id="kpi-exp-sub">Pending: 0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label"><span>Net Profit</span><span class="badge badge-green" id="kpi-net-margin">0%</span></div>
+                        <div class="kpi-val" id="kpi-net-val" style="color:#16A34A;">&#8377;0.00</div>
+                        <div class="kpi-sub" id="kpi-net-sub">Profit &#8722; Expenses</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label"><span>Stock Value</span><span class="badge badge-amber" id="kpi-stock-units">0 Units</span></div>
+                        <div class="kpi-val" id="kpi-stock-val">&#8377;0.00</div>
+                        <div class="kpi-sub" id="kpi-stock-skus">0 Active SKUs</div>
+                    </div>
+                    <div class="kpi-card" style="cursor:pointer;" onclick="switchView('staff')">
+                        <div class="kpi-label"><span>Staff Today</span><span class="badge badge-green">Live</span></div>
+                        <div class="kpi-val" id="kpi-staff-today" style="color:#16A34A;">0 / 0</div>
+                        <div class="kpi-sub">Click to mark P / H / A</div>
                     </div>
                 </div>
 
-                <div class="onl-swipe-viewport" id="onl-bi-swipe-viewport">
-                    <div class="onl-swipe-track" id="onl-bi-swipe-track">
-                        <!-- SLIDE 0: SALES VELOCITY STUDIO -->
-                        <div class="onl-swipe-slide">
-                            <div class="sec-header" style="border:none;margin-bottom:8px;padding:0;flex-wrap:wrap;gap:6px;">
-                                <span class="sec-title" style="font-size:0.9rem;">Sales Velocity Studio</span>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <select id="onl-bi-range" onchange="onOnlineBiRangeChange()" style="background:#1F1F1F;color:#FFF;border:1px solid #333;border-radius:5px;padding:3px 7px;font-size:0.75rem;">
-                                        <option value="daily">Daily</option>
-                                        <option value="monthly">Monthly</option>
-                                        <option value="yearly">Yearly</option>
-                                        <option value="custom">Custom Dates</option>
-                                    </select>
-                                    <input type="date" id="onl-bi-start" onchange="loadOnlineBiCharts()" style="display:none;background:#1F1F1F;color:#FFF;border:1px solid #333;border-radius:5px;padding:2px 5px;font-size:0.72rem;" />
-                                    <input type="date" id="onl-bi-end" onchange="loadOnlineBiCharts()" style="display:none;background:#1F1F1F;color:#FFF;border:1px solid #333;border-radius:5px;padding:2px 5px;font-size:0.72rem;" />
-                                    <select id="onl-bi-type" onchange="renderOnlineBiCharts()" style="background:#1F1F1F;color:#FFF;border:1px solid #333;border-radius:5px;padding:3px 7px;font-size:0.75rem;">
-                                        <option value="line">Line</option>
-                                        <option value="bar">Bar Graph</option>
-                                        <option value="pie">Pie (Category)</option>
-                                        <option value="doughnut">Doughnut (Pay)</option>
-                                    </select>
-                                </div>
+                <!-- SWIPEABLE DUAL BI CHART DECK + LIVE TILL -->
+                <div class="split-grid">
+                    <div class="panel" id="onl-bi-swipe-deck">
+                        <div class="bi-swipe-header">
+                            <div class="bi-tab-group">
+                                <button type="button" class="bi-tab-pill active" id="onl-bi-tab-0" onclick="switchBiSlide(0)">Sales Velocity</button>
+                                <button type="button" class="bi-tab-pill" id="onl-bi-tab-1" onclick="switchBiSlide(1)">Profit vs. Expenses</button>
                             </div>
-                            <div style="height:245px;position:relative;"><canvas id="onl-sales-chart"></canvas></div>
+                            <div style="display:flex;align-items:center;gap:5px;">
+                                <span style="font-size:0.72rem;color:#64748B;font-weight:600;">Swipe &#8596;</span>
+                                <button type="button" class="btn btn-xs" onclick="switchBiSlide(0)">&#8249;</button>
+                                <button type="button" class="btn btn-xs" onclick="switchBiSlide(1)">&#8250;</button>
+                            </div>
                         </div>
-
-                        <!-- SLIDE 1: MOVABLE PROFIT VS EXPENSES -->
-                        <div class="onl-swipe-slide">
-                            <div class="sec-header" style="border:none;margin-bottom:8px;padding:0;flex-wrap:wrap;gap:6px;">
-                                <span class="sec-title" style="font-size:0.9rem;">Profit vs. Expenses (Movable)</span>
-                                <div style="display:flex;gap:5px;align-items:center;">
-                                    <button onclick="panOnlineProfit(-1)" style="background:#262626;color:#FFF;border:1px solid #333;border-radius:4px;padding:2px 7px;cursor:pointer;">&#9664;</button>
-                                    <input type="range" id="onl-profit-slider" min="0" max="0" value="0" oninput="onOnlineProfitSlide(this.value)" style="width:76px;cursor:pointer;" />
-                                    <button onclick="panOnlineProfit(1)" style="background:#262626;color:#FFF;border:1px solid #333;border-radius:4px;padding:2px 7px;cursor:pointer;">&#9654;</button>
-                                    <select id="onl-profit-type" onchange="renderOnlineBiCharts()" style="background:#1F1F1F;color:#FFF;border:1px solid #333;border-radius:5px;padding:3px 7px;font-size:0.75rem;">
-                                        <option value="bar">Bar</option>
-                                        <option value="line">Area Line</option>
-                                    </select>
+                        <div class="bi-swipe-viewport" id="onl-bi-swipe-viewport">
+                            <div class="bi-swipe-track" id="onl-bi-swipe-track">
+                                <div class="bi-swipe-slide">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                                        <strong style="font-size:0.84rem;">Sales Velocity Studio</strong>
+                                        <div style="display:flex;gap:5px;">
+                                            <select id="bi-range" class="select" style="width:auto;height:26px;font-size:0.74rem;" onchange="loadBiCharts()">
+                                                <option value="daily">Daily</option>
+                                                <option value="monthly">Monthly</option>
+                                                <option value="yearly">Yearly</option>
+                                            </select>
+                                            <select id="bi-type" class="select" style="width:auto;height:26px;font-size:0.74rem;" onchange="renderBiCharts()">
+                                                <option value="line">Line</option>
+                                                <option value="bar">Bar</option>
+                                                <option value="pie">Pie (Category)</option>
+                                                <option value="doughnut">Doughnut (Pay)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div style="height:235px;position:relative;"><canvas id="chart-sales"></canvas></div>
+                                </div>
+                                <div class="bi-swipe-slide">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                                        <strong style="font-size:0.84rem;">Profit vs. Expenses (Movable)</strong>
+                                        <div style="display:flex;gap:5px;align-items:center;">
+                                            <button type="button" class="btn btn-xs" onclick="panProfit(-1)">&#9664;</button>
+                                            <input type="range" id="profit-slider" min="0" max="0" value="0" oninput="onProfitSlide(this.value)" style="width:74px;" />
+                                            <button type="button" class="btn btn-xs" onclick="panProfit(1)">&#9654;</button>
+                                            <select id="profit-type" class="select" style="width:auto;height:26px;font-size:0.74rem;" onchange="renderBiCharts()">
+                                                <option value="bar">Bar</option>
+                                                <option value="line">Area Line</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div style="height:235px;position:relative;"><canvas id="chart-profit"></canvas></div>
                                 </div>
                             </div>
-                            <div style="height:245px;position:relative;"><canvas id="onl-profit-chart"></canvas></div>
+                        </div>
+                        <div class="bi-swipe-dots">
+                            <button type="button" class="bi-swipe-dot active" id="onl-bi-dot-0" onclick="switchBiSlide(0)"></button>
+                            <button type="button" class="bi-swipe-dot" id="onl-bi-dot-1" onclick="switchBiSlide(1)"></button>
+                        </div>
+                    </div>
+
+                    <!-- LIVE TILL + FAST MOVERS -->
+                    <div class="panel" style="display:flex;flex-direction:column;">
+                        <div class="panel-head"><span class="panel-title">Live Till &amp; Collections</span><span class="badge badge-green">Real-Time</span></div>
+                        <div style="padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;">
+                            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;"><span>Cash in Register</span><strong class="mono" id="till-cash">&#8377;0.00</strong></div>
+                            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;"><span>UPI / QR Digital</span><strong class="mono" id="till-upi">&#8377;0.00</strong></div>
+                            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;"><span>Card Swipes</span><strong class="mono" id="till-card">&#8377;0.00</strong></div>
+                            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.95rem;"><span>Total Collected</span><strong class="mono" style="color:#16A34A;" id="till-total">&#8377;0.00</strong></div>
+                            <div style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);">
+                                <div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Category Stock Summary</div>
+                                <div id="cat-fast-list" style="display:flex;flex-direction:column;gap:5px;max-height:105px;overflow-y:auto;font-size:0.8rem;"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="onl-swipe-dots">
-                    <button type="button" class="onl-swipe-dot active" id="onl-bi-dot-0" onclick="switchOnlBiSlide(0)" aria-label="Sales Velocity"></button>
-                    <button type="button" class="onl-swipe-dot" id="onl-bi-dot-1" onclick="switchOnlBiSlide(1)" aria-label="Profit vs Expenses"></button>
-                </div>
-            </div>
-
-            <!-- RIGHT-SIDE LIVE COMPANION PANEL: TENDER & COLLECTIONS BREAKDOWN -->
-            <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
-                <div>
-                    <div class="sec-header" style="border:none;margin-bottom:6px;padding:0;">
-                        <span class="sec-title">Tender &amp; Collections</span>
-                        <span class="sec-badge">Live Till</span>
+                <!-- RECENT BILLS + LOW STOCK -->
+                <div class="split-grid">
+                    <div class="panel">
+                        <div class="panel-head"><span class="panel-title">Live Showroom Bills &amp; Receipts</span><span class="badge badge-blue" id="bills-count-tag">0 Invoices</span></div>
+                        <div class="table-wrap" style="max-height:320px;">
+                            <table>
+                                <thead><tr><th>Bill No</th><th>Date</th><th>Customer</th><th>Mode</th><th style="text-align:right;">Total</th></tr></thead>
+                                <tbody id="overview-bills-tbody"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Loading live bills...</td></tr></tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="col-row">
-                        <span class="col-label"><span style="color:#4ADE80;">&#9679;</span> Cash in Register</span>
-                        <span class="col-val" id="split-cash-val">&#8377;0.00</span>
-                    </div>
-                    <div class="col-row">
-                        <span class="col-label"><span style="color:#60A5FA;">&#9679;</span> UPI / QR Digital</span>
-                        <span class="col-val" id="split-upi-val">&#8377;0.00</span>
-                    </div>
-                    <div class="col-row">
-                        <span class="col-label"><span style="color:#FBBF24;">&#9679;</span> Card Swipes</span>
-                        <span class="col-val" id="split-card-val">&#8377;0.00</span>
-                    </div>
-                    <div class="col-row" style="margin-top:4px;padding-top:10px;border-top:1px solid #333;">
-                        <span class="col-label" style="font-weight:700;color:#FFF;">Total Collected</span>
-                        <span class="col-val" id="split-total-val" style="color:#4ADE80;">&#8377;0.00</span>
+                    <div class="panel">
+                        <div class="panel-head"><span class="panel-title">Critical Low-Stock Alerts</span><span class="badge badge-red" id="low-stock-tag">0 Alerts</span></div>
+                        <div class="table-wrap" style="max-height:320px;">
+                            <table>
+                                <thead><tr><th>SKU / Garment</th><th>Size</th><th style="text-align:right;">Left</th></tr></thead>
+                                <tbody id="overview-low-tbody"><tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">All garments well stocked.</td></tr></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-                <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-                    <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Category Fast Movers</div>
-                    <div id="category-summary-list" style="display:flex;flex-direction:column;gap:5px;max-height:95px;overflow-y:auto;">
-                        <div style="color:var(--text-muted);font-size:0.8rem;">Loading categories...</div>
+            </section>
+
+            <!-- VIEW 2: STAFF & ATTENDANCE -->
+            <section id="view-staff" class="view-pane">
+                <div class="panel">
+                    <div class="panel-head">
+                        <span class="panel-title">Add New Staff Member</span>
+                        <span class="badge badge-green" id="staff-present-pill">Present Today: 0 / 0</span>
+                    </div>
+                    <div style="padding:12px 15px;display:grid;grid-template-columns:1.2fr 1fr 1fr 0.8fr auto;gap:8px;align-items:end;">
+                        <div class="field"><label>Full Name</label><input type="text" id="new-staff-name" class="input" placeholder="e.g. Imran Khan" /></div>
+                        <div class="field"><label>Role</label><input type="text" id="new-staff-role" class="input" placeholder="Sales / Tailor" value="Sales Executive" /></div>
+                        <div class="field"><label>WhatsApp Phone</label><input type="text" id="new-staff-phone" class="input mono" placeholder="10-digit mobile" /></div>
+                        <div class="field"><label>Salary (&#8377;/mo)</label><input type="number" id="new-staff-sal" class="input mono" placeholder="15000" /></div>
+                        <button type="button" class="btn btn-dark" onclick="addStaffOnline()">+ Add Staff</button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- 2. ONE-CLICK SMART STAFF ATTENDANCE & MONTH-END PAY CENTER -->
-    <section id="sec-staff-attendance">
-        <div class="sec-header">
-            <span class="sec-title">Staff Daily Attendance &amp; Month-End Payroll</span>
-            <span class="sec-badge" id="onl-staff-badge">0 Active Staff</span>
-        </div>
-        <div class="panel" style="padding:0;overflow:hidden;">
-            <div class="table-host">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Staff Member</th>
-                            <th>Today (1-Click)</th>
-                            <th>This Month (P / H / A)</th>
-                            <th style="text-align:right;">Net Payable</th>
-                            <th>Salary &amp; WhatsApp</th>
-                            <th style="text-align:right;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="onl-staff-tbody">
-                        <tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">Loading staff roster...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- 3. STREAMLINED 4-TAB EXECUTIVE OPERATIONAL FEED -->
-    <section>
-        <div class="ceo-tab-bar">
-            <button type="button" class="ceo-tab-btn active" id="ceo-tab-btn-bills" onclick="switchCeoTab('bills')">Live Bills &amp; Receipts</button>
-            <button type="button" class="ceo-tab-btn" id="ceo-tab-btn-expenses" onclick="switchCeoTab('expenses')">Shop Expenses &amp; Salaries <span id="onl-exp-badge" style="opacity:0.75;">(0)</span></button>
-            <button type="button" class="ceo-tab-btn" id="ceo-tab-btn-payables" onclick="switchCeoTab('payables')">Wholesale Pending Bills <span id="onl-payables-badge" style="opacity:0.75;">(0)</span></button>
-            <button type="button" class="ceo-tab-btn" id="ceo-tab-btn-stock" onclick="switchCeoTab('stock')">Low-Stock Alerts <span id="low-stock-count-badge" style="opacity:0.75;">(0)</span></button>
-        </div>
-
-        <div id="ceo-pane-bills" class="ceo-tab-pane active">
-            <div class="panel" style="padding:0;overflow:hidden;">
-                <div class="table-host">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Invoice No</th>
-                                <th>Time / Date</th>
-                                <th>Customer Name</th>
-                                <th>Phone</th>
-                                <th>Qty</th>
-                                <th>Payment</th>
-                                <th style="text-align:right;">Amount (&#8377;)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recent-bills-tbody">
-                            <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">Fetching live bills...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="panel">
+                    <div class="panel-head">
+                        <span class="panel-title">Daily Attendance (1-Click P / H / A) &amp; Month-End Payroll</span>
+                        <span class="badge badge-blue" id="staff-count-tag">0 Active</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff Member</th>
+                                    <th>Today (1-Click)</th>
+                                    <th>This Month</th>
+                                    <th style="text-align:right;">Net Payable</th>
+                                    <th>Salary &amp; WhatsApp</th>
+                                    <th style="text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-tbody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">Loading staff...</td></tr></tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <div id="ceo-pane-expenses" class="ceo-tab-pane">
-            <div class="panel" style="padding:0;overflow:hidden;">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:#141414;">
-                    <input type="text" id="quick-exp-title" placeholder="Expense title (e.g. Electricity / Tea)" style="flex:1;min-width:160px;background:#0A0A0A;color:#FFF;border:1px solid #333;border-radius:6px;padding:6px 10px;font-size:0.82rem;" />
-                    <input type="number" id="quick-exp-amt" placeholder="Amount ₹" style="width:110px;background:#0A0A0A;color:#FFF;border:1px solid #333;border-radius:6px;padding:6px 10px;font-size:0.82rem;" />
-                    <select id="quick-exp-status" style="background:#0A0A0A;color:#FFF;border:1px solid #333;border-radius:6px;padding:6px 8px;font-size:0.82rem;">
-                        <option value="PAID">Paid</option>
-                        <option value="PENDING">Pending</option>
-                    </select>
-                    <button type="button" onclick="quickAddOwnerExpense()" style="background:#FFF;color:#0A0A0A;border:none;border-radius:6px;padding:6px 14px;font-weight:800;font-size:0.8rem;cursor:pointer;">+ Add Expense</button>
+            <!-- VIEW 3: EXPENSES & MAINTENANCE -->
+            <section id="view-expenses" class="view-pane">
+                <div class="kpi-grid-3">
+                    <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-val" id="exp-sum-total">&#8377;0.00</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Paid Expenses</div><div class="kpi-val" style="color:#16A34A;" id="exp-sum-paid">&#8377;0.00</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Pending Expenses</div><div class="kpi-val" style="color:#DC2626;" id="exp-sum-pending">&#8377;0.00</div></div>
                 </div>
-                <div class="table-host" style="max-height:320px;overflow-y:auto;">
-                    <table>
-                        <thead><tr><th>Date</th><th>Title &amp; Category</th><th style="text-align:right;">Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
-                        <tbody id="onl-expenses-tbody"><tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text-muted);">Loading expenses...</td></tr></tbody>
-                    </table>
+
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Add Shop Maintenance / Expense</span></div>
+                    <div style="padding:12px 15px;display:grid;grid-template-columns:1.4fr 1fr 0.8fr 0.8fr 0.8fr auto;gap:8px;align-items:end;">
+                        <div class="field"><label>Title / Description</label><input type="text" id="exp-title" class="input" placeholder="Electricity bill, Tea, Rent..." /></div>
+                        <div class="field"><label>Category</label>
+                            <select id="exp-cat" class="select">
+                                <option value="Shop Maintenance">Shop Maintenance</option>
+                                <option value="Shop Rent">Shop Rent</option>
+                                <option value="Electricity & Utilities">Electricity &amp; Utilities</option>
+                                <option value="Staff Salary">Staff Salary</option>
+                                <option value="Tailoring & Alteration">Tailoring &amp; Alteration</option>
+                                <option value="Packaging & Bags">Packaging &amp; Bags</option>
+                                <option value="Tea / Hospitality">Tea / Hospitality</option>
+                                <option value="Marketing & Ads">Marketing &amp; Ads</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="field"><label>Amount (&#8377;)</label><input type="number" id="exp-amt" class="input mono" placeholder="0" /></div>
+                        <div class="field"><label>Mode</label><select id="exp-mode" class="select"><option value="Cash">Cash</option><option value="Online">Online</option></select></div>
+                        <div class="field"><label>Status</label><select id="exp-status" class="select"><option value="PAID">Paid</option><option value="PENDING">Pending</option></select></div>
+                        <button type="button" class="btn btn-dark" onclick="addExpenseOnline()">+ Add</button>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div id="ceo-pane-payables" class="ceo-tab-pane">
-            <div class="panel" style="padding:0;overflow:hidden;">
-                <div class="table-host" style="max-height:320px;overflow-y:auto;">
-                    <table>
-                        <thead><tr><th>Wholesaler</th><th>Total</th><th style="text-align:right;">Pending</th><th>Status</th></tr></thead>
-                        <tbody id="onl-payables-tbody"><tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text-muted);">Loading wholesale bills...</td></tr></tbody>
-                    </table>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Shop Expenses &amp; Salary Ledger</span><span class="badge badge-blue" id="exp-count-tag">0 Records</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Date</th><th>Title &amp; Category</th><th>Mode</th><th style="text-align:right;">Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                            <tbody id="expenses-tbody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">Loading expenses...</td></tr></tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <div id="ceo-pane-stock" class="ceo-tab-pane">
-            <div class="panel" style="padding:0;overflow:hidden;">
-                <div class="table-host">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>SKU</th>
-                                <th>Garment / Item</th>
-                                <th>Category</th>
-                                <th>Size / Colour</th>
-                                <th>Current Stock</th>
-                                <th>Min Alert</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="low-stock-tbody">
-                            <tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted);">All garments well stocked. Zero critical alerts.</td></tr>
-                        </tbody>
-                    </table>
+            <!-- VIEW 4: DEALERS & PENDING INVOICES -->
+            <section id="view-dealers" class="view-pane">
+                <div class="kpi-grid-3">
+                    <div class="kpi-card"><div class="kpi-label">Total Dealer Invoices</div><div class="kpi-val" id="dlr-sum-total">&#8377;0.00</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Total Paid to Dealers</div><div class="kpi-val" style="color:#16A34A;" id="dlr-sum-paid">&#8377;0.00</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Total Balance Pending</div><div class="kpi-val" style="color:#DC2626;" id="dlr-sum-pending">&#8377;0.00</div></div>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <footer class="footer" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-        <p>Groom's Gallery &copy; 2026 — Executive Showroom Intelligence</p>
-        <p style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" style="height:18px;width:auto;vertical-align:middle;filter:brightness(0.9);">
-            <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" style="color:var(--text-primary);text-decoration:underline;">Alif Growth Media</a></span>
-        </p>
-    </footer>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Add Dealer / Wholesale Pending Invoice</span></div>
+                    <div style="padding:12px 15px;display:grid;grid-template-columns:1.2fr 0.8fr 1.2fr 0.8fr 0.8fr 0.9fr auto;gap:8px;align-items:end;">
+                        <div class="field"><label>Dealer / Shop Name *</label><input type="text" id="dlr-name" class="input" placeholder="e.g. Surat Silk House" /></div>
+                        <div class="field"><label>Invoice No</label><input type="text" id="dlr-inv" class="input mono" placeholder="INV-884" /></div>
+                        <div class="field"><label>Garments / Fabrics</label><input type="text" id="dlr-summary" class="input" placeholder="12 Sherwanis / 5 Thaans" /></div>
+                        <div class="field"><label>Total Bill (&#8377;) *</label><input type="number" id="dlr-total" class="input mono" placeholder="50000" /></div>
+                        <div class="field"><label>Paid Now (&#8377;)</label><input type="number" id="dlr-paid" class="input mono" value="0" /></div>
+                        <div class="field"><label>Due Date</label><input type="date" id="dlr-due" class="input" /></div>
+                        <button type="button" class="btn btn-dark" onclick="addDealerBillOnline()">+ Add Bill</button>
+                    </div>
+                </div>
 
-</main>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Dealers &amp; Wholesale Pending Invoices</span><span class="badge badge-amber" id="dlr-count-tag">0 Invoices</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Dealer &amp; Invoice</th><th>Items Summary</th><th style="text-align:right;">Total</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Pending</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                            <tbody id="dealers-tbody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted);">Loading dealer invoices...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
-<!-- MONTH-END STAFF SALARY RECEIPT & WHATSAPP MODAL -->
-<div id="modal-staff-pay" class="modal-overlay" onclick="if(event.target===this)closeStaffPayModal()">
-    <div class="modal-content" style="max-width:460px;">
+            <!-- VIEW 5: BUSINESS SETTINGS & PASSWORD -->
+            <section id="view-settings" class="view-pane">
+                <div class="split-2">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <span class="panel-title">Business &amp; Owner Profile (Synced to Neon)</span>
+                            <button type="button" class="btn btn-xs btn-dark" onclick="saveBusinessSettingsOnline()">Save Business Profile</button>
+                        </div>
+                        <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="field"><label>Business / Showroom Name</label><input type="text" id="set-store-name" class="input" placeholder="Groom's Gallery" /></div>
+                            <div class="field"><label>Owner Full Name</label><input type="text" id="set-owner-name" class="input" placeholder="Owner Name" /></div>
+                            <div class="field"><label>Primary Mobile Number</label><input type="text" id="set-phone" class="input mono" placeholder="+91 ..." /></div>
+                            <div class="field"><label>Alternate Phone</label><input type="text" id="set-alt-phone" class="input mono" placeholder="Optional" /></div>
+                            <div class="field"><label>Business Email</label><input type="email" id="set-email" class="input" placeholder="owner@showroom.com" /></div>
+                            <div class="field"><label>GSTIN Number</label><input type="text" id="set-gstin" class="input mono" placeholder="Optional" /></div>
+                            <div class="field" style="grid-column:span 2;"><label>Showroom Address Line 1</label><input type="text" id="set-addr1" class="input" /></div>
+                            <div class="field"><label>Address Line 2 / Landmark</label><input type="text" id="set-addr2" class="input" /></div>
+                            <div class="field"><label>City</label><input type="text" id="set-city" class="input" /></div>
+                            <div class="field"><label>Website URL</label><input type="text" id="set-website" class="input" placeholder="https://..." /></div>
+                            <div class="field"><label>Instagram URL</label><input type="text" id="set-instagram" class="input" placeholder="https://instagram.com/..." /></div>
+                            <div class="field"><label>Facebook URL</label><input type="text" id="set-facebook" class="input" placeholder="https://facebook.com/..." /></div>
+                            <div class="field"><label>Google Review Link</label><input type="text" id="set-google" class="input" placeholder="https://g.page/..." /></div>
+                            <div class="field" style="grid-column:span 2;"><label>Receipt Footer Message</label><textarea id="set-footer" class="textarea" rows="2"></textarea></div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:14px;">
+                        <div class="panel">
+                            <div class="panel-head"><span class="panel-title">Change Dashboard Login Password</span><span class="badge badge-blue">Secured</span></div>
+                            <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+                                <div class="field"><label>Current Password</label><input type="password" id="pwd-current" class="input mono" placeholder="Default: 12340" /></div>
+                                <div class="field"><label>New Password (min 4 chars)</label><input type="password" id="pwd-new" class="input mono" placeholder="Enter new password" /></div>
+                                <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm" class="input mono" placeholder="Re-enter new password" /></div>
+                                <button type="button" class="btn btn-dark" onclick="changeDashboardPassword()">Update Password</button>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head"><span class="panel-title">Neon Cloud Database Status</span><span class="badge badge-green" id="set-db-badge">Checking...</span></div>
+                            <div style="padding:16px;font-size:0.84rem;color:var(--text-secondary);line-height:1.55;" id="set-db-details">
+                                Checking live Neon PostgreSQL connection...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- POWERED BY ALIF GROWTH MEDIA FOOTER -->
+        <footer class="suite-footer">
+            <span id="footer-store-copy">Groom's Gallery &copy; 2026 &mdash; Executive Owner Suite</span>
+            <span class="agm-attrib">
+                <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
+                <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
+            </span>
+        </footer>
+    </div>
+</div>
+
+<!-- SALARY PAY RECEIPT MODAL -->
+<div id="modal-staff-pay" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-staff-pay')">
+    <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="font-size:1.05rem;font-weight:800;">Month-End Salary Receipt</h3>
-            <button onclick="closeStaffPayModal()" style="background:none;border:none;color:#FFF;font-size:1.3rem;cursor:pointer;">&times;</button>
+            <strong style="font-size:1rem;">Month-End Salary Receipt</strong>
+            <button type="button" class="btn btn-xs" onclick="closeModal('modal-staff-pay')">&times;</button>
         </div>
-        <div id="staff-pay-receipt-box" style="background:#0A0A0A;border:1px solid #262626;border-radius:8px;padding:14px;font-size:0.84rem;line-height:1.6;"></div>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
-            <select id="onl-pay-mode" style="flex:1;background:#1A1A1A;color:#FFF;border:1px solid #333;border-radius:6px;padding:8px;font-weight:700;">
-                <option value="Cash">Cash</option>
-                <option value="Online">Online (UPI)</option>
-            </select>
-            <button onclick="window.print()" style="background:#262626;color:#FFF;border:1px solid #404040;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer;">Print PDF</button>
+        <div id="staff-pay-receipt-box" style="background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.85rem;line-height:1.6;"></div>
+        <div style="display:flex;gap:8px;">
+            <select id="onl-pay-mode" class="select" style="flex:1;"><option value="Cash">Cash</option><option value="Online">Online (UPI)</option></select>
+            <button type="button" class="btn" onclick="window.print()">Print PDF</button>
         </div>
-        <button id="btn-onl-confirm-pay" onclick="confirmOnlinePayAndWhatsApp()" style="width:100%;background:#16A34A;color:#FFF;border:none;border-radius:7px;padding:11px;font-weight:800;font-size:0.9rem;cursor:pointer;margin-top:4px;">
+        <button type="button" id="btn-confirm-staff-pay" class="btn btn-green" style="height:40px;font-size:0.88rem;" onclick="confirmStaffPayOnline()">
             Mark Paid &amp; Send Receipt on WhatsApp
         </button>
     </div>
 </div>
 
-<!-- BILL INSPECT MODAL -->
-<div id="modal-bill-detail" class="modal-overlay" onclick="if(event.target===this)closeBillModal()">
-    <div class="modal-content">
+<!-- BILL DETAIL MODAL -->
+<div id="modal-bill-detail" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-bill-detail')">
+    <div class="modal-box" style="max-width:540px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 id="modal-bill-title" style="font-size:1.1rem;font-weight:700;">Invoice Details</h3>
-            <button onclick="closeBillModal()" style="background:none;border:none;color:#FFF;font-size:1.3rem;cursor:pointer;">&times;</button>
+            <strong id="modal-bill-title" style="font-size:1rem;">Invoice Details</strong>
+            <button type="button" class="btn btn-xs" onclick="closeModal('modal-bill-detail')">&times;</button>
         </div>
-        <div id="modal-bill-meta" style="font-size:0.85rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:4px;"></div>
-        <div style="border-top:1px solid #333;padding-top:10px;">
-            <table style="font-size:0.82rem;">
-                <thead>
-                    <tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr>
-                </thead>
+        <div id="modal-bill-meta" style="font-size:0.83rem;color:var(--text-secondary);"></div>
+        <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px;">
+            <table>
+                <thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr></thead>
                 <tbody id="modal-bill-items"></tbody>
             </table>
         </div>
-        <div id="modal-bill-totals" style="border-top:1px solid #333;padding-top:10px;text-align:right;font-weight:700;font-size:1rem;color:#4ADE80;"></div>
+        <div id="modal-bill-total" class="mono" style="text-align:right;font-weight:900;font-size:1.05rem;"></div>
     </div>
 </div>
 
+<script src="/vendor/chart.umd.min.js"></script>
 <script>
-const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (d) => {
-    if (!d) return "—";
-    const dt = new Date(d);
-    return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtINR = (v) => "₹" + Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? String(iso).slice(0, 10) : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 };
 
-async function apiFetch(url, opts = {}) {
-    const res = await fetch(url, {
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
-        ...opts,
-    });
-    return res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+function showToast(msg) {
+    const host = document.getElementById("toast-host");
+    if (!host) return;
+    const el = document.createElement("div");
+    el.className = "toast-item";
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
 }
 
-async function refreshDashboard() {
-    document.getElementById("current-datetime").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
+function toggleMobileSidebar(open) {
+    document.getElementById("app-sidebar")?.classList.toggle("open", open);
+    document.getElementById("mobile-backdrop")?.classList.toggle("open", open);
+}
+
+const VIEW_TITLES = {
+    overview: "Executive Overview",
+    staff: "Staff & Daily Attendance",
+    expenses: "Shop Expenses & Maintenance",
+    dealers: "Dealers & Pending Invoices",
+    settings: "Business Settings & Security",
+};
+
+function switchView(v) {
+    ["overview", "staff", "expenses", "dealers", "settings"].forEach((id) => {
+        document.getElementById(`view-${id}`)?.classList.toggle("active", id === v);
+        document.getElementById(`nav-${id}`)?.classList.toggle("active", id === v);
+    });
+    const t = document.getElementById("topbar-view-title");
+    if (t) t.textContent = VIEW_TITLES[v] || "Executive Overview";
+    toggleMobileSidebar(false);
+    if (v === "settings") loadBusinessSettingsOnline();
+}
+
+// ============================================================================
+// AUTHENTICATION (DEFAULT PASSWORD: 12340)
+// ============================================================================
+async function checkAuthOnLoad() {
     try {
-        const res = await apiFetch("/api/bootstrap");
-        if (!res || !res.ok) {
-            document.getElementById("sync-status-text").textContent = "Reconnecting...";
-            document.querySelector(".sync-dot").style.background = "#F59E0B";
+        const r = await fetch("/api/auth?action=status");
+        const data = await r.json();
+        if (data && data.authenticated) {
+            unlockAppShell();
             return;
         }
+    } catch (_) {}
+    document.getElementById("login-screen").style.display = "flex";
+}
 
-        document.getElementById("sync-status-text").textContent = res.dual_db?.primary?.connected ? "Neon DB Online" : "Local Sync Ready";
-        document.querySelector(".sync-dot").style.background = "#22C55E";
-
-        const k = res.kpis || {};
-        document.getElementById("kpi-today-sales").textContent = fmtINR(k.today_revenue);
-        document.getElementById("today-bills-count").textContent = `${k.today_bills || 0} Bills`;
-        document.getElementById("kpi-total-sales").textContent = fmtINR(k.total_revenue);
-        document.getElementById("total-bills-count").textContent = `${k.total_bills || 0} Total Bills`;
-        document.getElementById("kpi-gst-collected").textContent = `GST Collected: ${fmtINR(k.total_gst_collected)}`;
-        document.getElementById("kpi-stock-valuation").textContent = fmtINR(k.retail_valuation);
-        document.getElementById("total-stock-units").textContent = `${Number(k.total_units || 0).toLocaleString("en-IN")} Units`;
-        document.getElementById("kpi-active-skus").textContent = `${k.active_skus || 0} Active Garment SKUs`;
-        document.getElementById("kpi-total-customers").textContent = Number(k.total_customers || 0).toLocaleString("en-IN");
-
-        // Collections Split
-        const bills = res.recent_bills || [];
-        let cash = 0, upi = 0, card = 0;
-        bills.forEach(b => {
-            cash += Number(b.cash_paid || 0);
-            upi += Number(b.upi_paid || 0);
-            card += Number(b.card_paid || 0);
+async function submitOwnerLogin(e) {
+    e.preventDefault();
+    const pwd = document.getElementById("login-password")?.value || "";
+    const errEl = document.getElementById("login-err");
+    const btn = document.getElementById("btn-login-submit");
+    if (errEl) errEl.style.display = "none";
+    if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
+    try {
+        const r = await fetch("/api/auth?action=login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: pwd }),
         });
-        document.getElementById("split-cash-val").textContent = fmtINR(cash);
-        document.getElementById("split-upi-val").textContent = fmtINR(upi);
-        document.getElementById("split-card-val").textContent = fmtINR(card);
-        document.getElementById("split-total-val").textContent = fmtINR(cash + upi + card);
-
-        // Category Summary
-        const catList = document.getElementById("category-summary-list");
-        const cats = res.categories || [];
-        if (cats.length) {
-            catList.innerHTML = cats.slice(0, 5).map(c => `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1F1F1F;">
-                    <div>
-                        <span style="font-weight:600;font-size:0.88rem;color:#FFF;">${c.category}</span>
-                        <div style="font-size:0.75rem;color:var(--text-muted);">${c.total_units} units &bull; ${c.sku_count} SKUs</div>
-                    </div>
-                    <span class="mono" style="font-weight:700;color:#FFF;">${fmtINR(c.stock_value)}</span>
-                </div>
-            `).join("");
-        } else {
-            catList.innerHTML = `<div style="color:var(--text-muted);font-size:0.82rem;">No category data yet.</div>`;
+        const data = await r.json();
+        if (!r.ok || !data.ok) {
+            if (errEl) { errEl.textContent = data.error || "Invalid password."; errEl.style.display = "block"; }
+            return;
         }
-
-        // Recent Bills Table
-        const billsTbody = document.getElementById("recent-bills-tbody");
-        if (bills.length) {
-            billsTbody.innerHTML = bills.slice(0, 25).map(b => {
-                const pMode = b.payment_mode || "Cash";
-                return `
-                <tr style="cursor:pointer;" onclick="inspectBill('${b.bill_no}')" title="Click to view bill items">
-                    <td class="mono"><span class="bill-tag">${b.bill_no}</span></td>
-                    <td class="mono" style="font-size:0.78rem;">${fmtDate(b.created_at)}</td>
-                    <td style="font-weight:600;color:#FFF;">${b.customer_name || "Walk-in Customer"}</td>
-                    <td class="mono" style="font-size:0.8rem;">${b.customer_phone || "—"}</td>
-                    <td class="mono">${b.total_qty || 1}</td>
-                    <td><span class="pay-badge pay-${pMode.split(' ')[0]}">${pMode}</span></td>
-                    <td class="mono" style="text-align:right;font-weight:700;color:#4ADE80;">${fmtINR(b.grand_total)}</td>
-                </tr>`;
-            }).join("");
-        } else {
-            billsTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">No sales recorded yet.</td></tr>`;
-        }
-
-        // Low Stock Table
-        const lowTbody = document.getElementById("low-stock-tbody");
-        const garments = res.garments || [];
-        const lowItems = garments.filter(g => Number(g.stock_qty) <= Number(g.min_stock_alert || 3)).slice(0, 15);
-        document.getElementById("low-stock-count-badge").textContent = `${lowItems.length} Critical`;
-        if (lowItems.length) {
-            lowTbody.innerHTML = lowItems.map(g => `
-                <tr>
-                    <td class="mono" style="font-weight:700;">${g.sku}</td>
-                    <td style="color:#FFF;font-weight:600;">${g.name}</td>
-                    <td>${g.category}</td>
-                    <td>${g.size} / ${g.colour}</td>
-                    <td class="mono" style="color:#EF4444;font-weight:700;">${g.stock_qty} ${g.uom || 'Pcs'}</td>
-                    <td class="mono">${g.min_stock_alert}</td>
-                    <td><span style="background:#3B1C1C;color:#F87171;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;">REORDER NEEDED</span></td>
-                </tr>
-            `).join("");
-        } else {
-            lowTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#4ADE80;">All garments well stocked. Zero critical alerts.</td></tr>`;
-        }
-
-    } catch (e) {
-        console.error("Dashboard refresh error:", e);
+        document.getElementById("login-password").value = "";
+        unlockAppShell();
+    } catch (err) {
+        if (errEl) { errEl.textContent = "Connection error. Please retry."; errEl.style.display = "block"; }
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Sign In to Dashboard"; }
     }
 }
 
-async function inspectBill(billNo) {
-    const res = await apiFetch(`/api/bills?bill_no=${encodeURIComponent(billNo)}`);
-    if (!res || !res.ok || !res.bill) return;
-    const b = res.bill;
-    const items = res.items || [];
-    document.getElementById("modal-bill-title").textContent = `Invoice ${b.bill_no}`;
-    document.getElementById("modal-bill-meta").innerHTML = `
-        <div>Customer: <b>${b.customer_name || 'Walk-in'}</b> &bull; Mobile: <b>${b.customer_phone || '—'}</b></div>
-        <div>Date: ${fmtDate(b.created_at)} &bull; Mode: <b>${b.payment_mode}</b></div>
-    `;
-    document.getElementById("modal-bill-items").innerHTML = items.map(it => `
-        <tr>
-            <td>${it.garment_name} <span style="color:#737373;">(${it.size}/${it.colour})</span></td>
-            <td style="text-align:center;" class="mono">${it.qty}</td>
-            <td style="text-align:right;" class="mono">${fmtINR(it.unit_price)}</td>
-            <td style="text-align:right;font-weight:700;" class="mono">${fmtINR(it.line_total)}</td>
-        </tr>
-    `).join("");
-    document.getElementById("modal-bill-totals").innerHTML = `Grand Total: ${fmtINR(b.grand_total)}`;
-    document.getElementById("modal-bill-detail").classList.add("open");
+async function logoutOwner() {
+    await fetch("/api/auth?action=logout", { method: "POST" }).catch(() => {});
+    document.getElementById("app-shell").classList.remove("unlocked");
+    document.getElementById("login-screen").style.display = "flex";
 }
 
-function closeBillModal() {
-    document.getElementById("modal-bill-detail").classList.remove("open");
+function unlockAppShell() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-shell").classList.add("unlocked");
+    refreshAllData();
+    loadBiCharts();
+    loadBusinessSettingsOnline();
 }
 
-let _onlSalesChart = null;
-let _onlProfitChart = null;
-let _onlBiCache = null;
-let _onlPanOffset = 0;
-const _onlWinSize = 10;
-
-let _onlBiSlideIdx = 0;
-
-function switchOnlBiSlide(idx) {
-    _onlBiSlideIdx = idx === 1 ? 1 : 0;
-    const track = document.getElementById("onl-bi-swipe-track");
-    if (track) {
-        track.classList.remove("dragging");
-        track.style.transform = `translateX(-${_onlBiSlideIdx * 50}%)`;
-    }
-    [0, 1].forEach((i) => {
-        const tab = document.getElementById(`onl-bi-tab-${i}`);
-        const dot = document.getElementById(`onl-bi-dot-${i}`);
-        if (tab) tab.classList.toggle("active", i === _onlBiSlideIdx);
-        if (dot) dot.classList.toggle("active", i === _onlBiSlideIdx);
-    });
-    setTimeout(() => {
-        try { if (_onlSalesChart) _onlSalesChart.resize(); } catch (_) {}
-        try { if (_onlProfitChart) _onlProfitChart.resize(); } catch (_) {}
-    }, 340);
-}
-
-(function initOnlBiSwipeDeck() {
-    const setup = () => {
-        const vp = document.getElementById("onl-bi-swipe-viewport");
-        const track = document.getElementById("onl-bi-swipe-track");
-        if (!vp || !track || vp.dataset.swipeReady === "1") return;
-        vp.dataset.swipeReady = "1";
-
-        let startX = 0, startY = 0, dragging = false, deltaX = 0;
-        const isCtrl = (el) => Boolean(el && el.closest("input, select, button, option, label"));
-
-        const begin = (x, y, target) => {
-            if (isCtrl(target)) return;
-            dragging = true; startX = x; startY = y; deltaX = 0;
-            track.classList.add("dragging");
-        };
-        const move = (x, y) => {
-            if (!dragging) return;
-            deltaX = x - startX;
-            if (Math.abs(y - startY) > Math.abs(deltaX) && Math.abs(deltaX) < 12) return;
-            const basePct = -_onlBiSlideIdx * 50;
-            const dragPct = (deltaX / (vp.clientWidth || 400)) * 50;
-            track.style.transform = `translateX(${Math.max(-54, Math.min(4, basePct + dragPct))}%)`;
-        };
-        const end = () => {
-            if (!dragging) return;
-            dragging = false;
-            track.classList.remove("dragging");
-            if (deltaX < -42 && _onlBiSlideIdx === 0) switchOnlBiSlide(1);
-            else if (deltaX > 42 && _onlBiSlideIdx === 1) switchOnlBiSlide(0);
-            else switchOnlBiSlide(_onlBiSlideIdx);
-        };
-
-        vp.addEventListener("touchstart", (e) => { if (e.touches && e.touches[0]) begin(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
-        vp.addEventListener("touchmove", (e) => { if (e.touches && e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-        vp.addEventListener("touchend", end);
-        vp.addEventListener("mousedown", (e) => { if (e.button === 0) begin(e.clientX, e.clientY, e.target); });
-        window.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
-        window.addEventListener("mouseup", end);
-
-        let wheelLock = false;
-        vp.addEventListener("wheel", (e) => {
-            if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 28 && !wheelLock) {
-                wheelLock = true;
-                switchOnlBiSlide(e.deltaX > 0 ? 1 : 0);
-                setTimeout(() => { wheelLock = false; }, 420);
-            }
-        }, { passive: true });
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup);
-    else setup();
-})();
-
-let _onlStaffCache = [];
-let _payingStaffObj = null;
-
-function switchCeoTab(tab) {
-    ["bills", "expenses", "payables", "stock"].forEach((t) => {
-        document.getElementById(`ceo-tab-btn-${t}`)?.classList.toggle("active", t === tab);
-        document.getElementById(`ceo-pane-${t}`)?.classList.toggle("active", t === tab);
-    });
-}
+// ============================================================================
+// DATA LOADING & LIVE SYNC
+// ============================================================================
+let _staffList = [];
+let _payingStaff = null;
 
 function onCeoPeriodChange() {
     const p = document.getElementById("ceo-period-select")?.value || "all";
-    const s = document.getElementById("ceo-start-date");
-    const e = document.getElementById("ceo-end-date");
-    if (s) s.style.display = p === "custom" ? "inline-block" : "none";
-    if (e) e.style.display = p === "custom" ? "inline-block" : "none";
-    refreshOnlineFinance();
+    document.getElementById("ceo-start-date").style.display = p === "custom" ? "inline-block" : "none";
+    document.getElementById("ceo-end-date").style.display = p === "custom" ? "inline-block" : "none";
+    refreshAllData();
 }
 
-async function markOnlineStaffAtt(staffId, status) {
-    const st = _onlStaffCache.find((x) => Number(x.id) === Number(staffId));
-    if (st) st.today_status = status;
-    renderOnlineStaffTable();
-    await fetch("/api/finance?action=markAttendance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ staff_id: staffId, status }),
-    });
-    refreshOnlineFinance();
-}
-
-function openStaffPayModal(staffId) {
-    const s = _onlStaffCache.find((x) => Number(x.id) === Number(staffId));
-    if (!s) return;
-    _payingStaffObj = s;
-    const box = document.getElementById("staff-pay-receipt-box");
-    if (box) {
-        box.innerHTML = `
-            <div style="text-align:center;font-weight:900;font-size:1rem;color:#FFF;margin-bottom:8px;border-bottom:1px solid #262626;padding-bottom:8px;">GROOM'S GALLERY — SALARY RECEIPT (${s.month})</div>
-            <div>Staff Name: <strong style="color:#FFF;">${s.full_name}</strong> (${s.role})</div>
-            <div>Mobile: <span class="mono">${s.phone || "Not set"}</span></div>
-            <div>Attendance: <strong style="color:#4ADE80;">${s.present_days} Present</strong> &bull; <strong style="color:#FBBF24;">${s.half_days} Half</strong> &bull; <strong style="color:#F87171;">${s.absent_days} Absent</strong></div>
-            <div>Advances Deducted: <span class="mono" style="color:#F87171;">-${fmtINR(s.total_advances)}</span></div>
-            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #262626;font-size:1.05rem;font-weight:900;color:#4ADE80;">Net Salary Payable: <span class="mono">${fmtINR(s.net_payable)}</span></div>
-        `;
-    }
-    const modeSel = document.getElementById("onl-pay-mode");
-    if (modeSel) modeSel.value = s.paid_mode || "Cash";
-    document.getElementById("modal-staff-pay")?.classList.add("open");
-}
-
-function closeStaffPayModal() {
-    document.getElementById("modal-staff-pay")?.classList.remove("open");
-}
-
-async function confirmOnlinePayAndWhatsApp() {
-    if (!_payingStaffObj) return;
-    const s = _payingStaffObj;
-    const mode = document.getElementById("onl-pay-mode")?.value || "Cash";
-    const btn = document.getElementById("btn-onl-confirm-pay");
-    if (btn) { btn.disabled = true; btn.textContent = "Processing..."; }
-    try {
-        await fetch("/api/finance?action=paySalary", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                staff_id: s.id,
-                staff_name: s.full_name,
-                month: s.month,
-                amount: s.net_payable,
-                payment_mode: mode,
-            }),
-        });
-        const digits = String(s.phone || "").replace(/\D/g, "");
-        const phone = digits.length === 10 ? "91" + digits : digits;
-        if (phone) {
-            const msg = `*Groom's Gallery*\n\nDear ${s.full_name},\n\nYour monthly salary for ${s.month} has been processed and settled via ${mode}.\n\nPresent Days: ${s.present_days}\nHalf Days: ${s.half_days}\nAdvances Deducted: ${fmtINR(s.total_advances)}\nNet Salary Paid: ${fmtINR(s.net_payable)}\n\nThank you for your dedication and hard work.\n\nWarm regards,\n*Groom's Gallery Management*`;
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-        }
-        closeStaffPayModal();
-        await refreshOnlineFinance();
-    } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "Mark Paid & Send Receipt on WhatsApp"; }
-    }
-}
-
-async function quickAddOwnerExpense() {
-    const title = (document.getElementById("quick-exp-title")?.value || "").trim();
-    const amount = Number(document.getElementById("quick-exp-amt")?.value || 0);
-    const status = document.getElementById("quick-exp-status")?.value || "PAID";
-    if (!title || amount <= 0) return;
-    await fetch("/api/finance?action=addExpense", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, amount, status }),
-    });
-    document.getElementById("quick-exp-title").value = "";
-    document.getElementById("quick-exp-amt").value = "";
-    refreshOnlineFinance();
-}
-
-async function markOwnerExpensePaid(id) {
-    await fetch("/api/finance?action=markExpensePaid", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-    });
-    refreshOnlineFinance();
-}
-
-async function deleteOwnerExpense(id) {
-    if (!confirm("Delete this expense permanently?")) return;
-    await fetch("/api/finance?action=deleteExpense", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-    });
-    refreshOnlineFinance();
-}
-
-async function deleteOwnerStaff(id) {
-    if (!confirm("Delete this staff member permanently?")) return;
-    await fetch("/api/finance?action=deleteStaff", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-    });
-    refreshOnlineFinance();
-}
-
-async function deleteOwnerPayable(id) {
-    if (!confirm("Delete this wholesale pending bill permanently?")) return;
-    await fetch("/api/finance?action=deletePayable", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-    });
-    refreshOnlineFinance();
-}
-
-function renderOnlineStaffTable() {
-    const list = _onlStaffCache || [];
-    const badge = document.getElementById("onl-staff-badge");
-    if (badge) badge.textContent = `${list.length} Active Staff`;
-    const presentCnt = list.filter((s) => s.today_status === "PRESENT" || s.today_status === "HALF_DAY").length;
-    const kpiStaff = document.getElementById("kpi-staff-present");
-    if (kpiStaff) kpiStaff.textContent = `${presentCnt} / ${list.length}`;
-
-    const tbody = document.getElementById("onl-staff-tbody");
-    if (!tbody) return;
-    if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">No staff members synced yet.</td></tr>`;
-        return;
-    }
-    tbody.innerHTML = list.map((s) => {
-        const tst = s.today_status || "UNMARKED";
-        const isPaid = s.paid_status === "PAID";
-        return `<tr>
-            <td><strong style="color:#FFF;">${s.full_name}</strong><div style="font-size:0.72rem;color:#737373;">${s.role} &bull; ${s.phone || "No phone"}</div></td>
-            <td>
-                <div style="display:inline-flex;gap:4px;">
-                    <button type="button" class="att-pill ${tst === "PRESENT" ? "active-P" : ""}" onclick="markOnlineStaffAtt(${s.id}, 'PRESENT')" title="Present Today">P</button>
-                    <button type="button" class="att-pill ${tst === "HALF_DAY" ? "active-H" : ""}" onclick="markOnlineStaffAtt(${s.id}, 'HALF_DAY')" title="Half Day Today">H</button>
-                    <button type="button" class="att-pill ${tst === "ABSENT" ? "active-A" : ""}" onclick="markOnlineStaffAtt(${s.id}, 'ABSENT')" title="Absent Today">A</button>
-                </div>
-            </td>
-            <td class="mono" style="font-size:0.8rem;"><span style="color:#4ADE80;">${s.present_days}P</span> / <span style="color:#FBBF24;">${s.half_days}H</span> / <span style="color:#F87171;">${s.absent_days}A</span></td>
-            <td class="mono" style="text-align:right;font-weight:800;color:#FFF;">${fmtINR(s.net_payable)}</td>
-            <td><span class="kpi-badge ${isPaid ? "green" : "amber"}">${isPaid ? "&#10003; Paid &amp; Messaged" : "Pending"}</span></td>
-            <td style="text-align:right;white-space:nowrap;">
-                <button type="button" onclick="openStaffPayModal(${s.id})" style="background:${isPaid ? "#262626" : "#FFFFFF"};color:${isPaid ? "#FFF" : "#0A0A0A"};border:none;border-radius:5px;padding:5px 10px;font-weight:800;font-size:0.74rem;cursor:pointer;">${isPaid ? "Receipt" : "Pay"}</button>
-                <button type="button" onclick="deleteOwnerStaff(${s.id})" style="background:#3F1515;color:#FCA5A5;border:1px solid #7F1D1D;border-radius:5px;padding:4px 8px;font-weight:700;font-size:0.72rem;cursor:pointer;margin-left:4px;">Del</button>
-            </td>
-        </tr>`;
-    }).join("");
-}
-
-async function refreshOnlineFinance() {
+async function refreshAllData(manual = false) {
     const period = document.getElementById("ceo-period-select")?.value || "all";
     const startDate = document.getElementById("ceo-start-date")?.value || "";
     const endDate = document.getElementById("ceo-end-date")?.value || "";
-    const res = await apiFetch(`/api/finance?action=overview&period=${encodeURIComponent(period)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`);
-    if (!res || !res.ok) return;
-    const f = res.summary || {};
 
-    const salesEl = document.getElementById("kpi-today-sales");
-    if (salesEl && period !== "today") salesEl.textContent = fmtINR(f.total_sales_lines || 0);
-    const billsCnt = document.getElementById("today-bills-count");
-    if (billsCnt && period !== "today") billsCnt.textContent = `${f.bills_count || 0} Bills`;
-    const subPeriod = document.getElementById("kpi-sales-period-sub");
-    if (subPeriod) subPeriod.textContent = `Period: ${f.period_label || "All Time"}`;
+    const [bootRes, finRes, healthRes] = await Promise.all([
+        fetch("/api/bootstrap").then((r) => r.json()).catch(() => null),
+        fetch(`/api/finance?action=overview&period=${encodeURIComponent(period)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`).then((r) => r.json()).catch(() => null),
+        fetch("/api/health").then((r) => r.json()).catch(() => null),
+    ]);
 
-    const grossShare = Number(f.gross_profit_share ?? f.gross_profit_total ?? 0);
-    const allExp = Number(f.expenses_all_total ?? f.expenses_paid_total ?? 0);
-    const netAfterAll = Number(f.net_profit_after_all_expenses ?? f.net_profit_total ?? (grossShare - allExp));
-
-    const grossEl = document.getElementById("kpi-gross-profit");
-    if (grossEl) {
-        grossEl.textContent = fmtINR(grossShare);
-        grossEl.style.color = grossShare >= 0 ? "#60A5FA" : "#F87171";
-    }
-    const gmBadge = document.getElementById("kpi-gross-margin-badge");
-    if (gmBadge) gmBadge.textContent = `${f.gross_margin_pct || 0}%`;
-    const gBreak = document.getElementById("kpi-gross-breakdown");
-    if (gBreak) gBreak.textContent = `Rev ${fmtINR(f.total_sales_lines || 0)} − Cost ${fmtINR(f.total_cost_lines || 0)}`;
-
-    const expEl = document.getElementById("kpi-total-expenses");
-    if (expEl) expEl.textContent = fmtINR(allExp);
-
-    const profitEl = document.getElementById("kpi-live-profit");
-    if (profitEl) {
-        profitEl.textContent = fmtINR(netAfterAll);
-        profitEl.style.color = netAfterAll >= 0 ? "#4ADE80" : "#F87171";
-    }
-    const mBadge = document.getElementById("kpi-profit-margin-badge");
-    if (mBadge) mBadge.textContent = `${f.net_margin_pct || 0}%`;
-    const pBreak = document.getElementById("kpi-profit-breakdown");
-    if (pBreak) pBreak.textContent = `Profit ${fmtINR(grossShare)} − Exp ${fmtINR(allExp)}`;
-
-    _onlStaffCache = res.staff || [];
-    renderOnlineStaffTable();
-
-    const remCnt = document.getElementById("kpi-remaining-count");
-    if (remCnt) {
-        remCnt.textContent = `${f.total_remaining_count || 0} Pending`;
-        remCnt.style.color = (f.total_remaining_count || 0) > 0 ? "#F87171" : "#4ADE80";
-    }
-    const remAmt = document.getElementById("kpi-pending-amount-badge");
-    if (remAmt) remAmt.textContent = `${fmtINR(f.total_remaining_amount)} Due`;
-    const remSub = document.getElementById("kpi-remaining-sub");
-    if (remSub) remSub.textContent = `Exp: ${f.pending_expenses_count || 0} (${fmtINR(f.pending_expenses_amount)}) • Wholesale: ${f.pending_wholesale_count || 0} (${fmtINR(f.pending_wholesale_amount)})`;
-
-    const exps = res.expenses || [];
-    const expBadge = document.getElementById("onl-exp-badge");
-    if (expBadge) expBadge.textContent = `(${exps.length})`;
-    const expTbody = document.getElementById("onl-expenses-tbody");
-    if (expTbody) {
-        expTbody.innerHTML = exps.length
-            ? exps.map((e) => `<tr>
-                <td class="mono" style="font-size:0.78rem;">${String(e.expense_date || "").slice(0, 10)}</td>
-                <td><strong style="color:#FFF;">${e.title}</strong><div style="font-size:0.72rem;color:#737373;">${e.category} • ${e.payment_mode || "Cash"}</div></td>
-                <td class="mono" style="text-align:right;font-weight:700;color:#FFF;">${fmtINR(e.amount)}</td>
-                <td><span class="kpi-badge ${e.status === "PAID" ? "green" : "amber"}">${e.status}</span></td>
-                <td style="text-align:right;white-space:nowrap;">${e.status !== "PAID" ? `<button type="button" onclick="markOwnerExpensePaid(${e.id})" style="background:#16A34A;color:#FFF;border:none;border-radius:4px;padding:3px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;margin-right:4px;">Paid</button>` : ""}<button type="button" onclick="deleteOwnerExpense(${e.id})" style="background:#3F1515;color:#FCA5A5;border:1px solid #7F1D1D;border-radius:4px;padding:3px 7px;font-size:0.72rem;font-weight:700;cursor:pointer;">Del</button></td>
-              </tr>`).join("")
-            : `<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text-muted);">No expenses synced yet.</td></tr>`;
+    if (healthRes) {
+        const ok = Boolean(healthRes.ok && healthRes.dual_db && healthRes.dual_db.primary && healthRes.dual_db.primary.online);
+        document.getElementById("sync-status-text").textContent = ok ? "Neon Live" : "DB Offline";
+        const dbBadge = document.getElementById("set-db-badge");
+        const dbDet = document.getElementById("set-db-details");
+        if (dbBadge) {
+            dbBadge.textContent = ok ? "Connected" : "Not Configured";
+            dbBadge.className = "badge " + (ok ? "badge-green" : "badge-red");
+        }
+        if (dbDet) {
+            dbDet.innerHTML = ok
+                ? `<strong>Neon Cloud PostgreSQL is ONLINE.</strong><br>All desktop bills, inventory, expenses, dealer invoices, and staff attendance sync automatically in ~1.2s.`
+                : `<strong>DATABASE_URL is not configured on Vercel.</strong><br>Add <code>DATABASE_URL</code> in Vercel Project Settings &rarr; Environment Variables and redeploy.`;
+        }
     }
 
-    const pays = res.payables || [];
-    const payBadge = document.getElementById("onl-payables-badge");
-    if (payBadge) payBadge.textContent = `${pays.length} Bills`;
-    const payTbody = document.getElementById("onl-payables-tbody");
-    if (payTbody) {
-        payTbody.innerHTML = pays.length
+    if (bootRes && bootRes.ok) {
+        const s = bootRes.settings || {};
+        if (s.store_name) {
+            document.getElementById("sidebar-store-name").textContent = s.store_name;
+            document.getElementById("login-store-name").textContent = s.store_name;
+            document.getElementById("footer-store-copy").innerHTML = `${s.store_name} &copy; 2026 &mdash; Executive Owner Suite`;
+        }
+        if (s.owner_name) document.getElementById("sidebar-owner-sub").textContent = s.owner_name;
+
+        const k = bootRes.kpis || {};
+        document.getElementById("kpi-stock-val").textContent = fmtINR(k.stock_valuation || 0);
+        document.getElementById("kpi-stock-units").textContent = `${k.total_stock_units || 0} Units`;
+        document.getElementById("kpi-stock-skus").textContent = `${(bootRes.garments || []).length} Active SKUs`;
+
+        // Live Till
+        const bills = bootRes.recent_bills || [];
+        let cash = 0, upi = 0, card = 0;
+        bills.forEach((b) => {
+            cash += Number(b.cash_paid || (b.payment_mode === "Cash" ? b.grand_total : 0));
+            upi += Number(b.upi_paid || (b.payment_mode === "UPI" ? b.grand_total : 0));
+            card += Number(b.card_paid || (b.payment_mode === "Card" ? b.grand_total : 0));
+        });
+        document.getElementById("till-cash").textContent = fmtINR(cash);
+        document.getElementById("till-upi").textContent = fmtINR(upi);
+        document.getElementById("till-card").textContent = fmtINR(card);
+        document.getElementById("till-total").textContent = fmtINR(cash + upi + card);
+
+        // Categories
+        const cats = bootRes.categories || [];
+        document.getElementById("cat-fast-list").innerHTML = cats.length
+            ? cats.slice(0, 6).map((c) => `<div style="display:flex;justify-content:space-between;"><span>${c.category}</span><strong class="mono">${c.total_units || 0} u &bull; ${fmtINR(c.stock_value || 0)}</strong></div>`).join("")
+            : `<div style="color:var(--text-muted);">No categories yet.</div>`;
+
+        // Recent Bills
+        document.getElementById("bills-count-tag").textContent = `${bills.length} Invoices`;
+        document.getElementById("overview-bills-tbody").innerHTML = bills.length
+            ? bills.slice(0, 20).map((b) => `
+                <tr style="cursor:pointer;" onclick="openBillModal(${b.id})">
+                    <td class="mono"><strong>${b.bill_no}</strong></td>
+                    <td class="mono" style="font-size:0.78rem;color:var(--text-muted);">${fmtDate(b.created_at)}</td>
+                    <td><strong>${b.customer_name || "Walk-in"}</strong><div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${b.customer_phone || ""}</div></td>
+                    <td><span class="badge badge-blue">${b.payment_mode || "Cash"}</span></td>
+                    <td class="mono" style="text-align:right;font-weight:800;">${fmtINR(b.grand_total)}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No bills synced yet.</td></tr>`;
+
+        // Low Stock
+        const low = (bootRes.garments || []).filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert || 3));
+        document.getElementById("low-stock-tag").textContent = `${low.length} Alerts`;
+        document.getElementById("overview-low-tbody").innerHTML = low.length
+            ? low.slice(0, 15).map((g) => `
+                <tr>
+                    <td><strong>${g.name}</strong><div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${g.sku}</div></td>
+                    <td>${g.size || "—"}</td>
+                    <td class="mono" style="text-align:right;font-weight:800;color:#DC2626;">${g.stock_qty}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="3" style="text-align:center;padding:20px;color:#16A34A;font-weight:600;">All garments well stocked.</td></tr>`;
+    }
+
+    if (finRes && finRes.ok) {
+        const f = finRes.summary || {};
+        document.getElementById("kpi-sales-val").textContent = fmtINR(f.total_sales_lines || 0);
+        document.getElementById("kpi-bills-badge").textContent = `${f.bills_count || 0} Bills`;
+        document.getElementById("kpi-sales-sub").textContent = `Period: ${f.period_label || "All Time"}`;
+
+        document.getElementById("kpi-gross-val").textContent = fmtINR(f.gross_profit_share || 0);
+        document.getElementById("kpi-gross-margin").textContent = `${f.gross_margin_pct || 0}%`;
+        document.getElementById("kpi-gross-sub").textContent = `Cost: ${fmtINR(f.total_cost_lines || 0)}`;
+
+        document.getElementById("kpi-exp-val").textContent = fmtINR(f.expenses_all_total || 0);
+        document.getElementById("kpi-exp-due-badge").textContent = `${fmtINR(f.total_remaining_amount || 0)} Due`;
+        document.getElementById("kpi-exp-sub").textContent = `Exp: ${f.pending_expenses_count || 0} • Dealers: ${f.pending_wholesale_count || 0}`;
+
+        const netVal = Number(f.net_profit_after_all_expenses || 0);
+        const netEl = document.getElementById("kpi-net-val");
+        netEl.textContent = fmtINR(netVal);
+        netEl.style.color = netVal >= 0 ? "#16A34A" : "#DC2626";
+        document.getElementById("kpi-net-margin").textContent = `${f.net_margin_pct || 0}%`;
+
+        // Staff
+        _staffList = finRes.staff || [];
+        renderStaffView();
+
+        // Expenses
+        const exps = finRes.expenses || [];
+        const expTotal = exps.reduce((a, b) => a + Number(b.amount || 0), 0);
+        const expPaid = exps.filter((x) => x.status === "PAID").reduce((a, b) => a + Number(b.amount || 0), 0);
+        const expPend = exps.filter((x) => x.status !== "PAID").reduce((a, b) => a + Number(b.amount || 0), 0);
+        document.getElementById("exp-sum-total").textContent = fmtINR(expTotal);
+        document.getElementById("exp-sum-paid").textContent = fmtINR(expPaid);
+        document.getElementById("exp-sum-pending").textContent = fmtINR(expPend);
+        document.getElementById("exp-count-tag").textContent = `${exps.length} Records`;
+        document.getElementById("expenses-tbody").innerHTML = exps.length
+            ? exps.map((e) => `
+                <tr>
+                    <td class="mono" style="font-size:0.78rem;">${String(e.expense_date || "").slice(0, 10)}</td>
+                    <td><strong>${e.title}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${e.category}</div></td>
+                    <td>${e.payment_mode || "Cash"}</td>
+                    <td class="mono" style="text-align:right;font-weight:800;">${fmtINR(e.amount)}</td>
+                    <td><span class="badge ${e.status === "PAID" ? "badge-green" : "badge-amber"}">${e.status}</span></td>
+                    <td style="text-align:right;white-space:nowrap;">
+                        ${e.status !== "PAID" ? `<button type="button" class="btn btn-xs btn-green" onclick="markExpensePaidOnline(${e.id})">Mark Paid</button>` : ""}
+                        <button type="button" class="btn btn-xs btn-danger" onclick="deleteExpenseOnline(${e.id})">Del</button>
+                    </td>
+                </tr>`).join("")
+            : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">No expenses recorded yet.</td></tr>`;
+
+        // Dealers
+        const pays = finRes.payables || [];
+        const dTot = pays.reduce((a, b) => a + Number(b.grand_total || 0), 0);
+        const dPaid = pays.reduce((a, b) => a + Number(b.paid_amount || 0), 0);
+        const dBal = pays.reduce((a, b) => a + Number(b.balance_pending || 0), 0);
+        document.getElementById("dlr-sum-total").textContent = fmtINR(dTot);
+        document.getElementById("dlr-sum-paid").textContent = fmtINR(dPaid);
+        document.getElementById("dlr-sum-pending").textContent = fmtINR(dBal);
+        document.getElementById("dlr-count-tag").textContent = `${pays.length} Invoices`;
+        document.getElementById("dealers-tbody").innerHTML = pays.length
             ? pays.map((p) => {
-                const bal = Number(p.balance_pending ?? (Number(p.grand_total || 0) - Number(p.paid_amount || 0)));
-                return `<tr>
-                    <td><strong style="color:#FFF;">${p.supplier_name || "Wholesale Vendor"}</strong><div style="font-size:0.72rem;color:#737373;">${p.garment_summary || p.invoice_no || ""}</div></td>
-                    <td class="mono">${fmtINR(p.grand_total)}</td>
-                    <td class="mono" style="text-align:right;font-weight:700;color:${bal > 0 ? "#F87171" : "#4ADE80"};">${fmtINR(bal)}</td>
-                    <td><span class="kpi-badge ${p.payment_status === "PAID" ? "green" : "amber"}">${p.payment_status || "PENDING"}</span> <button type="button" onclick="deleteOwnerPayable(${p.id})" style="background:#3F1515;color:#FCA5A5;border:1px solid #7F1D1D;border-radius:4px;padding:2px 6px;font-size:0.7rem;font-weight:700;cursor:pointer;margin-left:4px;">Del</button></td>
+                const bal = Number(p.balance_pending || 0);
+                return `
+                <tr>
+                    <td><strong>${p.supplier_name || "Dealer"}</strong><div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${p.invoice_no || p.purchase_no || ""}${p.due_date ? " • Due " + String(p.due_date).slice(0, 10) : ""}</div></td>
+                    <td>${p.garment_summary || "—"}</td>
+                    <td class="mono" style="text-align:right;">${fmtINR(p.grand_total)}</td>
+                    <td class="mono" style="text-align:right;color:#16A34A;">${fmtINR(p.paid_amount)}</td>
+                    <td class="mono" style="text-align:right;font-weight:800;color:${bal > 0 ? "#DC2626" : "#16A34A"};">${fmtINR(bal)}</td>
+                    <td><span class="badge ${p.payment_status === "PAID" ? "badge-green" : "badge-amber"}">${p.payment_status || "PENDING"}</span></td>
+                    <td style="text-align:right;white-space:nowrap;">
+                        ${bal > 0 ? `<button type="button" class="btn btn-xs btn-dark" onclick="payDealerBalanceOnline(${p.id}, ${bal})">Pay</button>` : ""}
+                        <button type="button" class="btn btn-xs btn-danger" onclick="deleteDealerOnline(${p.id})">Del</button>
+                    </td>
                 </tr>`;
             }).join("")
-            : `<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text-muted);">No wholesale pending bills synced yet.</td></tr>`;
+            : `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted);">No dealer invoices recorded yet.</td></tr>`;
     }
+    if (manual) showToast("Dashboard synced with Neon Cloud.");
 }
 
-function onOnlineBiRangeChange() {
-    const r = document.getElementById("onl-bi-range")?.value || "daily";
-    const s = document.getElementById("onl-bi-start");
-    const e = document.getElementById("onl-bi-end");
-    if (s) s.style.display = r === "custom" ? "inline-block" : "none";
-    if (e) e.style.display = r === "custom" ? "inline-block" : "none";
-    loadOnlineBiCharts();
+// ============================================================================
+// STAFF, EXPENSES, DEALERS & SETTINGS ACTIONS
+// ============================================================================
+function renderStaffView() {
+    const list = _staffList || [];
+    const present = list.filter((s) => s.today_status === "PRESENT" || s.today_status === "HALF_DAY").length;
+    document.getElementById("kpi-staff-today").textContent = `${present} / ${list.length}`;
+    document.getElementById("staff-present-pill").textContent = `Present Today: ${present} / ${list.length}`;
+    document.getElementById("staff-count-tag").textContent = `${list.length} Active`;
+    document.getElementById("staff-tbody").innerHTML = list.length
+        ? list.map((s) => {
+            const tst = s.today_status || "UNMARKED";
+            const isPaid = s.paid_status === "PAID";
+            return `
+            <tr>
+                <td><strong>${s.full_name}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${s.role} &bull; ${s.phone || "No phone"}</div></td>
+                <td>
+                    <div style="display:inline-flex;gap:4px;">
+                        <button type="button" class="att-pill ${tst === "PRESENT" ? "active-P" : ""}" onclick="markStaffAttOnline(${s.id}, 'PRESENT')">P</button>
+                        <button type="button" class="att-pill ${tst === "HALF_DAY" ? "active-H" : ""}" onclick="markStaffAttOnline(${s.id}, 'HALF_DAY')">H</button>
+                        <button type="button" class="att-pill ${tst === "ABSENT" ? "active-A" : ""}" onclick="markStaffAttOnline(${s.id}, 'ABSENT')">A</button>
+                    </div>
+                </td>
+                <td class="mono" style="font-size:0.8rem;"><span style="color:#16A34A;font-weight:700;">${s.present_days}P</span> / <span style="color:#D97706;font-weight:700;">${s.half_days}H</span> / <span style="color:#DC2626;font-weight:700;">${s.absent_days}A</span></td>
+                <td class="mono" style="text-align:right;font-weight:800;">${fmtINR(s.net_payable)}</td>
+                <td><span class="badge ${isPaid ? "badge-green" : "badge-amber"}">${isPaid ? "&#10003; Paid &amp; Messaged" : "Pending"}</span></td>
+                <td style="text-align:right;white-space:nowrap;">
+                    <button type="button" class="btn btn-xs ${isPaid ? "" : "btn-dark"}" onclick="openStaffPayModal(${s.id})">${isPaid ? "Receipt" : "Pay"}</button>
+                    <button type="button" class="btn btn-xs btn-danger" onclick="deleteStaffOnline(${s.id})">Del</button>
+                </td>
+            </tr>`;
+        }).join("")
+        : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">No staff members added yet.</td></tr>`;
 }
 
-async function loadOnlineBiCharts() {
-    const range = document.getElementById("onl-bi-range")?.value || "daily";
-    const startDate = document.getElementById("onl-bi-start")?.value || "";
-    const endDate = document.getElementById("onl-bi-end")?.value || "";
-    const res = await apiFetch(`/api/finance?action=biAnalytics&range=${encodeURIComponent(range)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`);
+async function addStaffOnline() {
+    const payload = {
+        full_name: document.getElementById("new-staff-name")?.value || "",
+        role: document.getElementById("new-staff-role")?.value || "Sales Executive",
+        phone: document.getElementById("new-staff-phone")?.value || "",
+        monthly_salary: Number(document.getElementById("new-staff-sal")?.value || 0),
+    };
+    if (!payload.full_name.trim()) return showToast("Enter staff full name.");
+    await fetch("/api/finance?action=addStaff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    document.getElementById("new-staff-name").value = "";
+    document.getElementById("new-staff-phone").value = "";
+    document.getElementById("new-staff-sal").value = "";
+    showToast("Staff member added.");
+    refreshAllData();
+}
+
+async function markStaffAttOnline(staffId, status) {
+    const st = _staffList.find((x) => Number(x.id) === Number(staffId));
+    if (st) st.today_status = status;
+    renderStaffView();
+    await fetch("/api/finance?action=markAttendance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ staff_id: staffId, status }) });
+    refreshAllData();
+}
+
+function openStaffPayModal(staffId) {
+    const s = _staffList.find((x) => Number(x.id) === Number(staffId));
+    if (!s) return;
+    _payingStaff = s;
+    document.getElementById("staff-pay-receipt-box").innerHTML = `
+        <div style="text-align:center;font-weight:900;font-size:0.95rem;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px;">SALARY RECEIPT (${s.month})</div>
+        <div>Staff Name: <strong>${s.full_name}</strong> (${s.role})</div>
+        <div>Mobile: <span class="mono">${s.phone || "Not set"}</span></div>
+        <div>Attendance: <strong style="color:#16A34A;">${s.present_days} Present</strong> &bull; <strong style="color:#D97706;">${s.half_days} Half</strong> &bull; <strong style="color:#DC2626;">${s.absent_days} Absent</strong></div>
+        <div>Advances: <span class="mono" style="color:#DC2626;">-${fmtINR(s.total_advances)}</span></div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:1.05rem;font-weight:900;color:#16A34A;">Net Payable: <span class="mono">${fmtINR(s.net_payable)}</span></div>
+    `;
+    document.getElementById("onl-pay-mode").value = s.paid_mode || "Cash";
+    document.getElementById("modal-staff-pay").classList.add("open");
+}
+
+async function confirmStaffPayOnline() {
+    if (!_payingStaff) return;
+    const s = _payingStaff;
+    const mode = document.getElementById("onl-pay-mode")?.value || "Cash";
+    await fetch("/api/finance?action=paySalary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ staff_id: s.id, staff_name: s.full_name, month: s.month, amount: s.net_payable, payment_mode: mode }),
+    });
+    const digits = String(s.phone || "").replace(/\D/g, "");
+    const phone = digits.length === 10 ? "91" + digits : digits;
+    const store = document.getElementById("sidebar-store-name")?.textContent || "Groom's Gallery";
+    if (phone) {
+        const msg = `*${store}*\n\nDear ${s.full_name},\n\nYour monthly salary for ${s.month} has been processed and settled via ${mode}.\n\nPresent Days: ${s.present_days}\nHalf Days: ${s.half_days}\nAdvances Deducted: ${fmtINR(s.total_advances)}\nNet Salary Paid: ${fmtINR(s.net_payable)}\n\nThank you for your dedication and hard work.\n\nWarm regards,\n*${store} Management*`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+    closeModal("modal-staff-pay");
+    showToast("Salary marked paid & WhatsApp receipt opened.");
+    refreshAllData();
+}
+
+async function deleteStaffOnline(id) {
+    if (!confirm("Permanently delete this staff member?")) return;
+    await fetch("/api/finance?action=deleteStaff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    showToast("Staff member deleted.");
+    refreshAllData();
+}
+
+async function addExpenseOnline() {
+    const payload = {
+        title: document.getElementById("exp-title")?.value || "",
+        category: document.getElementById("exp-cat")?.value || "Shop Maintenance",
+        amount: Number(document.getElementById("exp-amt")?.value || 0),
+        payment_mode: document.getElementById("exp-mode")?.value || "Cash",
+        status: document.getElementById("exp-status")?.value || "PAID",
+    };
+    if (!payload.title.trim() || payload.amount <= 0) return showToast("Enter expense title and amount.");
+    await fetch("/api/finance?action=addExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    document.getElementById("exp-title").value = "";
+    document.getElementById("exp-amt").value = "";
+    showToast("Expense recorded.");
+    refreshAllData();
+}
+
+async function markExpensePaidOnline(id) {
+    await fetch("/api/finance?action=markExpensePaid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    showToast("Expense marked Paid.");
+    refreshAllData();
+}
+
+async function deleteExpenseOnline(id) {
+    if (!confirm("Delete this expense permanently?")) return;
+    await fetch("/api/finance?action=deleteExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    showToast("Expense deleted.");
+    refreshAllData();
+}
+
+async function addDealerBillOnline() {
+    const payload = {
+        supplier_name: document.getElementById("dlr-name")?.value || "",
+        invoice_no: document.getElementById("dlr-inv")?.value || "",
+        garment_summary: document.getElementById("dlr-summary")?.value || "",
+        grand_total: Number(document.getElementById("dlr-total")?.value || 0),
+        paid_amount: Number(document.getElementById("dlr-paid")?.value || 0),
+        due_date: document.getElementById("dlr-due")?.value || null,
+    };
+    if (!payload.supplier_name.trim() || payload.grand_total <= 0) return showToast("Enter dealer name and total bill amount.");
+    await fetch("/api/finance?action=addPayable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    ["dlr-name", "dlr-inv", "dlr-summary", "dlr-total", "dlr-due"].forEach((id) => { document.getElementById(id).value = ""; });
+    document.getElementById("dlr-paid").value = "0";
+    showToast("Dealer pending invoice added.");
+    refreshAllData();
+}
+
+async function payDealerBalanceOnline(id, bal) {
+    const amt = Number(prompt(`Enter payment amount to dealer (Pending: ${fmtINR(bal)}):`, String(bal)) || 0);
+    if (!amt || amt <= 0) return;
+    const mode = confirm("Click OK for Cash, or Cancel for Online (UPI/Bank)") ? "Cash" : "Online";
+    await fetch("/api/finance?action=recordPayablePayment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, amount: amt, payment_mode: mode }) });
+    showToast("Dealer payment recorded.");
+    refreshAllData();
+}
+
+async function deleteDealerOnline(id) {
+    if (!confirm("Delete this dealer invoice permanently?")) return;
+    await fetch("/api/finance?action=deletePayable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    showToast("Dealer invoice deleted.");
+    refreshAllData();
+}
+
+async function openBillModal(billId) {
+    const r = await fetch(`/api/bills?id=${billId}`).then((x) => x.json()).catch(() => null);
+    if (!r || !r.ok || !r.bill) return;
+    const b = r.bill;
+    document.getElementById("modal-bill-title").textContent = `Invoice ${b.bill_no}`;
+    document.getElementById("modal-bill-meta").innerHTML = `Customer: <strong>${b.customer_name || "Walk-in"}</strong> (${b.customer_phone || "—"}) &bull; ${fmtDate(b.created_at)} &bull; <strong>${b.payment_mode}</strong>`;
+    document.getElementById("modal-bill-items").innerHTML = (r.items || []).map((it) => `
+        <tr><td>${it.garment_name} (${it.size || ""}/${it.colour || ""})</td><td style="text-align:center;" class="mono">${it.qty}</td><td style="text-align:right;" class="mono">${fmtINR(it.unit_price)}</td><td style="text-align:right;font-weight:700;" class="mono">${fmtINR(it.line_total)}</td></tr>
+    `).join("");
+    document.getElementById("modal-bill-total").textContent = `Grand Total: ${fmtINR(b.grand_total)}`;
+    document.getElementById("modal-bill-detail").classList.add("open");
+}
+
+async function loadBusinessSettingsOnline() {
+    const r = await fetch("/api/finance?action=businessSettings").then((x) => x.json()).catch(() => null);
+    if (!r || !r.ok || !r.settings) return;
+    const s = r.settings;
+    const sv = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+    sv("set-store-name", s.store_name);
+    sv("set-owner-name", s.owner_name);
+    sv("set-phone", s.phone);
+    sv("set-alt-phone", s.alt_phone);
+    sv("set-email", s.email);
+    sv("set-gstin", s.gstin);
+    sv("set-addr1", s.address_line1);
+    sv("set-addr2", s.address_line2);
+    sv("set-city", s.city);
+    sv("set-website", s.website_url);
+    sv("set-instagram", s.instagram_url);
+    sv("set-facebook", s.facebook_url);
+    sv("set-google", s.google_review_url);
+    sv("set-footer", s.footer_note);
+}
+
+async function saveBusinessSettingsOnline() {
+    const gv = (id) => document.getElementById(id)?.value || "";
+    const payload = {
+        store_name: gv("set-store-name"),
+        owner_name: gv("set-owner-name"),
+        phone: gv("set-phone"),
+        alt_phone: gv("set-alt-phone"),
+        email: gv("set-email"),
+        gstin: gv("set-gstin"),
+        address_line1: gv("set-addr1"),
+        address_line2: gv("set-addr2"),
+        city: gv("set-city"),
+        website_url: gv("set-website"),
+        instagram_url: gv("set-instagram"),
+        facebook_url: gv("set-facebook"),
+        google_review_url: gv("set-google"),
+        footer_note: gv("set-footer"),
+    };
+    const r = await fetch("/api/finance?action=saveBusinessSettings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then((x) => x.json());
+    if (!r || !r.ok) return showToast((r && r.error) || "Failed to save settings.");
+    showToast("Business profile saved to Neon Cloud!");
+    refreshAllData();
+}
+
+async function changeDashboardPassword() {
+    const cur = document.getElementById("pwd-current")?.value || "";
+    const nw = document.getElementById("pwd-new")?.value || "";
+    const cf = document.getElementById("pwd-confirm")?.value || "";
+    if (nw.length < 4) return showToast("New password must be at least 4 characters.");
+    if (nw !== cf) return showToast("New password and confirm password do not match.");
+    const r = await fetch("/api/auth?action=changePassword", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword: cur, newPassword: nw }) }).then((x) => x.json());
+    if (!r || !r.ok) return showToast((r && r.error) || "Could not change password.");
+    document.getElementById("pwd-current").value = "";
+    document.getElementById("pwd-new").value = "";
+    document.getElementById("pwd-confirm").value = "";
+    showToast("Dashboard password updated!");
+}
+
+// ============================================================================
+// SWIPEABLE DUAL BI CHARTS
+// ============================================================================
+let _biCache = null, _salesChart = null, _profitChart = null, _panOffset = 0, _biSlide = 0;
+
+function switchBiSlide(idx) {
+    _biSlide = idx === 1 ? 1 : 0;
+    const track = document.getElementById("onl-bi-swipe-track");
+    if (track) { track.classList.remove("dragging"); track.style.transform = `translateX(-${_biSlide * 50}%)`; }
+    [0, 1].forEach((i) => {
+        document.getElementById(`onl-bi-tab-${i}`)?.classList.toggle("active", i === _biSlide);
+        document.getElementById(`onl-bi-dot-${i}`)?.classList.toggle("active", i === _biSlide);
+    });
+    setTimeout(() => { try { _salesChart?.resize(); _profitChart?.resize(); } catch (_) {} }, 340);
+}
+
+async function loadBiCharts() {
+    const range = document.getElementById("bi-range")?.value || "daily";
+    const res = await fetch(`/api/finance?action=biAnalytics&range=${encodeURIComponent(range)}`).then((r) => r.json()).catch(() => null);
     if (!res || !res.ok) return;
-    _onlBiCache = res;
-    const maxPan = Math.max(0, (res.labels || []).length - _onlWinSize);
-    _onlPanOffset = maxPan;
-    const sl = document.getElementById("onl-profit-slider");
+    _biCache = res;
+    const maxPan = Math.max(0, (res.labels || []).length - 10);
+    _panOffset = maxPan;
+    const sl = document.getElementById("profit-slider");
     if (sl) { sl.max = String(maxPan); sl.value = String(maxPan); }
-    renderOnlineBiCharts();
+    renderBiCharts();
 }
 
-function panOnlineProfit(delta) {
-    if (!_onlBiCache) return;
-    const maxPan = Math.max(0, (_onlBiCache.labels || []).length - _onlWinSize);
-    _onlPanOffset = Math.max(0, Math.min(maxPan, _onlPanOffset + delta));
-    const sl = document.getElementById("onl-profit-slider");
-    if (sl) sl.value = String(_onlPanOffset);
-    renderOnlineBiCharts();
+function panProfit(delta) {
+    if (!_biCache) return;
+    const maxPan = Math.max(0, (_biCache.labels || []).length - 10);
+    _panOffset = Math.max(0, Math.min(maxPan, _panOffset + delta));
+    const sl = document.getElementById("profit-slider");
+    if (sl) sl.value = String(_panOffset);
+    renderBiCharts();
 }
 
-function onOnlineProfitSlide(val) {
-    _onlPanOffset = Number(val || 0);
-    renderOnlineBiCharts();
-}
+function onProfitSlide(v) { _panOffset = Number(v || 0); renderBiCharts(); }
 
-function renderOnlineBiCharts() {
-    if (!_onlBiCache || typeof Chart === "undefined") return;
-    const d = _onlBiCache;
-    const colors = ["#FFFFFF", "#3B82F6", "#22C55E", "#F59E0B", "#EF4444", "#A855F7", "#06B6D4", "#EC4899"];
+function renderBiCharts() {
+    if (!_biCache || typeof Chart === "undefined") return;
+    const d = _biCache;
+    const colors = ["#0A0A0A", "#2563EB", "#16A34A", "#D97706", "#DC2626", "#7C3AED", "#0891B2"];
 
-    const sc = document.getElementById("onl-sales-chart");
-    if (sc) {
-        if (_onlSalesChart) _onlSalesChart.destroy();
-        const t = document.getElementById("onl-bi-type")?.value || "line";
-        if (t === "pie" || t === "doughnut") {
-            const src = t === "pie" ? (d.categoryBreakdown || []) : (d.paymentBreakdown || []);
-            _onlSalesChart = new Chart(sc, {
-                type: t,
+    const sCanvas = document.getElementById("chart-sales");
+    if (sCanvas) {
+        if (_salesChart) _salesChart.destroy();
+        const type = document.getElementById("bi-type")?.value || "line";
+        if (type === "pie" || type === "doughnut") {
+            const src = type === "pie" ? (d.categoryBreakdown || []) : (d.paymentBreakdown || []);
+            _salesChart = new Chart(sCanvas.getContext("2d"), {
+                type,
                 data: {
-                    labels: src.length ? src.map((x) => x.label) : ["No Sales"],
-                    datasets: [{ data: src.length ? src.map((x) => x.total) : [1], backgroundColor: colors, borderColor: "#141414" }],
+                    labels: src.length ? src.map((x) => x.category || x.payment_mode) : ["No Data"],
+                    datasets: [{ data: src.length ? src.map((x) => Number(x.total || 0)) : [1], backgroundColor: colors }],
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { color: "#A3A3A3", font: { size: 10 } } } } },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right" } } },
             });
         } else {
-            _onlSalesChart = new Chart(sc, {
-                type: t,
+            _salesChart = new Chart(sCanvas.getContext("2d"), {
+                type,
                 data: {
-                    labels: d.labels.length ? d.labels : ["No Data"],
-                    datasets: [{ label: "Sales (₹)", data: d.sales.length ? d.sales : [0], borderColor: "#FFFFFF", backgroundColor: t === "bar" ? "#FFFFFF" : "rgba(255,255,255,0.12)", borderWidth: 2, tension: 0.3, fill: t === "line", borderRadius: 4 }],
+                    labels: d.labels || [],
+                    datasets: [{ label: "Sales (₹)", data: d.revenueSeries || [], borderColor: "#0A0A0A", backgroundColor: type === "bar" ? "#0A0A0A" : "rgba(10,10,10,0.08)", fill: type === "line", tension: 0.3 }],
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#A3A3A3", font: { size: 10 } }, grid: { color: "#222" } }, y: { ticks: { color: "#A3A3A3", font: { size: 10 } }, grid: { color: "#222" } } } },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
             });
         }
     }
 
-    const pc = document.getElementById("onl-profit-chart");
-    if (pc) {
-        if (_onlProfitChart) _onlProfitChart.destroy();
-        const pt = document.getElementById("onl-profit-type")?.value || "bar";
-        const n = d.labels.length;
-        const st = Math.max(0, Math.min(_onlPanOffset, Math.max(0, n - _onlWinSize)));
-        const en = Math.min(n, st + _onlWinSize);
-        _onlProfitChart = new Chart(pc, {
-            type: pt,
+    const pCanvas = document.getElementById("chart-profit");
+    if (pCanvas) {
+        if (_profitChart) _profitChart.destroy();
+        const pType = document.getElementById("profit-type")?.value || "bar";
+        const labels = (d.labels || []).slice(_panOffset, _panOffset + 10);
+        const gross = (d.grossSeries || []).slice(_panOffset, _panOffset + 10);
+        const exp = (d.expenseSeries || []).slice(_panOffset, _panOffset + 10);
+        const net = (d.netSeries || []).slice(_panOffset, _panOffset + 10);
+        _profitChart = new Chart(pCanvas.getContext("2d"), {
+            type: pType,
             data: {
-                labels: n ? d.labels.slice(st, en) : ["No Data"],
+                labels,
                 datasets: [
-                    { label: "Gross Profit", data: n ? d.grossProfit.slice(st, en) : [0], backgroundColor: pt === "bar" ? "#22C55E" : "rgba(34,197,94,0.16)", borderColor: "#22C55E", borderWidth: 2, fill: pt === "line", tension: 0.3 },
-                    { label: "Expenses", data: n ? d.expenses.slice(st, en) : [0], backgroundColor: pt === "bar" ? "#EF4444" : "rgba(239,68,68,0.16)", borderColor: "#EF4444", borderWidth: 2, fill: pt === "line", tension: 0.3 },
-                    { label: "Net Profit", data: n ? d.netProfit.slice(st, en) : [0], type: "line", borderColor: "#60A5FA", borderWidth: 2.5, tension: 0.3, pointRadius: 3 },
+                    { label: "Gross Profit", data: gross, borderColor: "#2563EB", backgroundColor: pType === "bar" ? "#2563EB" : "rgba(37,99,235,0.12)", fill: pType === "line", tension: 0.3 },
+                    { label: "Expenses", data: exp, borderColor: "#DC2626", backgroundColor: pType === "bar" ? "#DC2626" : "rgba(220,38,38,0.12)", fill: pType === "line", tension: 0.3 },
+                    { label: "Net Profit", data: net, borderColor: "#16A34A", backgroundColor: pType === "bar" ? "#16A34A" : "rgba(22,163,74,0.12)", fill: pType === "line", tension: 0.3 },
                 ],
             },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#A3A3A3", boxWidth: 10, font: { size: 10 } } } }, scales: { x: { ticks: { color: "#A3A3A3", font: { size: 10 } }, grid: { color: "#222" } }, y: { ticks: { color: "#A3A3A3", font: { size: 10 } }, grid: { color: "#222" } } } },
+            options: { responsive: true, maintainAspectRatio: false },
         });
     }
 }
 
-const _origRefreshDashboard = refreshDashboard;
-refreshDashboard = async function () {
-    await _origRefreshDashboard();
-    await Promise.all([refreshOnlineFinance(), loadOnlineBiCharts()]);
-};
+(function initSwipe() {
+    const vp = document.getElementById("onl-bi-swipe-viewport");
+    const track = document.getElementById("onl-bi-swipe-track");
+    if (!vp || !track) return;
+    let sx = 0, dragging = false, dx = 0;
+    const isCtrl = (el) => Boolean(el && el.closest("input, select, button"));
+    vp.addEventListener("touchstart", (e) => { if (!isCtrl(e.target) && e.touches[0]) { dragging = true; sx = e.touches[0].clientX; dx = 0; track.classList.add("dragging"); } }, { passive: true });
+    vp.addEventListener("touchmove", (e) => { if (dragging && e.touches[0]) { dx = e.touches[0].clientX - sx; track.style.transform = `translateX(${Math.max(-54, Math.min(4, -_biSlide * 50 + (dx / (vp.clientWidth || 400)) * 50))}%)`; } }, { passive: true });
+    vp.addEventListener("touchend", () => { if (!dragging) return; dragging = false; track.classList.remove("dragging"); if (dx < -40 && _biSlide === 0) switchBiSlide(1); else if (dx > 40 && _biSlide === 1) switchBiSlide(0); else switchBiSlide(_biSlide); });
+})();
 
-window.addEventListener("DOMContentLoaded", () => {
-    refreshDashboard();
-    // Auto refresh every 30 seconds for live owner visibility
-    // Auto-refresh live every 10 seconds so deletions & new bills mirror immediately
-    setInterval(refreshDashboard, 10000);
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-});
+checkAuthOnLoad();
+setInterval(() => { if (document.getElementById("app-shell")?.classList.contains("unlocked")) refreshAllData(); }, 15000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
-<script src="/vendor/chart.umd.min.js"></script>
-
 </body>
 </html>

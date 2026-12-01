@@ -268,6 +268,100 @@ module.exports = async function handler(req, res) {
                 return res.status(200).json({ ok: true });
             }
 
+            if (action === "addStaff") {
+                const fullName = String(body.full_name || "").trim();
+                const role = String(body.role || "Sales Executive").trim();
+                const phone = String(body.phone || "").trim();
+                const salary = Math.max(0, Number(body.monthly_salary || 0));
+                if (!fullName) return res.status(400).json({ ok: false, error: "Staff name is required." });
+                await queryWrite(
+                    "INSERT INTO staff_members (full_name, role, phone, monthly_salary, active) VALUES ($1,$2,$3,$4,TRUE)",
+                    [fullName, role, phone, salary]
+                );
+                return res.status(200).json({ ok: true });
+            }
+
+            if (action === "addPayable") {
+                const supplier = String(body.supplier_name || "").trim();
+                const invNo = String(body.invoice_no || "").trim();
+                const summaryTxt = String(body.garment_summary || "").trim();
+                const totalAmt = Math.max(0, Number(body.grand_total || 0));
+                const paidAmt = Math.max(0, Number(body.paid_amount || 0));
+                const dueDate = body.due_date ? String(body.due_date).slice(0, 10) : null;
+                if (!supplier || totalAmt <= 0) return res.status(400).json({ ok: false, error: "Dealer name and total amount required." });
+                const bal = +Math.max(0, totalAmt - paidAmt).toFixed(2);
+                const st = bal <= 0 ? "PAID" : (paidAmt > 0 ? "PARTIAL" : "PENDING");
+                const pNo = `PB-${Date.now().toString().slice(-6)}`;
+                await queryWrite(
+                    `INSERT INTO purchase_bills (purchase_no, supplier_name, invoice_no, garment_summary, grand_total, paid_amount, balance_pending, payment_status, due_date)
+                     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::date)`,
+                    [pNo, supplier, invNo, summaryTxt, totalAmt, paidAmt, bal, st, dueDate]
+                );
+                return res.status(200).json({ ok: true });
+            }
+
+            if (action === "recordPayablePayment") {
+                const id = Number(body.id || 0);
+                const payAmt = Math.max(0, Number(body.amount || 0));
+                const mode = String(body.payment_mode || "Cash");
+                if (!id || payAmt <= 0) return res.status(400).json({ ok: false, error: "Valid bill ID and amount required." });
+                const rows = await safeQuery("SELECT * FROM purchase_bills WHERE id = $1 LIMIT 1", [id]);
+                if (!rows.length) return res.status(404).json({ ok: false, error: "Dealer invoice not found." });
+                const row = rows[0];
+                const newPaid = +(Number(row.paid_amount || 0) + payAmt).toFixed(2);
+                const newBal = +Math.max(0, Number(row.grand_total || 0) - newPaid).toFixed(2);
+                const newSt = newBal <= 0 ? "PAID" : "PARTIAL";
+                await queryWrite(
+                    "UPDATE purchase_bills SET paid_amount=$1, balance_pending=$2, payment_status=$3 WHERE id=$4",
+                    [newPaid, newBal, newSt, id]
+                );
+                await queryWrite(
+                    "INSERT INTO supplier_payments (purchase_bill_id, supplier_id, amount, payment_mode, remarks) VALUES ($1,$2,$3,$4,'Paid via Owner Dashboard')",
+                    [id, row.supplier_id || null, payAmt, mode]
+                ).catch(() => {});
+                return res.status(200).json({ ok: true, balance_pending: newBal, payment_status: newSt });
+            }
+
+            if (action === "saveBusinessSettings") {
+                // Auto-ensure extended owner profile columns exist safely on store_settings
+                const extraCols = [
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS owner_name VARCHAR(150) NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS alt_phone VARCHAR(50) NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS email VARCHAR(150) NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS city VARCHAR(100) NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS website_url TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS instagram_url TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS facebook_url TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS google_review_url TEXT NOT NULL DEFAULT ''",
+                ];
+                for (const ddl of extraCols) { await queryWrite(ddl).catch(() => {}); }
+                await queryWrite(
+                    `UPDATE store_settings
+                     SET store_name=$1, owner_name=$2, phone=$3, alt_phone=$4, email=$5, gstin=$6,
+                         address_line1=$7, address_line2=$8, city=$9, website_url=$10,
+                         instagram_url=$11, facebook_url=$12, google_review_url=$13,
+                         footer_note=$14, updated_at=NOW()
+                     WHERE id = 1`,
+                    [
+                        String(body.store_name || "Groom's Gallery").trim(),
+                        String(body.owner_name || "").trim(),
+                        String(body.phone || "").trim(),
+                        String(body.alt_phone || "").trim(),
+                        String(body.email || "").trim(),
+                        String(body.gstin || "").trim(),
+                        String(body.address_line1 || "").trim(),
+                        String(body.address_line2 || "").trim(),
+                        String(body.city || "").trim(),
+                        String(body.website_url || "").trim(),
+                        String(body.instagram_url || "").trim(),
+                        String(body.facebook_url || "").trim(),
+                        String(body.google_review_url || "").trim(),
+                        String(body.footer_note || "").trim(),
+                    ]
+                );
+                return res.status(200).json({ ok: true, message: "Business profile saved to Neon Cloud." });
+            }
+
             return res.status(400).json({ ok: false, error: "Unknown POST action" });
         }
 
@@ -276,6 +370,13 @@ module.exports = async function handler(req, res) {
         const period = String((req.query && req.query.period) || "all");
         const startDate = String((req.query && req.query.startDate) || "");
         const endDate = String((req.query && req.query.endDate) || "");
+
+        if (action === "businessSettings") {
+            const rows = await safeQuery("SELECT * FROM store_settings WHERE id = 1 LIMIT 1");
+            const s = rows[0] || {};
+            delete s.owner_pin_hash; // Never leak password hash to client
+            return res.status(200).json({ ok: true, settings: s });
+        }
 
         if (action === "summary") {
             const summary = await computeSummary(period, startDate, endDate);
