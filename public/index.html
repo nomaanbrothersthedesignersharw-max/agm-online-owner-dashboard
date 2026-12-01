@@ -1223,7 +1223,12 @@
     let chartRev = null, chartCat = null;
 
     function esc(v) {
-        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        return String(v ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
     }
     function fmtINR(n) {
         const num = Number(n || 0);
@@ -1565,49 +1570,72 @@
                 <td data-label="Action" style="text-align:right;">
                     ${s.paid_status === "PAID"
                         ? '<span class="badge badge-green">Paid</span>'
-                        : `<button class="btn btn-sm btn-dark" onclick="payStaffSalary(${s.id}, '${esc(s.full_name)}', ${Number(s.net_payable || 0)}, '${esc(s.month)}')">Pay Salary</button>`}
+                        : `<button class="btn btn-sm btn-dark" data-pay-staff-id="${s.id}" data-pay-staff-name="${esc(s.full_name)}" data-pay-staff-amt="${Number(s.net_payable || 0)}" data-pay-staff-month="${esc(s.month)}" onclick="handlePayStaffBtn(this)">Pay Salary</button>`}
                 </td>
             </tr>
         `).join("");
     }
 
-    async function markAtt(staffId, status) {
-        const res = await apiFetch("/api/finance?action=markAttendance", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ staff_id: staffId, status }),
-        });
-        if (res && res.ok) { toast("Attendance updated."); await refreshAllData(); }
+    async function handlePayStaffBtn(btn) {
+        const staffId = Number(btn.dataset.payStaffId || 0);
+        const name = btn.dataset.payStaffName || "Staff";
+        const amount = Number(btn.dataset.payStaffAmt || 0);
+        const month = btn.dataset.payStaffMonth || "";
+        await payStaffSalary(staffId, name, amount, month, btn);
     }
 
-    async function payStaffSalary(staffId, name, amount, month) {
+    async function markAtt(staffId, status) {
+        try {
+            const res = await apiFetch("/api/finance?action=markAttendance", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ staff_id: staffId, status }),
+            });
+            if (res && res.ok) { toast("Attendance updated."); await refreshAllData(); }
+            else toast((res && res.error) || "Could not update attendance.");
+        } catch (ex) { toast(ex.message || "Network error."); }
+    }
+
+    async function payStaffSalary(staffId, name, amount, month, btn) {
         if (!confirm(`Mark ${fmtINR(amount)} salary as PAID for ${name} (${month})?`)) return;
-        const res = await apiFetch("/api/finance?action=paySalary", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ staff_id: staffId, staff_name: name, amount, month, payment_mode: "Cash" }),
-        });
-        if (res && res.ok) { toast("Salary recorded."); await refreshAllData(); }
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        try {
+            const res = await apiFetch("/api/finance?action=paySalary", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ staff_id: staffId, staff_name: name, amount, month, payment_mode: "Cash" }),
+            });
+            if (res && res.ok) { toast("Salary recorded."); await refreshAllData(); }
+            else toast((res && res.error) || "Could not record salary.");
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Pay Salary"; } }
     }
 
     async function submitAddStaff(e) {
         e.preventDefault();
-        const res = await apiFetch("/api/finance?action=addStaff", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                full_name: document.getElementById("st-name").value,
-                role: document.getElementById("st-role").value,
-                phone: document.getElementById("st-phone").value,
-                monthly_salary: Number(document.getElementById("st-salary").value || 0),
-            }),
-        });
-        if (res && res.ok) {
-            e.target.reset();
-            closeModal("modal-add-staff");
-            toast("Staff member added.");
-            await refreshAllData();
-        }
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        try {
+            const res = await apiFetch("/api/finance?action=addStaff", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    full_name: document.getElementById("st-name").value,
+                    role: document.getElementById("st-role").value,
+                    phone: document.getElementById("st-phone").value,
+                    monthly_salary: Number(document.getElementById("st-salary").value || 0),
+                }),
+            });
+            if (res && res.ok) {
+                e.target.reset();
+                closeModal("modal-add-staff");
+                toast("Staff member added.");
+                await refreshAllData();
+            } else {
+                toast((res && res.error) || "Could not add staff.");
+            }
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Staff"; } }
     }
 
     // ==================== EXPENSES ====================
@@ -1649,35 +1677,46 @@
 
     async function submitAddExpense(e) {
         e.preventDefault();
-        const res = await apiFetch("/api/finance?action=addExpense", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                title: document.getElementById("ex-title").value,
-                category: document.getElementById("ex-cat").value,
-                amount: Number(document.getElementById("ex-amount").value || 0),
-                status: document.getElementById("ex-status").value,
-                payment_mode: document.getElementById("ex-mode").value,
-            }),
-        });
-        if (res && res.ok) {
-            e.target.reset();
-            closeModal("modal-add-expense");
-            toast("Expense saved.");
-            await refreshAllData();
-        }
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        try {
+            const res = await apiFetch("/api/finance?action=addExpense", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: document.getElementById("ex-title").value,
+                    category: document.getElementById("ex-cat").value,
+                    amount: Number(document.getElementById("ex-amount").value || 0),
+                    status: document.getElementById("ex-status").value,
+                    payment_mode: document.getElementById("ex-mode").value,
+                }),
+            });
+            if (res && res.ok) {
+                e.target.reset();
+                closeModal("modal-add-expense");
+                toast("Expense saved.");
+                await refreshAllData();
+            } else {
+                toast((res && res.error) || "Could not save expense.");
+            }
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Expense"; } }
     }
 
     async function markExpPaid(id) {
-        await apiFetch("/api/finance?action=markExpensePaid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-        toast("Marked as paid.");
-        await refreshAllData();
+        try {
+            const res = await apiFetch("/api/finance?action=markExpensePaid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+            if (res && res.ok) { toast("Marked as paid."); await refreshAllData(); }
+            else toast((res && res.error) || "Could not update expense.");
+        } catch (ex) { toast(ex.message || "Network error."); }
     }
     async function delExp(id) {
         if (!confirm("Delete this expense entry?")) return;
-        await apiFetch("/api/finance?action=deleteExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-        toast("Expense deleted.");
-        await refreshAllData();
+        try {
+            const res = await apiFetch("/api/finance?action=deleteExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+            if (res && res.ok) { toast("Expense deleted."); await refreshAllData(); }
+            else toast((res && res.error) || "Could not delete expense.");
+        } catch (ex) { toast(ex.message || "Network error."); }
     }
 
     // ==================== DEALERS & PAYABLES ====================
@@ -1707,33 +1746,44 @@
                 <td data-label="Status"><span class="badge ${p.payment_status === "PAID" ? "badge-green" : "badge-amber"}">${esc(p.payment_status || "PENDING")}</span></td>
                 <td data-label="Action" style="text-align:right;">
                     ${p.payment_status !== "PAID"
-                        ? `<button class="btn btn-sm btn-dark" onclick="openDealerPay(${p.id}, '${esc(p.supplier_name)}', ${Number(p.balance_pending || 0)})">Pay</button>`
+                        ? `<button class="btn btn-sm btn-dark" data-dealer-id="${p.id}" data-dealer-name="${esc(p.supplier_name)}" data-dealer-bal="${Number(p.balance_pending || 0)}" onclick="handleDealerPayBtn(this)">Pay</button>`
                         : '<span style="font-size:0.78rem;color:var(--text-muted);">Settled</span>'}
                 </td>
             </tr>
         `).join("");
     }
 
+    function handleDealerPayBtn(btn) {
+        openDealerPay(Number(btn.dataset.dealerId || 0), btn.dataset.dealerName || "Dealer", Number(btn.dataset.dealerBal || 0));
+    }
+
     async function submitAddPayable(e) {
         e.preventDefault();
-        const res = await apiFetch("/api/finance?action=addPayable", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                supplier_name: document.getElementById("pb-supplier").value,
-                invoice_no: document.getElementById("pb-inv").value,
-                garment_summary: document.getElementById("pb-summary").value,
-                grand_total: Number(document.getElementById("pb-total").value || 0),
-                paid_amount: Number(document.getElementById("pb-paid").value || 0),
-                due_date: document.getElementById("pb-due").value || null,
-            }),
-        });
-        if (res && res.ok) {
-            e.target.reset();
-            closeModal("modal-add-payable");
-            toast("Dealer invoice added.");
-            await refreshAllData();
-        }
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        try {
+            const res = await apiFetch("/api/finance?action=addPayable", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    supplier_name: document.getElementById("pb-supplier").value,
+                    invoice_no: document.getElementById("pb-inv").value,
+                    garment_summary: document.getElementById("pb-summary").value,
+                    grand_total: Number(document.getElementById("pb-total").value || 0),
+                    paid_amount: Number(document.getElementById("pb-paid").value || 0),
+                    due_date: document.getElementById("pb-due").value || null,
+                }),
+            });
+            if (res && res.ok) {
+                e.target.reset();
+                closeModal("modal-add-payable");
+                toast("Dealer invoice added.");
+                await refreshAllData();
+            } else {
+                toast((res && res.error) || "Could not add dealer invoice.");
+            }
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Invoice"; } }
     }
 
     function openDealerPay(id, name, bal) {
@@ -1745,20 +1795,27 @@
 
     async function submitDealerPayment(e) {
         e.preventDefault();
-        const res = await apiFetch("/api/finance?action=recordPayablePayment", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                id: Number(document.getElementById("dp-id").value),
-                amount: Number(document.getElementById("dp-amount").value || 0),
-                payment_mode: document.getElementById("dp-mode").value,
-            }),
-        });
-        if (res && res.ok) {
-            closeModal("modal-pay-dealer");
-            toast("Dealer payment recorded.");
-            await refreshAllData();
-        }
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        try {
+            const res = await apiFetch("/api/finance?action=recordPayablePayment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    id: Number(document.getElementById("dp-id").value),
+                    amount: Number(document.getElementById("dp-amount").value || 0),
+                    payment_mode: document.getElementById("dp-mode").value,
+                }),
+            });
+            if (res && res.ok) {
+                closeModal("modal-pay-dealer");
+                toast("Dealer payment recorded.");
+                await refreshAllData();
+            } else {
+                toast((res && res.error) || "Could not record payment.");
+            }
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Confirm Payment"; } }
     }
 
     // ==================== BILL DETAIL ====================
@@ -1819,31 +1876,38 @@
 
     async function saveBusinessProfile(e) {
         e.preventDefault();
-        const payload = {
-            store_name: document.getElementById("set-store-name").value,
-            owner_name: document.getElementById("set-owner-name").value,
-            phone: document.getElementById("set-phone").value,
-            alt_phone: document.getElementById("set-alt-phone").value,
-            email: document.getElementById("set-email").value,
-            gstin: document.getElementById("set-gstin").value,
-            address_line1: document.getElementById("set-addr1").value,
-            address_line2: document.getElementById("set-addr2").value,
-            city: document.getElementById("set-city").value,
-            website_url: document.getElementById("set-website").value,
-            instagram_url: document.getElementById("set-insta").value,
-            facebook_url: document.getElementById("set-fb").value,
-            google_review_url: document.getElementById("set-google").value,
-            footer_note: document.getElementById("set-footer").value,
-        };
-        const res = await apiFetch("/api/finance?action=saveBusinessSettings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
-        if (res && res.ok) {
-            applyStoreName(payload.store_name);
-            toast("Business profile saved.");
-        }
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        try {
+            const payload = {
+                store_name: document.getElementById("set-store-name").value,
+                owner_name: document.getElementById("set-owner-name").value,
+                phone: document.getElementById("set-phone").value,
+                alt_phone: document.getElementById("set-alt-phone").value,
+                email: document.getElementById("set-email").value,
+                gstin: document.getElementById("set-gstin").value,
+                address_line1: document.getElementById("set-addr1").value,
+                address_line2: document.getElementById("set-addr2").value,
+                city: document.getElementById("set-city").value,
+                website_url: document.getElementById("set-website").value,
+                instagram_url: document.getElementById("set-insta").value,
+                facebook_url: document.getElementById("set-fb").value,
+                google_review_url: document.getElementById("set-google").value,
+                footer_note: document.getElementById("set-footer").value,
+            };
+            const res = await apiFetch("/api/finance?action=saveBusinessSettings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            if (res && res.ok) {
+                applyStoreName(payload.store_name);
+                toast("Business profile saved.");
+            } else {
+                toast((res && res.error) || "Could not save business profile.");
+            }
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Business Profile"; } }
     }
 
     async function changeOwnerPassword(e) {
