@@ -843,6 +843,10 @@
                         <span class="mini-v" id="mini-today-sales">₹0</span>
                     </div>
                     <div class="mini-card">
+                        <span class="mini-k">Stock Left (Qty)</span>
+                        <span class="mini-v" id="mini-stock-qty" style="color:var(--blue);">0 pcs</span>
+                    </div>
+                    <div class="mini-card">
                         <span class="mini-k">Staff Present</span>
                         <span class="mini-v" id="mini-staff-present">0 / 0</span>
                     </div>
@@ -850,9 +854,27 @@
                         <span class="mini-k">Dealers Due</span>
                         <span class="mini-v" id="mini-dealers-due" style="color:var(--amber);">₹0</span>
                     </div>
-                    <div class="mini-card">
-                        <span class="mini-k">Low Stock SKUs</span>
-                        <span class="mini-v" id="mini-low-stock">0</span>
+                </div>
+
+                <!-- Today's Receipts & Today's Customers Executive Card -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <span class="panel-title">Today's Receipts &amp; Customers</span>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                            <span class="badge badge-blue" id="today-receipts-badge">0 Receipts</span>
+                            <span class="badge badge-green" id="today-customers-badge">0 Customers</span>
+                            <span class="badge badge-slate mono" id="today-total-badge">₹0</span>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead>
+                                <tr><th>Bill #</th><th>Customer</th><th>Phone</th><th>Mode</th><th style="text-align:right;">Total</th></tr>
+                            </thead>
+                            <tbody id="today-receipts-tbody">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No receipts punched yet today.</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -936,9 +958,8 @@
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Staff &amp; Attendance</div>
-                        <div class="page-head-sub">Mark daily attendance and manage monthly salaries</div>
+                        <div class="page-head-sub">Mark daily attendance, edit existing staff, and manage salaries (add new staff in Offline CRM)</div>
                     </div>
-                    <button class="btn btn-dark" onclick="openModal('modal-add-staff')">+ Add Staff</button>
                 </div>
                 <div class="kpi-grid-3">
                     <div class="kpi-card">
@@ -977,9 +998,8 @@
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Expenses &amp; Maintenance</div>
-                        <div class="page-head-sub">Track rent, utilities, salaries, and daily showroom costs</div>
+                        <div class="page-head-sub">Review and edit recorded showroom expenses (add new expenses in Offline CRM)</div>
                     </div>
-                    <button class="btn btn-dark" onclick="openModal('modal-add-expense')">+ Log Expense</button>
                 </div>
                 <div class="kpi-grid-3">
                     <div class="kpi-card">
@@ -1025,9 +1045,8 @@
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Dealers &amp; Pending Invoices</div>
-                        <div class="page-head-sub">Monitor wholesale supplier bills and record settlements</div>
+                        <div class="page-head-sub">Review, edit, and settle wholesale supplier invoices (add new invoices in Offline CRM)</div>
                     </div>
-                    <button class="btn btn-dark" onclick="openModal('modal-add-payable')">+ Add Invoice</button>
                 </div>
                 <div class="kpi-grid-3">
                     <div class="kpi-card">
@@ -1414,9 +1433,33 @@
         document.getElementById("kpi-exp-sub").textContent = `${f.pending_expenses_count || 0} pending (${fmtINR(f.pending_expenses_amount || 0)})`;
 
         document.getElementById("mini-today-sales").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
+        const totalStockQty = Number(f.total_stock_qty ?? k.total_units ?? 0);
+        const activeSkus = Number(f.active_skus ?? k.active_skus ?? 0);
+        document.getElementById("mini-stock-qty").textContent = `${totalStockQty.toLocaleString("en-IN")} pcs (${activeSkus} SKUs)`;
         document.getElementById("mini-staff-present").textContent = `${f.staff_present_today || 0} / ${f.staff_total || 0}`;
         document.getElementById("mini-dealers-due").textContent = fmtINR(f.pending_wholesale_amount || 0);
-        document.getElementById("mini-low-stock").textContent = String(k.low_stock_count || 0);
+
+        // Today's Receipts & Today's Customers Card
+        const todayBills = (STATE.finance && STATE.finance.today_receipts) || [];
+        const todayBillCnt = Number(f.today_bills ?? todayBills.length ?? 0);
+        const todayCustCnt = Number(f.today_customers ?? 0);
+        document.getElementById("today-receipts-badge").textContent = `${todayBillCnt} ${todayBillCnt === 1 ? "Receipt" : "Receipts"}`;
+        document.getElementById("today-customers-badge").textContent = `${todayCustCnt} ${todayCustCnt === 1 ? "Customer" : "Customers"}`;
+        document.getElementById("today-total-badge").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
+        const tTbody = document.getElementById("today-receipts-tbody");
+        if (!todayBills.length) {
+            tTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No receipts punched yet today.</td></tr>';
+        } else {
+            tTbody.innerHTML = todayBills.map((row) => `
+                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})">
+                    <td data-label="Bill #" class="mono" style="font-weight:700;">${esc(row.bill_no)}</td>
+                    <td data-label="Customer" style="font-weight:600;">${esc(row.customer_name || "Walk-in")}</td>
+                    <td data-label="Phone" class="mono" style="color:var(--text-muted);">${esc(row.customer_phone || "—")}</td>
+                    <td data-label="Mode"><span class="badge badge-slate">${esc(row.payment_mode || "Cash")}</span></td>
+                    <td data-label="Total" class="mono" style="text-align:right;font-weight:800;">${fmtINR(row.grand_total)}</td>
+                </tr>
+            `).join("");
+        }
 
         // Recent Bills
         const bills = (b.recent_bills || []).slice(0, 12);

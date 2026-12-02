@@ -35,12 +35,14 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
     const bounds = getPeriodBounds(period, customStart, customEnd);
     const todayStr = getISTDateString();
 
-    const [billRows, costRows, expRows, wholesaleRows, staffRows] = await Promise.all([
+    const [billRows, costRows, expRows, wholesaleRows, staffRows, stockRows] = await Promise.all([
         safeQuery(`
             SELECT
                 COUNT(*)::int AS bills_count,
                 COALESCE(SUM(grand_total), 0) AS total_revenue,
                 COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN grand_total ELSE 0 END), 0) AS today_revenue,
+                COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS today_bills,
+                COUNT(DISTINCT CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN COALESCE(NULLIF(TRIM(customer_phone), ''), NULLIF(TRIM(customer_name), ''), CAST(id AS TEXT)) END)::int AS today_customers,
                 COALESCE(SUM(grand_total - COALESCE(total_gst, 0)), 0) AS total_net_ex_gst,
                 COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN (grand_total - COALESCE(total_gst, 0)) ELSE 0 END), 0) AS today_net_ex_gst,
                 COALESCE(SUM(COALESCE(discount_amount, 0)), 0) AS total_discount
@@ -87,6 +89,14 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
             FROM staff_members s
             WHERE s.active = TRUE
         `, [todayStr]),
+        safeQuery(`
+            SELECT
+                COUNT(*)::int AS active_skus,
+                COALESCE(SUM(stock_qty), 0)::int AS total_stock_qty,
+                COUNT(*) FILTER (WHERE stock_qty <= COALESCE(min_stock_alert, 3))::int AS low_stock_count
+            FROM garments
+            WHERE active = TRUE
+        `),
     ]);
 
     const b = billRows[0] || {};
@@ -94,6 +104,7 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
     const e = expRows[0] || {};
     const w = wholesaleRows[0] || {};
     const st = staffRows[0] || {};
+    const sk = stockRows[0] || {};
 
     const totalRevenue = Number(b.total_revenue || 0);
     const todayRevenue = Number(b.today_revenue || 0);
@@ -115,6 +126,11 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
     return {
         period_label: bounds.label,
         bills_count: Number(b.bills_count || 0),
+        today_bills: Number(b.today_bills || 0),
+        today_customers: Number(b.today_customers || 0),
+        total_stock_qty: Number(sk.total_stock_qty || 0),
+        active_skus: Number(sk.active_skus || 0),
+        low_stock_count: Number(sk.low_stock_count || 0),
         total_revenue: +totalRevenue.toFixed(2),
         today_revenue: +todayRevenue.toFixed(2),
         total_discount: +Number(b.total_discount || 0).toFixed(2),
@@ -245,19 +261,11 @@ module.exports = async function handler(req, res) {
                 return res.status(200).json({ ok: true, paid: true, month: ym, amount, mode });
             }
 
-            if (action === "addExpense") {
-                const title = String(body.title || "").trim();
-                const category = String(body.category || "Shop Maintenance").trim();
-                const amount = Number(body.amount || 0);
-                const status = String(body.status || "PAID").toUpperCase() === "PENDING" ? "PENDING" : "PAID";
-                const mode = String(body.payment_mode || "Cash");
-                if (!title || amount <= 0) return res.status(400).json({ ok: false, error: "Title and positive amount required" });
-                await queryWrite(
-                    `INSERT INTO shop_expenses (expense_date, expense_type, category, title, amount, status, paid_at, payment_mode)
-                     VALUES (CURRENT_DATE, 'SHOP_MAINTENANCE', $1, $2, $3, $4::text, CASE WHEN $4::text='PAID' THEN NOW() ELSE NULL END, $5)`,
-                    [category, title, amount, status, mode]
-                );
-                return res.status(200).json({ ok: true });
+            if (action === "addExpense" || action === "addStaff" || action === "addPayable") {
+                return res.status(403).json({
+                    ok: false,
+                    error: "Adding new records is disabled on Online Dashboard. Please add in Offline Showroom Software (Edit is enabled here).",
+                });
             }
 
             if (action === "markExpensePaid") {
@@ -565,7 +573,7 @@ module.exports = async function handler(req, res) {
         }
 
         // Default: full CEO Executive Overview
-        const [summary, expenses, payables, staff] = await Promise.all([
+        const [summary, expenses, payables, staff, todayReceipts] = await Promise.all([
             computeSummary(period, startDate, endDate),
             safeQuery("SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 40"),
             safeQuery(`
@@ -577,9 +585,17 @@ module.exports = async function handler(req, res) {
                 LIMIT 30
             `),
             getStaffAttendanceOverview(),
+            safeQuery(`
+                SELECT id, bill_no, customer_name, customer_phone, payment_mode, grand_total, created_at
+                FROM bills
+                WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                  AND (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+                ORDER BY id DESC
+                LIMIT 50
+            `),
         ]);
 
-        return res.status(200).json({ ok: true, summary, expenses, payables, staff });
+        return res.status(200).json({ ok: true, summary, expenses, payables, staff, today_receipts: todayReceipts });
     } catch (err) {
         return res.status(500).json({ ok: false, error: err.message });
     }
