@@ -595,6 +595,8 @@
         color: var(--text-muted);
     }
     .suite-footer a { color: #0A0A0A; font-weight: 700; text-decoration: underline; }
+    .agm-footer-brand { display: inline-flex; align-items: center; gap: 7px; }
+    .agm-footer-brand img { height: 20px; width: auto; border-radius: 4px; display: block; }
 
     /* MOBILE BOTTOM NAV BAR */
     .mobile-bottom-nav {
@@ -1132,10 +1134,13 @@
             </section>
         </main>
 
-        <!-- CLEAN TEXT-ONLY FOOTER -->
+        <!-- CLEAN BRANDED FOOTER -->
         <footer class="suite-footer">
             <span id="footer-store-copy">Groom's Gallery &bull; Live Cloud Dashboard</span>
-            <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
+            <span class="agm-footer-brand">
+                <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
+                <span>Powered by <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener">Alif Growth Media</a></span>
+            </span>
         </footer>
     </div>
 </div>

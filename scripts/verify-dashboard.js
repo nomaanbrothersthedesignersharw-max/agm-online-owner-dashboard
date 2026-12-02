@@ -38,8 +38,9 @@ assert(html.includes("AGM Online Owner Dashboard"), "Missing AGM Online Owner Da
 assert(html.includes("Powered by"), "Missing Powered by attribution");
 assert(html.includes("Alif Growth Media"), "Missing Alif Growth Media brand attribution");
 assert(html.includes("https://alif-growth-media.vercel.app/"), "Missing AGM URL");
-assert(!/<img\b/i.test(html), "Zero-logo policy violated: found <img> tag in index.html");
-console.log("[PASS] Clean Zero-Logo Owner Dashboard UI & Alif Growth Media attribution verified.");
+assert(html.includes("/assets/alif-growth-media-logo.png"), "Missing AGM brand logo in footer");
+assert(fs.existsSync(path.join(ROOT, "public", "assets", "alif-growth-media-logo.png")), "Missing logo asset file");
+console.log("[PASS] Owner Dashboard UI & Alif Growth Media branded footer verified.");
 
 for (const jf of jsFiles) {
     const txt = fs.readFileSync(jf, "utf8");
