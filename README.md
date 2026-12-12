@@ -1,15 +1,25 @@
-# AGM Online Owner Dashboard (`agm-online-owner-dashboard`)
+# AGM Online Owner Dashboard (v3)
 
-Standalone Cloud Owner Command Center & Real-Time Showroom Analytics application — **Powered by Alif Growth Media**.
+The owner's phone/browser window onto the shop. **Read-only for money records**: bills, returns, expenses
+and stock are recorded only on the shop PC (single source of truth for GST). Owner actions from the phone
+(mark salary paid, mark attendance, mark expense paid, record dealer payment, update store details) are
+queued in `owner_action_requests` and applied by the shop PC within a minute while it is online.
 
-## Key Capabilities
-- **Live Revenue & GST Telemetry**: Real-time today's sales, lifetime revenue, CGST/SGST/IGST breakdown (Sept 2025/2026 `5%` <= Rs 2,500 / `18%` > Rs 2,500), stock valuation, and VIP customer count.
-- **30-Day AI Revenue Forecast**: Linear-regression trendline and stock-out prediction queue.
-- **Remote Retail Operations Audit**: Monitor Sales Returns & Credit Notes (`CN-...`), Supplier Purchase GRNs, Cashier Shift Z-Reports, and Tailoring Alterations remotely.
-- **1-Click GSTR-1 JSON & GST CSV Export**: Download accountant-ready B2CS/HSN GSTR-1 JSON and CSV ledgers from any device.
-- **Active-Active Dual Cloud PostgreSQL**: Connects directly to **Neon Primary (`PRIMARY_DATABASE_URL`)** + **Supabase Secondary (`SECONDARY_DATABASE_URL`)** with 1-click Mirror & Excess Archive controls.
+## Required Vercel environment variables
+| Variable | What |
+|---|---|
+| `PRIMARY_DATABASE_URL` | Neon connection string (pooled). |
+| `SESSION_SECRET` | **Required.** 32+ random characters, e.g. `openssl rand -base64 48`. Without it the API refuses to run. |
+| `DASHBOARD_PASSWORD` | First-time password (8+ chars). Used once to seed `dashboard_auth`; change it later from Settings. |
+| `RECEIPT_SIGN_SECRET` | Optional, 32+ chars. Enables signed digital receipt links (`/api/receipt`). Must match the shop PC. |
 
-## Environment Variables (Vercel)
-- `PRIMARY_DATABASE_URL` — Neon Pooled PostgreSQL connection string
-- `SECONDARY_DATABASE_URL` — Supabase Transaction Pooler PostgreSQL connection string
-- `OWNER_PIN` — Owner unlock PIN (default `1947`)
+Removed in v3: `SECONDARY_DATABASE_URL` (Supabase mirror), `STAFF_PIN`, hardcoded fallback secrets and default password.
+
+## Security model
+- Every `/api/*` route except `/api/auth` (sign-in) and `/api/health` (up/down only) requires a signed session.
+- Login rate-limited in the database (5 failures / IP / 15 min, 50 globally).
+- Password change signs out every other device.
+- Security headers + CSP via `vercel.json`. Neon TLS certificates are verified.
+
+## Tests
+`TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/scratch npm test` (real Postgres; never production).

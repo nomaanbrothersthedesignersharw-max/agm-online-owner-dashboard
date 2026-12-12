@@ -723,6 +723,8 @@
     @media (max-width: 350px) {
         .kpi-grid-4, .mini-strip { grid-template-columns: 1fr; }
     }
+.sync-pill.stale .sync-dot{background:#F59E0B !important}.sync-pill.offline .sync-dot{background:#DC2626 !important}
+[onclick^="delExp"],[onclick^="delPayable"],[onclick^="delStaff"],[onclick^="openEditExpense"],[onclick^="openEditPayable"],[onclick^="openEditStaff"]{display:none !important}
 </style>
 </head>
 <body>
@@ -1244,7 +1246,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/vendor/chart.umd.min.js"></script>
 <script>
     let STATE = { finance: null, bootstrap: null, expensesFilter: "ALL", biSlide: 0 };
     let chartRev = null, chartCat = null;
@@ -1318,7 +1320,58 @@
             showLoginGate();
             throw new Error("Session expired");
         }
-        return res.json();
+        const data = await res.json().catch(() => ({ ok: false, error: "Unexpected server response" }));
+        if (data && data.queued && data.message) setTimeout(() => toast(data.message), 50);
+        return data;
+    }
+
+    // ---- Live refresh: cheap pulse every 20s, full reload only when data changed ----
+    let _lastPulseKey = "";
+    let _pulseTimer = null;
+    function fmtAgo(iso) {
+        if (!iso) return "never";
+        const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+        if (s < 60) return s + "s ago";
+        if (s < 3600) return Math.round(s / 60) + "m ago";
+        return Math.round(s / 3600) + "h ago";
+    }
+    function updateSyncPill(sync) {
+        const pill = document.getElementById("sync-status-pill");
+        if (!pill) return;
+        const txt = pill.querySelector(".sync-pill-text");
+        pill.classList.remove("stale", "offline");
+        if (!sync || !sync.last_ok_at) {
+            if (txt) txt.textContent = "Live";
+            return;
+        }
+        const ageSec = (Date.now() - new Date(sync.last_ok_at).getTime()) / 1000;
+        if (ageSec > 300) {
+            pill.classList.add("offline");
+            if (txt) txt.textContent = "Shop PC offline · synced " + fmtAgo(sync.last_ok_at);
+            pill.title = sync.last_error ? "Last sync error: " + sync.last_error : "No sync from the shop for over 5 minutes.";
+        } else if (ageSec > 120) {
+            pill.classList.add("stale");
+            if (txt) txt.textContent = "Synced " + fmtAgo(sync.last_ok_at);
+        } else if (txt) {
+            txt.textContent = "Live · synced " + fmtAgo(sync.last_ok_at);
+        }
+    }
+    async function pollPulse(force = false) {
+        if (document.hidden || !document.getElementById("app-shell").classList.contains("unlocked")) return;
+        try {
+            const d = await apiFetch("/api/finance?action=pulse");
+            if (!d || !d.ok) return;
+            updateSyncPill(d.sync);
+            const key = JSON.stringify(d.pulse);
+            if (force || (_lastPulseKey && key !== _lastPulseKey)) await refreshAllData();
+            _lastPulseKey = key;
+        } catch (_) {}
+    }
+    function startLivePolling() {
+        if (_pulseTimer) return;
+        pollPulse();
+        _pulseTimer = setInterval(pollPulse, 20000);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) pollPulse(true); });
     }
 
     function showLoginGate() {
@@ -1338,6 +1391,7 @@
             if (st && st.authenticated) {
                 unlockDashboard();
                 await refreshAllData();
+                startLivePolling();
                 await loadBusinessSettings();
                 return;
             }
@@ -1376,6 +1430,7 @@
             document.getElementById("login-password").value = "";
             unlockDashboard();
             await refreshAllData();
+            startLivePolling();
             await loadBusinessSettings();
         } catch (ex) {
             err.textContent = "Unable to connect. Please try again.";
@@ -1427,7 +1482,7 @@
         document.getElementById("kpi-sales-sub").textContent = `${f.bills_count || 0} bills${Number(f.total_discount || 0) > 0 ? ` • ${fmtINR(f.total_discount)} disc` : ""}`;
 
         document.getElementById("kpi-gross-val").textContent = fmtINR(gross);
-        document.getElementById("kpi-gross-sub").textContent = `${f.gross_margin_pct || 0}% margin`;
+        document.getElementById("kpi-gross-sub").textContent = `${f.gross_margin_pct || 0}% margin` + (f.estimated_cost_share_pct > 0 ? ` · ${f.estimated_cost_share_pct}% of sales has estimated cost` : "");
 
         const netEl = document.getElementById("kpi-net-val");
         netEl.textContent = fmtINR(net);

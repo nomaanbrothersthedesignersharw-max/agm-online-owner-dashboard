@@ -1,10 +1,15 @@
+const crypto = require("crypto");
 const { queryRead, queryWrite } = require("../lib/db");
+const { requireAuth, isSameOrigin, parseBody } = require("../lib/auth");
 
+// Missing optional tables (e.g. purchase_bills on a fresh install) read as empty. Any other error is
+// raised, so the owner sees "couldn't load" instead of a silent, wrong ₹0.
 async function safeQuery(sql, params = []) {
     try {
         return (await queryRead(sql, params)).rows || [];
-    } catch (_) {
-        return [];
+    } catch (err) {
+        if (err && (err.code === "42P01" || err.code === "42703")) return [];
+        throw err;
     }
 }
 
@@ -40,27 +45,40 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
             SELECT
                 COUNT(*)::int AS bills_count,
                 COALESCE(SUM(grand_total), 0) AS total_revenue,
-                COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN grand_total ELSE 0 END), 0) AS today_revenue,
-                COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS today_bills,
-                COUNT(DISTINCT CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN COALESCE(NULLIF(TRIM(customer_phone), ''), NULLIF(TRIM(customer_name), ''), CAST(id AS TEXT)) END)::int AS today_customers,
+                COALESCE(SUM(CASE WHEN (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN grand_total ELSE 0 END), 0) AS today_revenue,
+                COUNT(*) FILTER (WHERE (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS today_bills,
+                COUNT(DISTINCT CASE WHEN (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN COALESCE(NULLIF(TRIM(customer_phone), ''), NULLIF(TRIM(customer_name), ''), CAST(id AS TEXT)) END)::int AS today_customers,
                 COALESCE(SUM(grand_total - COALESCE(total_gst, 0)), 0) AS total_net_ex_gst,
-                COALESCE(SUM(CASE WHEN (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN (grand_total - COALESCE(total_gst, 0)) ELSE 0 END), 0) AS today_net_ex_gst,
+                COALESCE(SUM(CASE WHEN (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN (grand_total - COALESCE(total_gst, 0)) ELSE 0 END), 0) AS today_net_ex_gst,
                 COALESCE(SUM(COALESCE(discount_amount, 0)), 0) AS total_discount
             FROM bills
             WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-              AND (created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
-              AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+              AND (created_at)::date >= $1::date
+              AND (created_at)::date <= $2::date
         `, [bounds.start, bounds.end]),
+        // COGS: use the cost the desktop snapshotted on the bill at checkout (V033 profit engine). Never
+        // re-price history with today's garments.cost_price. Older bills without total_cost fall back to
+        // the unit_cost captured on their lines.
         safeQuery(`
+            WITH per_bill AS (
+                SELECT
+                    b.id,
+                    (b.created_at)::date AS bill_date,
+                    b.grand_total,
+                    COALESCE(b.profit_method, '') AS profit_method,
+                    CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
+                         ELSE COALESCE((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0)
+                    END AS cost
+                FROM bills b
+                WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                  AND (b.created_at)::date >= $1::date
+                  AND (b.created_at)::date <= $2::date
+            )
             SELECT
-                COALESCE(SUM(COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty), 0) AS total_cost_lines,
-                COALESCE(SUM(CASE WHEN (b.created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty ELSE 0 END), 0) AS today_cost_lines
-            FROM bill_items bi
-            JOIN bills b ON b.id = bi.bill_id
-            LEFT JOIN garments g ON g.id = bi.garment_id
-            WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-              AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
-              AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+                COALESCE(SUM(cost), 0) AS total_cost_lines,
+                COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
+                COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
+            FROM per_bill
         `, [bounds.start, bounds.end]),
         safeQuery(`
             SELECT
@@ -140,6 +158,9 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
         gross_profit_share: totalGross,
         gross_profit_today: todayGross,
         gross_margin_pct: grossMarginPct,
+        // Share of revenue whose cost was estimated (no cost price at checkout) — shown as a caveat in the UI.
+        estimated_cost_revenue: +Number(c.estimated_cost_revenue || 0).toFixed(2),
+        estimated_cost_share_pct: totalRevenue > 0 ? +((Number(c.estimated_cost_revenue || 0) / totalRevenue) * 100).toFixed(1) : 0,
         expenses_all_total: +allExpTotal.toFixed(2),
         expenses_paid_total: +paidTotal.toFixed(2),
         expenses_paid_today: +paidToday.toFixed(2),
@@ -212,235 +233,96 @@ async function getStaffAttendanceOverview() {
     });
 }
 
+const isYmd = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ""));
+const posInt = (v) => Number.isInteger(Number(v)) && Number(v) > 0;
+const money = (v) => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 1e8;
+const clip = (v, n) => String(v ?? "").trim().slice(0, n);
+const PAY_MODES = ["Cash", "UPI", "Bank", "Card", "Cheque"];
+
+// Allowed remote owner actions and their validation. Returns { payload } or { error }.
+const OWNER_ACTIONS = {
+    markAttendance: (b) => {
+        if (!posInt(b.staff_id)) return { error: "staff_id required" };
+        const att = isYmd(b.att_date) ? b.att_date : getISTDateString();
+        const status = String(b.status || "PRESENT").toUpperCase();
+        if (!["PRESENT", "ABSENT", "HALF_DAY", "LEAVE"].includes(status)) return { error: "Invalid attendance status" };
+        return { payload: { staff_id: Number(b.staff_id), att_date: att, status } };
+    },
+    paySalary: (b) => {
+        if (!posInt(b.staff_id)) return { error: "staff_id required" };
+        const month = String(b.month || "").slice(0, 7);
+        if (!/^\d{4}-\d{2}$/.test(month)) return { error: "month must be YYYY-MM" };
+        if (!money(b.amount)) return { error: "Enter a valid salary amount" };
+        const mode = PAY_MODES.includes(b.payment_mode) ? b.payment_mode : "Cash";
+        return { payload: { staff_id: Number(b.staff_id), month, amount: +Number(b.amount).toFixed(2), payment_mode: mode } };
+    },
+    markExpensePaid: (b) => {
+        if (!posInt(b.id)) return { error: "Expense ID required" };
+        return { payload: { id: Number(b.id) } };
+    },
+    recordPayablePayment: (b) => {
+        if (!posInt(b.id)) return { error: "Bill ID required" };
+        if (!money(b.amount)) return { error: "Enter a valid amount" };
+        const mode = PAY_MODES.includes(b.payment_mode) ? b.payment_mode : "Cash";
+        return { payload: { id: Number(b.id), amount: +Number(b.amount).toFixed(2), payment_mode: mode, notes: clip(b.notes, 200) } };
+    },
+    saveBusinessSettings: (b) => {
+        const gstin = clip(b.gstin, 15).toUpperCase();
+        if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) return { error: "GSTIN format is invalid" };
+        return {
+            payload: {
+                store_name: clip(b.store_name, 120),
+                phone: clip(b.phone, 40),
+                gstin,
+                address_line1: clip(b.address_line1, 200),
+                address_line2: clip(b.address_line2, 200),
+                footer_note: clip(b.footer_note, 300),
+                owner_name: clip(b.owner_name, 120),
+                alt_phone: clip(b.alt_phone, 40),
+                email: clip(b.email, 160),
+                city: clip(b.city, 80),
+                website_url: clip(b.website_url, 300),
+                instagram_url: clip(b.instagram_url, 300),
+                facebook_url: clip(b.facebook_url, 300),
+                google_review_url: clip(b.google_review_url, 300),
+            },
+        };
+    },
+};
+
 module.exports = async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
+    const session = await requireAuth(req, res);
+    if (!session) return;
     const action = String((req.query && req.query.action) || "overview");
 
     try {
-        // WRITE ACTIONS (One-Click Attendance, Month-End Salary Pay, Quick Expense)
+        // OWNER ACTIONS: the shop PC is the only writer of money records. The dashboard queues a request in
+        // owner_action_requests; the desktop applies it through its normal code paths (stock, ledger,
+        // audit log) and the result syncs back. Nothing here edits shared tables directly.
         if (req.method === "POST") {
-            const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-            if (action === "markAttendance") {
-                const sid = Number(body.staff_id || 0);
-                const attDate = String(body.att_date || new Date().toISOString().slice(0, 10)).slice(0, 10);
-                const status = String(body.status || "PRESENT");
-                if (!sid) return res.status(400).json({ ok: false, error: "staff_id required" });
-                await queryWrite(
-                    `INSERT INTO staff_attendance (staff_id, att_date, status, advance_taken)
-                     VALUES ($1, $2::date, $3, 0)
-                     ON CONFLICT (staff_id, att_date) DO UPDATE SET status = EXCLUDED.status`,
-                    [sid, attDate, status]
-                );
-                return res.status(200).json({ ok: true, staff_id: sid, att_date: attDate, status });
-            }
-
-            if (action === "paySalary") {
-                const sid = Number(body.staff_id || 0);
-                const ym = String(body.month || new Date().toISOString().slice(0, 7)).slice(0, 7);
-                const mode = String(body.payment_mode || "Cash");
-                const amount = Number(body.amount || 0);
-                const staffName = String(body.staff_name || "Staff");
-                if (!sid) return res.status(400).json({ ok: false, error: "staff_id required" });
-
-                const existing = await safeQuery(
-                    "SELECT id FROM shop_expenses WHERE staff_id = $1 AND expense_type = 'STAFF_SALARY' AND salary_month = $2 LIMIT 1",
-                    [sid, ym]
-                );
-                if (existing.length > 0) {
-                    await queryWrite(
-                        "UPDATE shop_expenses SET amount=$1, status='PAID', paid_at=NOW(), payment_mode=$2 WHERE id=$3",
-                        [amount, mode, existing[0].id]
-                    );
-                } else {
-                    await queryWrite(
-                        `INSERT INTO shop_expenses (expense_date, expense_type, category, title, staff_id, salary_month, amount, status, paid_at, payment_mode, notes)
-                         VALUES (CURRENT_DATE, 'STAFF_SALARY', 'Staff Salary', $1, $2, $3, $4, 'PAID', NOW(), $5, 'Paid via Owner Dashboard')`,
-                        [`Salary ${ym} — ${staffName}`, sid, ym, amount, mode]
-                    );
-                }
-                return res.status(200).json({ ok: true, paid: true, month: ym, amount, mode });
-            }
-
-            if (action === "addExpense" || action === "addStaff" || action === "addPayable") {
-                return res.status(403).json({
+            if (!isSameOrigin(req)) return res.status(403).json({ ok: false, error: "Cross-site request refused." });
+            const body = parseBody(req);
+            const spec = OWNER_ACTIONS[action];
+            if (!spec) {
+                return res.status(410).json({
                     ok: false,
-                    error: "Adding new records is disabled on Online Dashboard. Please add in Offline Showroom Software (Edit is enabled here).",
+                    error: "This change can only be made at the shop (Showroom Inventory & CRM app).",
                 });
             }
-
-            if (action === "markExpensePaid") {
-                const id = Number(body.id || 0);
-                if (!id) return res.status(400).json({ ok: false, error: "Expense ID required" });
-                await queryWrite("UPDATE shop_expenses SET status='PAID', paid_at=NOW() WHERE id=$1", [id]);
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "deleteExpense") {
-                const id = Number(body.id || 0);
-                if (!id) return res.status(400).json({ ok: false, error: "Expense ID required" });
-                await queryWrite("DELETE FROM shop_expenses WHERE id=$1", [id]);
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "deleteStaff") {
-                const id = Number(body.id || 0);
-                if (!id) return res.status(400).json({ ok: false, error: "Staff ID required" });
-                await queryWrite("DELETE FROM staff_attendance WHERE staff_id=$1", [id]);
-                await queryWrite("UPDATE shop_expenses SET staff_id=NULL WHERE staff_id=$1", [id]);
-                await queryWrite("DELETE FROM staff_members WHERE id=$1", [id]);
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "deletePayable") {
-                const id = Number(body.id || 0);
-                if (!id) return res.status(400).json({ ok: false, error: "Wholesale Bill ID required" });
-                await queryWrite("DELETE FROM supplier_payments WHERE purchase_bill_id=$1", [id]).catch(() => {});
-                await queryWrite("DELETE FROM purchase_bills WHERE id=$1", [id]);
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "addStaff") {
-                const fullName = String(body.full_name || "").trim();
-                const role = String(body.role || "Sales Executive").trim();
-                const phone = String(body.phone || "").trim();
-                const salary = Math.max(0, Number(body.monthly_salary || 0));
-                if (!fullName) return res.status(400).json({ ok: false, error: "Staff name is required." });
-                await queryWrite(
-                    "INSERT INTO staff_members (full_name, role, phone, monthly_salary, active) VALUES ($1,$2,$3,$4,TRUE)",
-                    [fullName, role, phone, salary]
-                );
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "editStaff") {
-                const id = Number(body.id || 0);
-                const fullName = String(body.full_name || "").trim();
-                const role = String(body.role || "Sales Executive").trim();
-                const phone = String(body.phone || "").trim();
-                const salary = Math.max(0, Number(body.monthly_salary || 0));
-                if (!id || !fullName) return res.status(400).json({ ok: false, error: "Valid staff ID and name required." });
-                await queryWrite(
-                    "UPDATE staff_members SET full_name=$1, role=$2, phone=$3, monthly_salary=$4 WHERE id=$5",
-                    [fullName, role, phone, salary, id]
-                );
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "editExpense") {
-                const id = Number(body.id || 0);
-                const title = String(body.title || "").trim();
-                const category = String(body.category || "Shop Maintenance").trim();
-                const amount = Number(body.amount || 0);
-                const status = String(body.status || "PAID").toUpperCase() === "PENDING" ? "PENDING" : "PAID";
-                const mode = String(body.payment_mode || "Cash");
-                if (!id || !title || amount <= 0) return res.status(400).json({ ok: false, error: "Valid ID, title, and amount required." });
-                await queryWrite(
-                    "UPDATE shop_expenses SET title=$1, category=$2, amount=$3, status=$4::text, payment_mode=$5, paid_at=CASE WHEN $4::text='PAID' THEN COALESCE(paid_at, NOW()) ELSE NULL END WHERE id=$6",
-                    [title, category, amount, status, mode, id]
-                );
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "editPayable") {
-                const id = Number(body.id || 0);
-                const supplier = String(body.supplier_name || "").trim();
-                const invNo = String(body.invoice_no || "").trim();
-                const summaryTxt = String(body.garment_summary || "").trim();
-                const totalAmt = Math.max(0, Number(body.grand_total || 0));
-                const paidAmt = Math.max(0, Number(body.paid_amount || 0));
-                const dueDate = body.due_date ? String(body.due_date).slice(0, 10) : null;
-                if (!id || !supplier || totalAmt <= 0) return res.status(400).json({ ok: false, error: "Valid ID, dealer name, and total required." });
-                const bal = +Math.max(0, totalAmt - paidAmt).toFixed(2);
-                const st = bal <= 0 ? "PAID" : (paidAmt > 0 ? "PARTIAL" : "PENDING");
-                await queryWrite(
-                    "UPDATE purchase_bills SET supplier_name=$1, invoice_no=$2, garment_summary=$3, grand_total=$4, paid_amount=$5, balance_pending=$6, payment_status=$7, due_date=$8::date WHERE id=$9",
-                    [supplier, invNo, summaryTxt, totalAmt, paidAmt, bal, st, dueDate, id]
-                );
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "addPayable") {
-                const supplier = String(body.supplier_name || "").trim();
-                const invNo = String(body.invoice_no || "").trim();
-                const summaryTxt = String(body.garment_summary || "").trim();
-                const totalAmt = Math.max(0, Number(body.grand_total || 0));
-                const paidAmt = Math.max(0, Number(body.paid_amount || 0));
-                const dueDate = body.due_date ? String(body.due_date).slice(0, 10) : null;
-                if (!supplier || totalAmt <= 0) return res.status(400).json({ ok: false, error: "Dealer name and total amount required." });
-                const bal = +Math.max(0, totalAmt - paidAmt).toFixed(2);
-                const st = bal <= 0 ? "PAID" : (paidAmt > 0 ? "PARTIAL" : "PENDING");
-                const pNo = `PB-${Date.now().toString().slice(-6)}`;
-                await queryWrite(
-                    `INSERT INTO purchase_bills (purchase_no, supplier_name, invoice_no, garment_summary, grand_total, paid_amount, balance_pending, payment_status, due_date)
-                     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::date)`,
-                    [pNo, supplier, invNo, summaryTxt, totalAmt, paidAmt, bal, st, dueDate]
-                );
-                return res.status(200).json({ ok: true });
-            }
-
-            if (action === "recordPayablePayment") {
-                const id = Number(body.id || 0);
-                const payAmt = Math.max(0, Number(body.amount || 0));
-                const mode = String(body.payment_mode || "Cash");
-                if (!id || payAmt <= 0) return res.status(400).json({ ok: false, error: "Valid bill ID and amount required." });
-                const rows = await safeQuery("SELECT * FROM purchase_bills WHERE id = $1 LIMIT 1", [id]);
-                if (!rows.length) return res.status(404).json({ ok: false, error: "Dealer invoice not found." });
-                const row = rows[0];
-                const newPaid = +(Number(row.paid_amount || 0) + payAmt).toFixed(2);
-                const newBal = +Math.max(0, Number(row.grand_total || 0) - newPaid).toFixed(2);
-                const newSt = newBal <= 0 ? "PAID" : "PARTIAL";
-                await queryWrite(
-                    "UPDATE purchase_bills SET paid_amount=$1, balance_pending=$2, payment_status=$3 WHERE id=$4",
-                    [newPaid, newBal, newSt, id]
-                );
-                await queryWrite(
-                    "INSERT INTO supplier_payments (purchase_bill_id, supplier_id, amount, payment_mode, remarks) VALUES ($1,$2,$3,$4,'Paid via Owner Dashboard')",
-                    [id, row.supplier_id || null, payAmt, mode]
-                ).catch(() => {});
-                return res.status(200).json({ ok: true, balance_pending: newBal, payment_status: newSt });
-            }
-
-            if (action === "saveBusinessSettings") {
-                // Auto-ensure extended owner profile columns exist safely on store_settings
-                const extraCols = [
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS owner_name VARCHAR(150) NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS alt_phone VARCHAR(50) NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS email VARCHAR(150) NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS city VARCHAR(100) NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS website_url TEXT NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS instagram_url TEXT NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS facebook_url TEXT NOT NULL DEFAULT ''",
-                    "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS google_review_url TEXT NOT NULL DEFAULT ''",
-                ];
-                for (const ddl of extraCols) { await queryWrite(ddl).catch(() => {}); }
-                await queryWrite(
-                    `UPDATE store_settings
-                     SET store_name=$1, owner_name=$2, phone=$3, alt_phone=$4, email=$5, gstin=$6,
-                         address_line1=$7, address_line2=$8, city=$9, website_url=$10,
-                         instagram_url=$11, facebook_url=$12, google_review_url=$13,
-                         footer_note=$14, updated_at=NOW()
-                     WHERE id = 1`,
-                    [
-                        String(body.store_name || "Groom's Gallery").trim(),
-                        String(body.owner_name || "").trim(),
-                        String(body.phone || "").trim(),
-                        String(body.alt_phone || "").trim(),
-                        String(body.email || "").trim(),
-                        String(body.gstin || "").trim(),
-                        String(body.address_line1 || "").trim(),
-                        String(body.address_line2 || "").trim(),
-                        String(body.city || "").trim(),
-                        String(body.website_url || "").trim(),
-                        String(body.instagram_url || "").trim(),
-                        String(body.facebook_url || "").trim(),
-                        String(body.google_review_url || "").trim(),
-                        String(body.footer_note || "").trim(),
-                    ]
-                );
-                return res.status(200).json({ ok: true, message: "Business profile saved to Neon Cloud." });
-            }
-
-            return res.status(400).json({ ok: false, error: "Unknown POST action" });
+            const check = spec(body);
+            if (check.error) return res.status(400).json({ ok: false, error: check.error });
+            const id = crypto.randomUUID();
+            await queryWrite(
+                "INSERT INTO owner_action_requests (id, action, payload) VALUES ($1, $2, $3::jsonb)",
+                [id, action, JSON.stringify(check.payload)]
+            );
+            return res.status(202).json({
+                ok: true,
+                queued: true,
+                request_id: id,
+                message: "Sent to the shop. It will apply within a minute while the counter PC is online.",
+            });
         }
 
         if (req.method !== "GET") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
@@ -448,6 +330,31 @@ module.exports = async function handler(req, res) {
         const period = String((req.query && req.query.period) || "all");
         const startDate = String((req.query && req.query.startDate) || "");
         const endDate = String((req.query && req.query.endDate) || "");
+
+        if (action === "requests") {
+            const rows = await queryWrite(
+                "SELECT id, action, payload, status, requested_at, applied_at, error FROM owner_action_requests ORDER BY requested_at DESC LIMIT 30"
+            );
+            return res.status(200).json({ ok: true, requests: rows.rows });
+        }
+
+        if (action === "pulse") {
+            // Cheap poll target: lets the page decide whether to reload heavy data.
+            const r = await queryRead(
+                `SELECT (SELECT COUNT(*) FROM bills)::int AS bills,
+                        (SELECT COALESCE(MAX(id), 0) FROM bills)::bigint AS last_bill_id,
+                        (SELECT COUNT(*) FROM shop_expenses)::int AS expenses,
+                        (SELECT MAX(updated_at) FROM garments) AS garments_updated_at`
+            );
+            const sync = await queryRead("SELECT last_ok_at, last_error, pending FROM sync_state WHERE id = 1").catch(() => ({ rows: [] }));
+            const st = sync.rows[0] || null;
+            return res.status(200).json({
+                ok: true,
+                pulse: r.rows[0],
+                sync: st ? { last_ok_at: st.last_ok_at, last_error: st.last_error, pending: Number(st.pending || 0) } : null,
+                server_time: new Date().toISOString(),
+            });
+        }
 
         if (action === "businessSettings") {
             const rows = await safeQuery("SELECT * FROM store_settings WHERE id = 1 LIMIT 1");
@@ -466,7 +373,7 @@ module.exports = async function handler(req, res) {
             const now = new Date();
             let sDate = startDate;
             let eDate = endDate || getISTDateString(now);
-            let groupSql = "TO_CHAR((b.created_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD')";
+            let groupSql = "TO_CHAR((b.created_at)::date, 'YYYY-MM-DD')";
             let expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM-DD')";
 
             if (range === "daily") {
@@ -475,11 +382,11 @@ module.exports = async function handler(req, res) {
             } else if (range === "monthly") {
                 const d = new Date(now.getFullYear(), now.getMonth() - 11, 1);
                 sDate = sDate || getISTDateString(d);
-                groupSql = "TO_CHAR(b.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM')";
+                groupSql = "TO_CHAR(b.created_at, 'YYYY-MM')";
                 expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM')";
             } else if (range === "yearly") {
                 sDate = sDate || `${now.getFullYear() - 4}-01-01`;
-                groupSql = "TO_CHAR(b.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY')";
+                groupSql = "TO_CHAR(b.created_at, 'YYYY')";
                 expGroupSql = "TO_CHAR(expense_date, 'YYYY')";
             } else if (!sDate) {
                 const d = new Date(now.getTime() - 14 * 86400000);
@@ -493,20 +400,19 @@ module.exports = async function handler(req, res) {
                             COALESCE(SUM(b.grand_total - COALESCE(b.total_gst, 0)), 0) AS net_ex_gst
                      FROM bills b
                      WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
-                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+                       AND (b.created_at)::date >= $1::date
+                       AND (b.created_at)::date <= $2::date
                      GROUP BY 1 ORDER BY 1 ASC`,
                     [sDate, eDate]
                 ),
                 safeQuery(
                     `SELECT ${groupSql} AS bucket,
-                            COALESCE(SUM(COALESCE(NULLIF(bi.unit_cost, 0), g.cost_price, 0) * bi.qty), 0) AS cogs
-                     FROM bill_items bi
-                     JOIN bills b ON b.id = bi.bill_id
-                     LEFT JOIN garments g ON g.id = bi.garment_id
+                            COALESCE(SUM(CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
+                                ELSE COALESCE((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0) END), 0) AS cogs
+                     FROM bills b
                      WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
-                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+                       AND (b.created_at)::date >= $1::date
+                       AND (b.created_at)::date <= $2::date
                      GROUP BY 1 ORDER BY 1 ASC`,
                     [sDate, eDate]
                 ),
@@ -522,8 +428,8 @@ module.exports = async function handler(req, res) {
                      FROM bill_items bi
                      JOIN bills b ON b.id = bi.bill_id
                      WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
-                       AND (b.created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+                       AND (b.created_at)::date >= $1::date
+                       AND (b.created_at)::date <= $2::date
                      GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,
                     [sDate, eDate]
                 ),
@@ -531,8 +437,8 @@ module.exports = async function handler(req, res) {
                     `SELECT COALESCE(NULLIF(payment_mode,''), 'Cash') AS payment_mode, COALESCE(SUM(grand_total), 0) AS total
                      FROM bills
                      WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (created_at AT TIME ZONE 'Asia/Kolkata')::date >= $1::date
-                       AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= $2::date
+                       AND (created_at)::date >= $1::date
+                       AND (created_at)::date <= $2::date
                      GROUP BY 1 ORDER BY 2 DESC`,
                     [sDate, eDate]
                 ),
@@ -589,7 +495,7 @@ module.exports = async function handler(req, res) {
                 SELECT id, bill_no, customer_name, customer_phone, payment_mode, grand_total, created_at
                 FROM bills
                 WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                  AND (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+                  AND (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
                 ORDER BY id DESC
                 LIMIT 50
             `),

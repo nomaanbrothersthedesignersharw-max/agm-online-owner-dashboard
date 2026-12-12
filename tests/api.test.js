@@ -1,0 +1,156 @@
+/**
+ * Behaviour tests for the dashboard API against a REAL PostgreSQL.
+ * Run: TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/dbname npm test
+ * (Skipped when TEST_DATABASE_URL is not set. Never point this at production — it creates tables.)
+ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("crypto");
+
+const DB = process.env.TEST_DATABASE_URL;
+const skip = !DB && "TEST_DATABASE_URL not set";
+
+function mockReq({ method = "GET", query = {}, body = undefined, cookie = "", ip = "10.0.0.1", host = "dash.test", origin } = {}) {
+    return { method, query, body, headers: { cookie, host, "x-real-ip": ip, ...(origin ? { origin } : {}) }, socket: {} };
+}
+function mockRes() {
+    const r = { statusCode: 200, headers: {}, body: null };
+    r.status = (c) => { r.statusCode = c; return r; };
+    r.json = (b) => { r.body = b; return r; };
+    r.send = (b) => { r.body = b; return r; };
+    r.setHeader = (k, v) => { r.headers[k.toLowerCase()] = v; };
+    return r;
+}
+const cookieFrom = (res) => String(res.headers["set-cookie"] || "").split(";")[0];
+
+let auth, finance, bills, health, pool;
+
+test.before(async () => {
+    if (skip) return;
+    process.env.PRIMARY_DATABASE_URL = DB;
+    process.env.SESSION_SECRET = crypto.randomBytes(32).toString("hex");
+    process.env.DASHBOARD_PASSWORD = "correct-horse-1";
+    const db = require("../lib/db");
+    pool = db.getPool();
+    await pool.query(`
+        DROP TABLE IF EXISTS dashboard_auth, dashboard_login_attempts, owner_action_requests, bills, bill_items, shop_expenses, garments, sync_state CASCADE;
+        CREATE TABLE bills (id BIGSERIAL PRIMARY KEY, bill_no TEXT UNIQUE, grand_total NUMERIC DEFAULT 0, total_gst NUMERIC DEFAULT 0,
+            total_cost NUMERIC DEFAULT 0, profit_method TEXT DEFAULT '', status TEXT DEFAULT 'COMPLETED', created_at TIMESTAMP DEFAULT now());
+        CREATE TABLE bill_items (id BIGSERIAL PRIMARY KEY, bill_id BIGINT, unit_cost NUMERIC DEFAULT 0, qty NUMERIC DEFAULT 1);
+        CREATE TABLE shop_expenses (id BIGSERIAL PRIMARY KEY, amount NUMERIC);
+        CREATE TABLE garments (id BIGSERIAL PRIMARY KEY, updated_at TIMESTAMP DEFAULT now());
+    `);
+    auth = require("../api/auth");
+    finance = require("../api/finance");
+    bills = require("../api/bills");
+    health = require("../api/health");
+});
+
+test.after(async () => { if (pool) await pool.end(); });
+
+async function login(password = "correct-horse-1", ip = "10.0.0.1") {
+    const res = mockRes();
+    await auth(mockReq({ method: "POST", query: { action: "login" }, body: { password }, ip }), res);
+    return res;
+}
+
+test("finance API rejects requests without a session", { skip }, async () => {
+    const res = mockRes();
+    await finance(mockReq({ query: { action: "summary" } }), res);
+    assert.equal(res.statusCode, 401);
+    const del = mockRes();
+    await finance(mockReq({ method: "POST", query: { action: "deleteExpense" }, body: { id: 1 } }), del);
+    assert.equal(del.statusCode, 401);
+});
+
+test("bills API rejects requests without a session and never accepts POST", { skip }, async () => {
+    const res = mockRes();
+    await bills(mockReq({ query: { id: 1 } }), res);
+    assert.equal(res.statusCode, 401);
+    const ok = await login();
+    const post = mockRes();
+    await bills(mockReq({ method: "POST", cookie: cookieFrom(ok), body: { action: "return" } }), post);
+    assert.equal(post.statusCode, 405);
+});
+
+test("login seeds from env, issues a cookie that works, wrong password fails", { skip }, async () => {
+    const bad = await login("nope", "10.0.0.9");
+    assert.equal(bad.statusCode, 401);
+    const ok = await login();
+    assert.equal(ok.statusCode, 200);
+    const res = mockRes();
+    await finance(mockReq({ query: { action: "pulse" }, cookie: cookieFrom(ok) }), res);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+    assert.equal(res.body.ok, true);
+});
+
+test("forged or tampered cookies are rejected", { skip }, async () => {
+    const forgedData = Buffer.from(JSON.stringify({ role: "owner", v: 1, exp: Date.now() / 1000 + 9999 })).toString("base64url");
+    const oldSecretSig = crypto.createHmac("sha256", "agm-grooms-gallery-owner-suite-secret-v70").update(forgedData).digest("base64url");
+    const res = mockRes();
+    await finance(mockReq({ query: { action: "summary" }, cookie: `agm_owner_session=${forgedData}.${oldSecretSig}` }), res);
+    assert.equal(res.statusCode, 401);
+});
+
+test("brute force is locked out after 5 failures per IP", { skip }, async () => {
+    for (let i = 0; i < 5; i++) await login("wrong-" + i, "10.9.9.9");
+    const blocked = await login("correct-horse-1", "10.9.9.9");
+    assert.equal(blocked.statusCode, 429);
+});
+
+test("destructive actions are refused; allowed owner actions are queued, not applied", { skip }, async () => {
+    const c = cookieFrom(await login());
+    for (const action of ["deleteExpense", "deleteStaff", "deletePayable", "editExpense", "addExpense"]) {
+        const r = mockRes();
+        await finance(mockReq({ method: "POST", query: { action }, body: { id: 1 }, cookie: c }), r);
+        assert.equal(r.statusCode, 410, action);
+    }
+    const q = mockRes();
+    await finance(mockReq({ method: "POST", query: { action: "paySalary" }, body: { staff_id: 3, month: "2026-12", amount: 12000 }, cookie: c }), q);
+    assert.equal(q.statusCode, 202);
+    const row = await pool.query("SELECT action, payload, status FROM owner_action_requests WHERE id = $1", [q.body.request_id]);
+    assert.equal(row.rows[0].status, "PENDING");
+    assert.equal(row.rows[0].payload.amount, 12000);
+    const badAmt = mockRes();
+    await finance(mockReq({ method: "POST", query: { action: "paySalary" }, body: { staff_id: 3, month: "2026-12", amount: -5 }, cookie: c }), badAmt);
+    assert.equal(badAmt.statusCode, 400);
+});
+
+test("cross-site POST is refused", { skip }, async () => {
+    const c = cookieFrom(await login());
+    const r = mockRes();
+    await finance(mockReq({ method: "POST", query: { action: "markExpensePaid" }, body: { id: 1 }, cookie: c, origin: "https://evil.example" }), r);
+    assert.equal(r.statusCode, 403);
+});
+
+test("changing the password signs out other sessions", { skip }, async () => {
+    const other = cookieFrom(await login("correct-horse-1", "10.0.0.2"));
+    const mine = cookieFrom(await login("correct-horse-1", "10.0.0.3"));
+    const ch = mockRes();
+    await auth(mockReq({ method: "POST", query: { action: "changePassword" }, body: { currentPassword: "correct-horse-1", newPassword: "new-password-22" }, cookie: mine, ip: "10.0.0.3" }), ch);
+    assert.equal(ch.statusCode, 200, JSON.stringify(ch.body));
+    require("../lib/auth")._resetVersionCache();
+    const r = mockRes();
+    await finance(mockReq({ query: { action: "pulse" }, cookie: other }), r);
+    assert.equal(r.statusCode, 401);
+    const r2 = mockRes();
+    await finance(mockReq({ query: { action: "pulse" }, cookie: cookieFrom(ch) }), r2);
+    assert.equal(r2.statusCode, 200);
+});
+
+test("public health shows only up/down", { skip }, async () => {
+    const r = mockRes();
+    await health(mockReq(), r);
+    assert.deepEqual(Object.keys(r.body), ["ok"]);
+});
+
+test("profit uses the bill's snapshotted cost, not today's catalogue cost", { skip }, async () => {
+    const c = cookieFrom(await login("new-password-22", "10.0.0.4"));
+    await pool.query("INSERT INTO bills (bill_no, grand_total, total_gst, total_cost, profit_method) VALUES ('T1', 1050, 50, 600, 'EXACT_COGS'), ('T2', 525, 25, 0, 'FLOOR_25')");
+    await pool.query("INSERT INTO bill_items (bill_id, unit_cost, qty) SELECT id, 375, 1 FROM bills WHERE bill_no='T2'");
+    const r = mockRes();
+    await finance(mockReq({ query: { action: "summary", period: "all" }, cookie: c }), r);
+    assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+    assert.equal(r.body.summary.total_cost_lines, 975);
+    assert.equal(r.body.summary.estimated_cost_revenue, 525);
+});

@@ -1,7 +1,8 @@
 const crypto = require("crypto");
 const { queryRead } = require("../lib/db");
 
-const RECEIPT_SIGN_SECRET = process.env.RECEIPT_SIGN_SECRET || "agm-showroom-receipt-v71-hmac";
+// No fallback: a secret in source code would let anyone forge links for sequential bill numbers.
+const RECEIPT_SIGN_SECRET = String(process.env.RECEIPT_SIGN_SECRET || "");
 
 function escHtml(v) {
     return String(v ?? "")
@@ -18,7 +19,7 @@ function fmtINR(n) {
 }
 
 function verifySignature(billNo, sig) {
-    if (!billNo || !sig) return false;
+    if (!billNo || !sig || RECEIPT_SIGN_SECRET.length < 32) return false;
     const expected = crypto.createHmac("sha256", RECEIPT_SIGN_SECRET).update(String(billNo).trim()).digest("hex").slice(0, 24);
     try {
         return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(sig).trim()));
