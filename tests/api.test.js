@@ -8,6 +8,14 @@ const assert = require("node:assert/strict");
 const crypto = require("crypto");
 
 const DB = process.env.TEST_DATABASE_URL;
+// These tests DROP and recreate bills, garments, shop_expenses... Never let them near the shop's real cloud database:
+// only a database on this machine, unless ALLOW_REMOTE_TEST_DB=1 is set on purpose for a throwaway cloud branch.
+function isLocalDb(url) {
+    try { return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).hostname); } catch (_) { return false; }
+}
+if (DB && !isLocalDb(DB) && process.env.ALLOW_REMOTE_TEST_DB !== "1") {
+    throw new Error("TEST_DATABASE_URL must point at a local throwaway database: these tests drop the bills/garments tables.");
+}
 const skip = !DB && "TEST_DATABASE_URL not set";
 
 function mockReq({ method = "GET", query = {}, body = undefined, cookie = "", ip = "10.0.0.1", host = "dash.test", origin } = {}) {
