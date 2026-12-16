@@ -4,7 +4,7 @@ const {
     checkPassword,
     getAuthRow,
     getSession,
-    getSessionSecret,
+    ensureSessionSecret,
     setSessionCookie,
     clearSessionCookie,
     clientIp,
@@ -20,11 +20,9 @@ module.exports = async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     const action = String((req.query && req.query.action) || (req.method === "GET" ? "status" : "login"));
 
-    if (!getSessionSecret()) {
-        return res.status(503).json({ ok: false, error: "Dashboard is not configured: set SESSION_SECRET (32+ characters) in Vercel." });
-    }
-
     try {
+        await ensureSessionSecret();
+
         if (req.method === "GET" || action === "status") {
             const sess = await getSession(req).catch(() => null);
             return res.status(200).json({ ok: true, authenticated: Boolean(sess), role: sess ? "owner" : null });
@@ -46,8 +44,8 @@ module.exports = async function handler(req, res) {
             const ip = clientIp(req);
             if (await isLoginBlocked(ip)) return res.status(429).json({ ok: false, error: "Too many attempts. Try again in 15 minutes." });
             const row = await getAuthRow();
-            const currentPwd = String(body.currentPassword || "");
-            const newPwd = String(body.newPassword || "");
+            const currentPwd = String(body.currentPassword || body.current_password || "");
+            const newPwd = String(body.newPassword || body.new_password || "");
             if (!row || !checkPassword(currentPwd, row.hash)) {
                 await recordLoginAttempt(ip, false);
                 return res.status(401).json({ ok: false, error: "Current password is incorrect." });

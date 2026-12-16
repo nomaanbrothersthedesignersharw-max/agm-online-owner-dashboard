@@ -5,13 +5,13 @@ and stock are recorded only on the shop PC (single source of truth for GST). Own
 (mark salary paid, mark attendance, mark expense paid, record dealer payment, update store details) are
 queued in `owner_action_requests` and applied by the shop PC within a minute while it is online.
 
-## Required Vercel environment variables
-| Variable | What |
-|---|---|
-| `PRIMARY_DATABASE_URL` | Neon connection string (pooled). |
-| `SESSION_SECRET` | **Required.** 32+ random characters, e.g. `openssl rand -base64 48`. Without it the API refuses to run. |
-| `DASHBOARD_PASSWORD` | First-time password (8+ chars). Used once to seed `dashboard_auth`; change it later from Settings. |
-| `RECEIPT_SIGN_SECRET` | Optional, 32+ chars. Enables signed digital receipt links (`/api/receipt`). Must match the shop PC. |
+## Vercel environment variables
+| Variable | Required? | What |
+|---|---|---|
+| `PRIMARY_DATABASE_URL` (or `DATABASE_URL` / `POSTGRES_URL`) | **Required** | Existing Neon PostgreSQL connection string. |
+| `SESSION_SECRET` | Optional | 32+ random characters. If omitted, a 64-char cryptographic secret is generated once and persisted in `dashboard_auth.session_secret` in Neon. |
+| `DASHBOARD_PASSWORD` | Optional | Optional initial password override (4+ chars). If omitted, inherits the existing `store_settings.owner_pin_hash` (or initial PIN `12340`); change anytime from Settings. |
+| `RECEIPT_SIGN_SECRET` | Optional | 32+ chars. Enables signed digital receipt links (`/api/receipt`). |
 
 Removed in v3: `SECONDARY_DATABASE_URL` (Supabase mirror), `STAFF_PIN`, hardcoded fallback secrets and default password.
 

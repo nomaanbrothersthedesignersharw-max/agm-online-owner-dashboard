@@ -67,7 +67,10 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
                     b.grand_total,
                     COALESCE(b.profit_method, '') AS profit_method,
                     CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
-                         ELSE COALESCE((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0)
+                         ELSE COALESCE(
+                             NULLIF((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0),
+                             ROUND((b.grand_total - COALESCE(b.total_gst, 0)) * 0.75, 2)
+                         )
                     END AS cost
                 FROM bills b
                 WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
@@ -288,6 +291,59 @@ const OWNER_ACTIONS = {
             },
         };
     },
+    addManualBill: (b) => {
+        if (!money(b.grand_total)) return { error: "Final Bill Total must be greater than ₹0." };
+        const rawItems = Array.isArray(b.items) ? b.items : [];
+        if (!rawItems.length || rawItems.length > 50) return { error: "Add between 1 and 50 detailed product pieces." };
+        const cleanItems = [];
+        for (let i = 0; i < rawItems.length; i++) {
+            const it = rawItems[i] || {};
+            const name = clip(it.garment_name || it.sku, 140);
+            const qty = Number(it.qty || 0);
+            const rate = Number(it.unit_price || 0);
+            const cost = Number(it.unit_cost || 0);
+            const pcs = Math.max(1, Math.round(Number(it.pcs || 1)));
+            if (!name) return { error: `Row #${i + 1}: Product / SKU name is required.` };
+            if (!(qty > 0 && qty < 100000)) return { error: `Row #${i + 1}: Valid Qty/Meters > 0 is required.` };
+            if (!money(rate)) return { error: `Row #${i + 1}: Selling Rate > ₹0 is required.` };
+            if (!money(cost)) return { error: `Row #${i + 1} (${name}): Cost Rate > ₹0 is compulsory (Selling Price cannot equal Gross Profit).` };
+            cleanItems.push({
+                garment_id: posInt(it.garment_id) ? Number(it.garment_id) : null,
+                sku: clip(it.sku, 40),
+                garment_name: name,
+                category: clip(it.category || "Suiting & Shirting", 80),
+                colour: clip(it.colour || "Standard", 60),
+                pcs,
+                qty: +qty.toFixed(2),
+                uom: it.uom === "Pieces" ? "Pieces" : "Meters",
+                unit_price: +rate.toFixed(2),
+                unit_cost: +cost.toFixed(2),
+            });
+        }
+        const itemsCost = +cleanItems.reduce((s, x) => s + x.qty * x.unit_cost, 0).toFixed(2);
+        const totalCost = money(b.total_cost) ? +Number(b.total_cost).toFixed(2) : itemsCost;
+        if (!(totalCost > 0)) return { error: "Compulsory Total Cost (COGS) > ₹0 is required." };
+        const subtotal = +cleanItems.reduce((s, x) => s + x.qty * x.unit_price, 0).toFixed(2);
+        const discountAmt = Math.max(0, Number(b.discount_amount || 0));
+        const mode = ["Cash", "UPI", "Split", "Card"].includes(b.payment_mode) ? b.payment_mode : "Cash";
+        return {
+            payload: {
+                bill_date: isYmd(b.bill_date) ? b.bill_date : getISTDateString(),
+                bill_no: clip(b.bill_no, 40),
+                subtotal,
+                discount_amount: +discountAmt.toFixed(2),
+                grand_total: +Number(b.grand_total).toFixed(2),
+                total_cost: totalCost,
+                payment_mode: mode,
+                cash_paid: Math.max(0, +Number(b.cash_paid || 0).toFixed(2)),
+                upi_paid: Math.max(0, +Number(b.upi_paid || 0).toFixed(2)),
+                customer_name: clip(b.customer_name || "Walk-in Customer", 120),
+                customer_phone: clip(b.customer_phone, 20),
+                notes: clip(b.notes, 240),
+                items: cleanItems,
+            },
+        };
+    },
 };
 
 module.exports = async function handler(req, res) {
@@ -408,7 +464,10 @@ module.exports = async function handler(req, res) {
                 safeQuery(
                     `SELECT ${groupSql} AS bucket,
                             COALESCE(SUM(CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
-                                ELSE COALESCE((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0) END), 0) AS cogs
+                                ELSE COALESCE(
+                                    NULLIF((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0),
+                                    ROUND((b.grand_total - COALESCE(b.total_gst, 0)) * 0.75, 2)
+                                ) END), 0) AS cogs
                      FROM bills b
                      WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
                        AND (b.created_at)::date >= $1::date

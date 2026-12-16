@@ -301,8 +301,8 @@
         transition: background 0.14s ease, border-color 0.14s ease;
     }
     .btn:hover { background: #F1F5F9; }
-    .btn-dark { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
-    .btn-dark:hover { background: #27272A; }
+    .btn-dark, .btn-primary { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
+    .btn-dark:hover, .btn-primary:hover { background: #27272A; }
     .btn-green { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
     .btn-green:hover { background: #15803D; }
     .btn-danger { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
@@ -724,7 +724,147 @@
         .kpi-grid-4, .mini-strip { grid-template-columns: 1fr; }
     }
 .sync-pill.stale .sync-dot{background:#F59E0B !important}.sync-pill.offline .sync-dot{background:#DC2626 !important}
+.sync-pill.stale{background:#FFFBEB;color:#B45309;border-color:#FDE68A;}
+.sync-pill.offline{background:#FEF2F2;color:#B91C1C;border-color:#FECACA;}
 [onclick^="delExp"],[onclick^="delPayable"],[onclick^="delStaff"],[onclick^="openEditExpense"],[onclick^="openEditPayable"],[onclick^="openEditStaff"]{display:none !important}
+
+    /* ============================================================
+       9. INTUITIVE EXECUTIVE UX: CLICKABLE KPIS, EQUATION & QUEUE
+    ============================================================ */
+    .kpi-card.clickable, .mini-card.clickable {
+        cursor: pointer;
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .kpi-card.clickable:hover, .mini-card.clickable:hover {
+        transform: translateY(-1px);
+        border-color: #94A3B8;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .kpi-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .kpi-link-hint {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--blue);
+        white-space: nowrap;
+    }
+    .kpi-today-line {
+        margin-top: 2px;
+        padding-top: 6px;
+        border-top: 1px dashed #E2E8F0;
+        font-size: 0.74rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .overview-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+    }
+    .period-pills {
+        display: inline-flex;
+        background: #F1F5F9;
+        padding: 3px;
+        border-radius: 9px;
+        gap: 3px;
+        flex-wrap: wrap;
+    }
+    .period-pill {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+    }
+    .period-pill.active {
+        background: #0A0A0A;
+        color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+    }
+    .formula-bar {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .formula-steps {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.8rem;
+    }
+    .formula-step {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 6px 10px;
+        display: inline-flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+    .formula-step.is-net {
+        background: #0F172A;
+        border-color: #0F172A;
+        color: #FFFFFF;
+    }
+    .formula-step-lbl { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.3px; }
+    .formula-step.is-net .formula-step-lbl { color: #94A3B8; }
+    .formula-step-val { font-family: var(--font-mono); font-weight: 800; font-size: 0.88rem; }
+    .formula-op { font-weight: 900; color: #94A3B8; font-size: 0.95rem; }
+    .sync-explain-bar {
+        background: #F8FAFC;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 0.79rem;
+        color: var(--text-secondary);
+    }
+    .search-bar-inline {
+        position: relative;
+        min-width: 220px;
+        flex: 1;
+        max-width: 340px;
+    }
+    .search-bar-inline .input {
+        height: 34px;
+        font-size: 0.82rem;
+        padding-left: 11px;
+    }
+    @media (max-width: 680px) {
+        .formula-steps { width: 100%; }
+        .formula-step { flex: 1 1 calc(46% - 8px); }
+        .formula-op { display: none; }
+        .search-bar-inline { max-width: 100%; width: 100%; }
+    }
 </style>
 </head>
 <body>
@@ -765,6 +905,14 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                 <span>Overview</span>
             </button>
+            <button class="nav-btn" data-view="bills" onclick="switchView('bills')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+                <span>Bills &amp; Sales</span>
+            </button>
+            <button class="nav-btn" data-view="inventory" onclick="switchView('inventory')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span>Inventory &amp; Stock</span>
+            </button>
             <button class="nav-btn" data-view="staff" onclick="switchView('staff')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Staff &amp; Attendance</span>
@@ -775,7 +923,7 @@
             </button>
             <button class="nav-btn" data-view="dealers" onclick="switchView('dealers')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <span>Dealers &amp; Invoices</span>
+                <span>Dealers &amp; Payables</span>
             </button>
             <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -797,11 +945,14 @@
                 <div class="topbar-title" id="topbar-title">Overview</div>
             </div>
             <div class="topbar-right">
-                <span class="sync-pill" id="sync-status-pill" title="Live Neon Cloud Sync">
+                <button type="button" class="btn btn-sm" id="queue-status-btn" style="display:none;height:32px;border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8;" onclick="openActionQueueModal()" title="View actions sent from this dashboard to the Showroom PC">
+                    <span id="queue-status-text">0 Queued</span>
+                </button>
+                <span class="sync-pill" id="sync-status-pill" onclick="openActionQueueModal()" style="cursor:pointer;" title="Tap to view Showroom PC sync &amp; queued actions">
                     <span class="sync-dot"></span>
                     <span class="sync-pill-text">Live Sync</span>
                 </span>
-                <select id="period-select" class="select" style="width:auto;height:36px;font-size:0.8rem;padding:0 10px;" onchange="refreshAllData()">
+                <select id="period-select" class="select" style="width:auto;height:36px;font-size:0.8rem;padding:0 10px;" onchange="setPeriodFilter(this.value)">
                     <option value="all">All Time</option>
                     <option value="today">Today</option>
                     <option value="week">7 Days</option>
@@ -814,48 +965,133 @@
         </header>
 
         <main class="content-wrap">
+            <!-- LIVE SHOWROOM SYNC & REMOTE QUEUE STATUS STRIP -->
+            <div class="sync-explain-bar" id="sync-explain-bar">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="badge badge-green" id="sync-bar-badge">Connected to Cloud</span>
+                    <span id="sync-bar-desc">Reading live showroom data from Neon Cloud. Tap any card or bill below to inspect full details.</span>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="openActionQueueModal()">Remote Actions Log</button>
+            </div>
+
             <!-- ==================== VIEW 1: OVERVIEW ==================== -->
             <section id="view-overview" class="view-pane active">
-                <!-- Primary 4 Executive KPIs -->
-                <div class="kpi-grid-4">
-                    <div class="kpi-card">
-                        <div class="kpi-label">Net Revenue</div>
-                        <div class="kpi-val" id="kpi-sales-val">₹0</div>
-                        <div class="kpi-sub" id="kpi-sales-sub">0 bills collected</div>
+                <!-- 1-Tap Period Selector & Quick Add Bill -->
+                <div class="overview-toolbar">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-muted);">Showing Figures For:</span>
+                        <div class="period-pills" id="overview-period-pills">
+                            <button type="button" class="period-pill" data-p="today" onclick="setPeriodFilter('today')">Today</button>
+                            <button type="button" class="period-pill" data-p="week" onclick="setPeriodFilter('week')">Last 7 Days</button>
+                            <button type="button" class="period-pill" data-p="month" onclick="setPeriodFilter('month')">This Month</button>
+                            <button type="button" class="period-pill active" data-p="all" onclick="setPeriodFilter('all')">All Time</button>
+                        </div>
                     </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Gross Profit</div>
-                        <div class="kpi-val" id="kpi-gross-val" style="color:var(--green);">₹0</div>
-                        <div class="kpi-sub" id="kpi-gross-sub">0% margin after discount</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Net Profit</div>
-                        <div class="kpi-val" id="kpi-net-val">₹0</div>
-                        <div class="kpi-sub" id="kpi-net-sub">After all shop expenses</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Total Expenses</div>
-                        <div class="kpi-val" id="kpi-exp-val" style="color:var(--red);">₹0</div>
-                        <div class="kpi-sub" id="kpi-exp-sub">0 pending bills</div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm" onclick="openProfitExplainModal()">How Profit Is Calculated</button>
+                        <button type="button" class="btn btn-sm btn-dark" onclick="openOnlineAddBillModal()">+ Add Detailed Bill</button>
                     </div>
                 </div>
 
-                <!-- Secondary Quick Status Strip -->
+                <!-- Primary 4 Executive KPIs (All Clickable!) -->
+                <div class="kpi-grid-4">
+                    <div class="kpi-card clickable" onclick="openBillsExplorer('ALL')">
+                        <div class="kpi-head-row">
+                            <div class="kpi-label" id="kpi-sales-lbl">Customer Sales (All Time)</div>
+                            <span class="kpi-link-hint">All Bills &rarr;</span>
+                        </div>
+                        <div class="kpi-val" id="kpi-sales-val">₹0</div>
+                        <div class="kpi-sub" id="kpi-sales-sub">0 bills collected</div>
+                        <div class="kpi-today-line"><span>Today's Sales</span><strong class="mono" id="kpi-sales-today">₹0</strong></div>
+                    </div>
+                    <div class="kpi-card clickable" onclick="openProfitExplainModal()">
+                        <div class="kpi-head-row">
+                            <div class="kpi-label" id="kpi-gross-lbl">Gross Profit (Sales &minus; Cost)</div>
+                            <span class="kpi-link-hint">Math &rarr;</span>
+                        </div>
+                        <div class="kpi-val" id="kpi-gross-val" style="color:var(--green);">₹0</div>
+                        <div class="kpi-sub" id="kpi-gross-sub">0% margin after discount</div>
+                        <div class="kpi-today-line"><span>Today's Gross Profit</span><strong class="mono" id="kpi-gross-today" style="color:var(--green);">₹0</strong></div>
+                    </div>
+                    <div class="kpi-card clickable" onclick="openProfitExplainModal()">
+                        <div class="kpi-head-row">
+                            <div class="kpi-label" id="kpi-net-lbl">Net Profit (Take-Home)</div>
+                            <span class="kpi-link-hint">Breakdown &rarr;</span>
+                        </div>
+                        <div class="kpi-val" id="kpi-net-val">₹0</div>
+                        <div class="kpi-sub" id="kpi-net-sub">Gross Profit minus Expenses</div>
+                        <div class="kpi-today-line"><span>Today's Net Profit</span><strong class="mono" id="kpi-net-today">₹0</strong></div>
+                    </div>
+                    <div class="kpi-card clickable" onclick="switchView('expenses')">
+                        <div class="kpi-head-row">
+                            <div class="kpi-label" id="kpi-exp-lbl">Shop Expenses</div>
+                            <span class="kpi-link-hint">Ledger &rarr;</span>
+                        </div>
+                        <div class="kpi-val" id="kpi-exp-val" style="color:var(--red);">₹0</div>
+                        <div class="kpi-sub" id="kpi-exp-sub">0 pending bills</div>
+                        <div class="kpi-today-line"><span>Paid Today</span><strong class="mono" id="kpi-exp-today">₹0</strong></div>
+                    </div>
+                </div>
+
+                <!-- Plain-English Profit Equation Bar -->
+                <div class="formula-bar" onclick="openProfitExplainModal()" style="cursor:pointer;" title="Tap for complete step-by-step profit math">
+                    <div class="formula-steps">
+                        <div class="formula-step">
+                            <span class="formula-step-lbl">1. Net Sales (Ex-GST)</span>
+                            <span class="formula-step-val" id="eq-sales">₹0</span>
+                        </div>
+                        <span class="formula-op">&minus;</span>
+                        <div class="formula-step">
+                            <span class="formula-step-lbl">2. Product Cost (COGS)</span>
+                            <span class="formula-step-val" id="eq-cogs" style="color:#B45309;">₹0</span>
+                        </div>
+                        <span class="formula-op">=</span>
+                        <div class="formula-step">
+                            <span class="formula-step-lbl">3. Gross Profit</span>
+                            <span class="formula-step-val" id="eq-gross" style="color:var(--green);">₹0</span>
+                        </div>
+                        <span class="formula-op">&minus;</span>
+                        <div class="formula-step">
+                            <span class="formula-step-lbl">4. Shop Expenses</span>
+                            <span class="formula-step-val" id="eq-exp" style="color:var(--red);">₹0</span>
+                        </div>
+                        <span class="formula-op">=</span>
+                        <div class="formula-step is-net">
+                            <span class="formula-step-lbl">5. Net Profit</span>
+                            <span class="formula-step-val" id="eq-net">₹0</span>
+                        </div>
+                    </div>
+                    <span style="font-size:0.75rem;font-weight:700;color:var(--blue);white-space:nowrap;">Explain Math &rarr;</span>
+                </div>
+
+                <!-- Secondary Quick Status Strip (All Clickable!) -->
                 <div class="mini-strip">
-                    <div class="mini-card">
-                        <span class="mini-k">Today's Sales</span>
+                    <div class="mini-card clickable" onclick="openBillsExplorer('TODAY')">
+                        <div>
+                            <div class="mini-k">Today's Counter Bills</div>
+                            <div style="font-size:0.7rem;color:var(--blue);font-weight:700;">Tap to inspect &rarr;</div>
+                        </div>
                         <span class="mini-v" id="mini-today-sales">₹0</span>
                     </div>
-                    <div class="mini-card">
-                        <span class="mini-k">Stock Left (Qty)</span>
-                        <span class="mini-v" id="mini-stock-qty" style="color:var(--blue);">0 pcs</span>
+                    <div class="mini-card clickable" onclick="switchView('inventory')">
+                        <div>
+                            <div class="mini-k">Showroom Stock</div>
+                            <div style="font-size:0.7rem;color:var(--blue);font-weight:700;" id="mini-stock-sub">Browse catalog &rarr;</div>
+                        </div>
+                        <span class="mini-v" id="mini-stock-qty" style="color:var(--blue);">0 items</span>
                     </div>
-                    <div class="mini-card">
-                        <span class="mini-k">Staff Present</span>
+                    <div class="mini-card clickable" onclick="switchView('staff')">
+                        <div>
+                            <div class="mini-k">Staff Attendance</div>
+                            <div style="font-size:0.7rem;color:var(--blue);font-weight:700;">Mark P / H / A &rarr;</div>
+                        </div>
                         <span class="mini-v" id="mini-staff-present">0 / 0</span>
                     </div>
-                    <div class="mini-card">
-                        <span class="mini-k">Dealers Due</span>
+                    <div class="mini-card clickable" onclick="switchView('dealers')">
+                        <div>
+                            <div class="mini-k">Wholesale Dealers Due</div>
+                            <div style="font-size:0.7rem;color:var(--blue);font-weight:700;">Supplier bills &rarr;</div>
+                        </div>
                         <span class="mini-v" id="mini-dealers-due" style="color:var(--amber);">₹0</span>
                     </div>
                 </div>
@@ -923,8 +1159,12 @@
                 <div class="split-2">
                     <div class="panel">
                         <div class="panel-head">
-                            <span class="panel-title">Recent Bills</span>
-                            <span class="badge badge-slate" id="recent-bills-count">0 bills</span>
+                            <span class="panel-title">Recent Bills <span style="font-weight:500;font-size:0.75rem;color:var(--text-muted);">(Tap any bill for full piece sheet)</span></span>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <span class="badge badge-slate" id="recent-bills-count">0 bills</span>
+                                <button type="button" class="btn btn-sm" style="height:28px;padding:0 9px;font-size:0.74rem;" onclick="switchView('bills')">Search All &rarr;</button>
+                                <button type="button" class="btn btn-primary" style="height:28px;padding:0 10px;font-size:0.75rem;" onclick="openOnlineAddBillModal()">+ Add Bill</button>
+                            </div>
                         </div>
                         <div class="table-wrap">
                             <table class="mobile-cards">
@@ -941,12 +1181,15 @@
                     <div class="panel">
                         <div class="panel-head">
                             <span class="panel-title">Low Stock Alerts</span>
-                            <span class="badge badge-amber" id="low-stock-badge">0 items</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span class="badge badge-amber" id="low-stock-badge">0 items</span>
+                                <button type="button" class="btn btn-sm" style="height:28px;padding:0 9px;font-size:0.74rem;" onclick="openInventoryLowStock()">Full Stock &rarr;</button>
+                            </div>
                         </div>
                         <div class="table-wrap">
                             <table class="mobile-cards">
                                 <thead>
-                                    <tr><th>Item</th><th>Size</th><th style="text-align:right;">Stock</th></tr>
+                                    <tr><th>Fabric / Item</th><th>Category / Colour</th><th style="text-align:right;">Stock Left</th></tr>
                                 </thead>
                                 <tbody id="low-stock-tbody">
                                     <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">All items well stocked.</td></tr>
@@ -957,12 +1200,138 @@
                 </div>
             </section>
 
+            <!-- ==================== VIEW 1B: BILLS & SALES EXPLORER ==================== -->
+            <section id="view-bills" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Bills &amp; Sales Explorer</div>
+                        <div class="page-head-sub">Tap any invoice row to inspect its Complete Detailed Bill Sheet (every product piece, meters, rate, cost &amp; profit)</div>
+                    </div>
+                    <button type="button" class="btn btn-dark" onclick="openOnlineAddBillModal()">+ Add Detailed Bill</button>
+                </div>
+                <div class="kpi-grid-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Today's Counter Sales</div>
+                        <div class="kpi-val" id="bills-kpi-today">₹0</div>
+                        <div class="kpi-sub" id="bills-kpi-today-sub">0 receipts today</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Loaded Recent Bills</div>
+                        <div class="kpi-val" id="bills-kpi-loaded">0</div>
+                        <div class="kpi-sub">Latest synced showroom invoices</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">All-Time Total Revenue</div>
+                        <div class="kpi-val" id="bills-kpi-all" style="color:var(--green);">₹0</div>
+                        <div class="kpi-sub" id="bills-kpi-all-sub">Across all completed bills</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="chip-row" id="bills-filter-chips">
+                            <button type="button" class="chip active" onclick="setBillsFilter('ALL', this)">All Recent</button>
+                            <button type="button" class="chip" onclick="setBillsFilter('TODAY', this)">Today Only</button>
+                            <button type="button" class="chip" onclick="setBillsFilter('CASH', this)">Cash</button>
+                            <button type="button" class="chip" onclick="setBillsFilter('UPI', this)">UPI / QR</button>
+                            <button type="button" class="chip" onclick="setBillsFilter('SPLIT', this)">Split / Card</button>
+                        </div>
+                        <div class="search-bar-inline">
+                            <input type="search" id="bills-search-input" class="input" placeholder="Search Bill #, customer name, or phone..." oninput="renderBillsExplorer()" />
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead>
+                                <tr>
+                                    <th>Bill # &amp; Date</th>
+                                    <th>Customer</th>
+                                    <th>Mode</th>
+                                    <th style="text-align:right;">Verified Cost</th>
+                                    <th style="text-align:right;">Bill Total</th>
+                                    <th style="text-align:right;">Gross Profit</th>
+                                    <th style="text-align:right;">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bills-explorer-tbody">
+                                <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Loading bills...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 1C: INVENTORY & STOCK EXPLORER ==================== -->
+            <section id="view-inventory" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Inventory &amp; Category Stock</div>
+                        <div class="page-head-sub">Live showroom fabric &amp; garment stock synced from Showroom Inventory &amp; CRM</div>
+                    </div>
+                </div>
+                <div class="kpi-grid-4">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Active SKUs</div>
+                        <div class="kpi-val" id="inv-kpi-skus">0</div>
+                        <div class="kpi-sub" id="inv-kpi-cats">Across 0 categories</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Retail Stock Valuation</div>
+                        <div class="kpi-val" id="inv-kpi-retail" style="color:var(--blue);">₹0</div>
+                        <div class="kpi-sub">At current selling prices</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Wholesale Cost Value</div>
+                        <div class="kpi-val" id="inv-kpi-cost" style="color:#B45309;">₹0</div>
+                        <div class="kpi-sub">Verified purchase cost</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Low / Out of Stock</div>
+                        <div class="kpi-val" id="inv-kpi-low" style="color:var(--amber);">0</div>
+                        <div class="kpi-sub">At or below alert threshold</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <div class="chip-row" id="inv-status-chips">
+                                <button type="button" class="chip active" onclick="setInvStatusFilter('ALL', this)">All Items</button>
+                                <button type="button" class="chip" onclick="setInvStatusFilter('LOW', this)">Low Stock</button>
+                                <button type="button" class="chip" onclick="setInvStatusFilter('OUT', this)">Out of Stock</button>
+                            </div>
+                            <select id="inv-cat-select" class="select" style="width:auto;height:32px;font-size:0.78rem;padding:0 10px;" onchange="renderInventoryExplorer()">
+                                <option value="ALL">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="search-bar-inline">
+                            <input type="search" id="inv-search-input" class="input" placeholder="Search SKU, fabric name, colour, rack..." oninput="renderInventoryExplorer()" />
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead>
+                                <tr>
+                                    <th>SKU &amp; Item Name</th>
+                                    <th>Category &amp; Colour</th>
+                                    <th style="text-align:right;">Cost Rate</th>
+                                    <th style="text-align:right;">Selling Rate</th>
+                                    <th style="text-align:right;">Stock Left</th>
+                                    <th style="text-align:right;">Stock Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inv-explorer-tbody">
+                                <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Loading showroom stock...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- ==================== VIEW 2: STAFF & ATTENDANCE ==================== -->
             <section id="view-staff" class="view-pane">
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Staff &amp; Attendance</div>
-                        <div class="page-head-sub">Mark daily attendance, edit existing staff, and manage salaries (add new staff in Offline CRM)</div>
+                        <div class="page-head-sub">Tap <strong>P</strong> (Present), <strong>H</strong> (Half-Day), or <strong>A</strong> (Absent) to mark today's attendance, or <strong>Pay Salary</strong> to queue salary settlement to the Showroom PC</div>
                     </div>
                 </div>
                 <div class="kpi-grid-3">
@@ -1002,7 +1371,7 @@
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Expenses &amp; Maintenance</div>
-                        <div class="page-head-sub">Review and edit recorded showroom expenses (add new expenses in Offline CRM)</div>
+                        <div class="page-head-sub">Inspect showroom operating expenses and tap <strong>Mark Paid</strong> on pending bills (new expenses are logged at the Showroom PC)</div>
                     </div>
                 </div>
                 <div class="kpi-grid-3">
@@ -1024,11 +1393,13 @@
                 </div>
                 <div class="panel">
                     <div class="panel-head">
-                        <span class="panel-title">Expense Ledger</span>
                         <div class="chip-row">
                             <button class="chip active" onclick="filterExpenses('ALL', this)">All</button>
                             <button class="chip" onclick="filterExpenses('PAID', this)">Paid</button>
                             <button class="chip" onclick="filterExpenses('PENDING', this)">Pending</button>
+                        </div>
+                        <div class="search-bar-inline">
+                            <input type="search" id="exp-search-input" class="input" placeholder="Search expense title or category..." oninput="renderExpenses()" />
                         </div>
                     </div>
                     <div class="table-wrap">
@@ -1049,7 +1420,7 @@
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Dealers &amp; Pending Invoices</div>
-                        <div class="page-head-sub">Review, edit, and settle wholesale supplier invoices (add new invoices in Offline CRM)</div>
+                        <div class="page-head-sub">Track wholesale supplier balances and tap <strong>Pay</strong> to record partial or full dealer settlements</div>
                     </div>
                 </div>
                 <div class="kpi-grid-3">
@@ -1125,8 +1496,9 @@
                 <div class="panel">
                     <div class="panel-head"><span class="panel-title">Security &amp; Login Password</span></div>
                     <form class="panel-body" onsubmit="changeOwnerPassword(event)" style="display:flex;flex-direction:column;gap:14px;max-width:460px;">
+                        <div style="font-size:0.79rem;color:var(--text-muted);">Minimum 4 characters (PIN or password). Updating your password keeps this device signed in and automatically signs out all other phones/browsers.</div>
                         <div class="field"><label>Current Password</label><input type="password" id="pwd-current" class="input mono" required /></div>
-                        <div class="field"><label>New Password</label><input type="password" id="pwd-new" class="input mono" minlength="4" required /></div>
+                        <div class="field"><label>New Password (4+ characters)</label><input type="password" id="pwd-new" class="input mono" minlength="4" required /></div>
                         <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm" class="input mono" minlength="4" required /></div>
                         <div>
                             <button type="submit" class="btn btn-dark">Update Password</button>
@@ -1153,6 +1525,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         <span>Overview</span>
     </button>
+    <button class="bnav-btn" data-view="bills" onclick="switchView('bills')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Bills</span>
+    </button>
+    <button class="bnav-btn" data-view="inventory" onclick="switchView('inventory')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Stock</span>
+    </button>
     <button class="bnav-btn" data-view="staff" onclick="switchView('staff')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         <span>Staff</span>
@@ -1160,14 +1540,6 @@
     <button class="bnav-btn" data-view="expenses" onclick="switchView('expenses')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>Expenses</span>
-    </button>
-    <button class="bnav-btn" data-view="dealers" onclick="switchView('dealers')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        <span>Dealers</span>
-    </button>
-    <button class="bnav-btn" data-view="settings" onclick="switchView('settings')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Settings</span>
     </button>
 </nav>
 
@@ -1239,16 +1611,104 @@
     </div>
 </div>
 
-<div class="modal-overlay" id="modal-bill-detail" onclick="if(event.target===this)closeModal('modal-bill-detail')">
+<div class="modal-overlay" id="modal-pay-salary" onclick="if(event.target===this)closeModal('modal-pay-salary')">
     <div class="modal-box">
-        <div class="modal-head"><span class="modal-title" id="bd-title">Bill Detail</span><button class="modal-close" onclick="closeModal('modal-bill-detail')">&times;</button></div>
-        <div id="bd-body" style="font-size:0.86rem;display:flex;flex-direction:column;gap:10px;"></div>
+        <div class="modal-head"><span class="modal-title">Pay Staff Salary</span><button class="modal-close" onclick="closeModal('modal-pay-salary')">&times;</button></div>
+        <form onsubmit="submitPaySalaryModal(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="hidden" id="ps-staff-id" />
+            <input type="hidden" id="ps-month" />
+            <div id="ps-info" style="font-size:0.86rem;color:var(--text-secondary);background:#F8FAFC;padding:10px 12px;border-radius:8px;border:1px solid var(--border);"></div>
+            <div class="field"><label>Salary Amount (₹) *</label><input id="ps-amount" type="number" min="1" step="0.01" class="input mono" required /></div>
+            <div class="field"><label>Payment Mode</label><select id="ps-mode" class="select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank Transfer</option><option value="Cheque">Cheque</option></select></div>
+            <button type="submit" id="ps-submit-btn" class="btn btn-green" style="width:100%;">Confirm &amp; Queue Salary Payment</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-profit-explain" onclick="if(event.target===this)closeModal('modal-profit-explain')">
+    <div class="modal-box" style="max-width:680px;width:95vw;">
+        <div class="modal-head"><span class="modal-title">How Your Profit Is Calculated</span><button class="modal-close" onclick="closeModal('modal-profit-explain')">&times;</button></div>
+        <div id="profit-explain-body" style="display:flex;flex-direction:column;gap:12px;font-size:0.84rem;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-action-queue" onclick="if(event.target===this)closeModal('modal-action-queue')">
+    <div class="modal-box" style="max-width:680px;width:95vw;">
+        <div class="modal-head"><span class="modal-title">Showroom Sync &amp; Remote Actions Log</span><button class="modal-close" onclick="closeModal('modal-action-queue')">&times;</button></div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);background:#F8FAFC;padding:10px 12px;border-radius:8px;border:1px solid var(--border);">
+            <strong>How Remote Actions Work:</strong> To protect GST invoice numbering and showroom stock accuracy, actions taken from your phone/laptop are queued securely in Neon Cloud and applied automatically by the <strong>Showroom PC</strong> within ~30 seconds whenever it is online.
+        </div>
+        <div id="action-queue-body" style="display:flex;flex-direction:column;gap:8px;max-height:55dvh;overflow-y:auto;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-bill-detail" onclick="if(event.target===this)closeModal('modal-bill-detail')">
+    <div class="modal-box" style="max-width:780px;width:95vw;">
+        <div class="modal-head"><span class="modal-title" id="bd-title">Complete Detailed Bill Sheet</span><button class="modal-close" onclick="closeModal('modal-bill-detail')">&times;</button></div>
+        <div id="bd-body" style="font-size:0.84rem;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-online-bill" onclick="if(event.target===this)closeModal('modal-add-online-bill')">
+    <div class="modal-box" style="max-width:860px;width:96vw;">
+        <div class="modal-head">
+            <span class="modal-title">+ Add Complete Detailed Bill (Compulsory Cost &amp; Pieces)</span>
+            <button class="modal-close" onclick="closeModal('modal-add-online-bill')">&times;</button>
+        </div>
+        <datalist id="ob-garments-datalist"></datalist>
+        <form onsubmit="submitOnlineDetailedBill(event)" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+                <div class="field"><label>Bill Date *</label><input type="date" id="ob-date" class="input" required /></div>
+                <div class="field"><label>Slip / Bill No. (Optional)</label><input type="text" id="ob-bill-no" class="input mono" placeholder="Auto ONL-..." /></div>
+                <div class="field"><label>Customer Name</label><input type="text" id="ob-cust-name" class="input" placeholder="Walk-in Customer" /></div>
+                <div class="field"><label>Mobile Number</label><input type="tel" id="ob-cust-phone" class="input mono" placeholder="10-digit mobile" /></div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0F172A;color:#FFF;font-size:0.78rem;font-weight:700;">
+                    <span>PRODUCT PIECES &amp; COMPULSORY COST (&gt; ₹0)</span>
+                    <button type="button" class="btn" style="height:25px;padding:0 10px;font-size:0.74rem;background:#FFF;color:#0F172A;" onclick="addOnlineBillRow()">+ Add Piece</button>
+                </div>
+                <div style="overflow-x:auto;max-height:220px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                        <thead>
+                            <tr style="background:var(--bg-muted);text-align:left;">
+                                <th style="padding:6px;">#</th>
+                                <th style="padding:6px;min-width:170px;">Article / SKU *</th>
+                                <th style="padding:6px;">Colour</th>
+                                <th style="padding:6px;width:58px;">Pcs *</th>
+                                <th style="padding:6px;width:72px;">Qty/m *</th>
+                                <th style="padding:6px;width:72px;">UOM</th>
+                                <th style="padding:6px;width:86px;">Rate ₹ *</th>
+                                <th style="padding:6px;width:86px;">Cost ₹ *</th>
+                                <th style="padding:6px;text-align:right;">Value</th>
+                                <th style="padding:6px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ob-items-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+                <div class="field"><label>Discount (₹)</label><input type="number" id="ob-discount" class="input mono" min="0" step="0.01" value="0" oninput="recalcOnlineBillTotals()" /></div>
+                <div class="field"><label>Final Bill Total (₹) *</label><input type="number" id="ob-total" class="input mono" min="0.01" step="0.01" required oninput="updateOnlineBillProfitBanner()" /></div>
+                <div class="field">
+                    <label style="display:flex;justify-content:space-between;"><span>Total Cost (COGS ₹) *</span><a href="javascript:void(0)" onclick="prorateOnlineBillCost()" style="color:#2563EB;font-weight:700;">Prorate</a></label>
+                    <input type="number" id="ob-cost" class="input mono" min="0.01" step="0.01" required oninput="updateOnlineBillProfitBanner()" />
+                </div>
+                <div class="field"><label>Payment Mode</label><select id="ob-mode" class="select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select></div>
+            </div>
+            <div id="ob-profit-banner" style="padding:8px 12px;border-radius:8px;font-size:0.8rem;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.25);">
+                Add product pieces with Selling Rate &amp; Cost Rate (&gt; ₹0) to preview live Gross Profit.
+            </div>
+            <div class="field"><label>Notes (Optional)</label><input type="text" id="ob-notes" class="input" placeholder="Remarks / Order reference" /></div>
+            <button type="submit" id="ob-submit-btn" class="btn btn-primary" style="width:100%;">Queue Detailed Bill to Showroom &amp; Sync</button>
+        </form>
     </div>
 </div>
 
 <script src="/vendor/chart.umd.min.js"></script>
 <script>
-    let STATE = { finance: null, bootstrap: null, expensesFilter: "ALL", biSlide: 0 };
+    let STATE = { finance: null, bootstrap: null, expensesFilter: "ALL", billsFilter: "ALL", invStatusFilter: "ALL", requests: [], lastSync: null, biSlide: 0 };
     let chartRev = null, chartCat = null;
 
     function esc(v) {
@@ -1295,11 +1755,13 @@
     }
 
     const VIEW_TITLES = {
-        overview: "Overview",
+        overview: "Executive Overview",
+        bills: "Bills & Sales Explorer",
+        inventory: "Inventory & Stock",
         staff: "Staff & Attendance",
-        expenses: "Expenses",
-        dealers: "Dealers & Invoices",
-        settings: "Settings",
+        expenses: "Expenses & Maintenance",
+        dealers: "Dealers & Payables",
+        settings: "Business Settings",
     };
 
     function switchView(name) {
@@ -1309,19 +1771,32 @@
         document.querySelectorAll(".nav-btn, .bnav-btn").forEach((b) => {
             b.classList.toggle("active", b.dataset.view === name);
         });
-        document.getElementById("topbar-title").textContent = VIEW_TITLES[name] || "Overview";
+        document.getElementById("topbar-title").textContent = VIEW_TITLES[name] || "Executive Overview";
         toggleMobileSidebar(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function setPeriodFilter(val) {
+        const p = val || "all";
+        const sel = document.getElementById("period-select");
+        if (sel && sel.value !== p) sel.value = p;
+        document.querySelectorAll("#overview-period-pills .period-pill").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.p === p);
+        });
+        refreshAllData();
+    }
+
     async function apiFetch(url, opts = {}) {
         const res = await fetch(url, { credentials: "same-origin", ...opts });
-        if (res.status === 401) {
+        const data = await res.json().catch(() => ({ ok: false, error: "Unexpected server response" }));
+        if (res.status === 401 && (!data || data.authRequired)) {
             showLoginGate();
             throw new Error("Session expired");
         }
-        const data = await res.json().catch(() => ({ ok: false, error: "Unexpected server response" }));
-        if (data && data.queued && data.message) setTimeout(() => toast(data.message), 50);
+        if (data && data.queued) {
+            if (data.message) setTimeout(() => toast(data.message), 50);
+            loadActionRequests().catch(() => {});
+        }
         return data;
     }
 
@@ -1336,25 +1811,54 @@
         return Math.round(s / 3600) + "h ago";
     }
     function updateSyncPill(sync) {
+        STATE.lastSync = sync || null;
         const pill = document.getElementById("sync-status-pill");
+        const barBadge = document.getElementById("sync-bar-badge");
+        const barDesc = document.getElementById("sync-bar-desc");
         if (!pill) return;
         const txt = pill.querySelector(".sync-pill-text");
         pill.classList.remove("stale", "offline");
         if (!sync || !sync.last_ok_at) {
-            if (txt) txt.textContent = "Live";
+            if (txt) txt.textContent = "Cloud Live";
+            if (barBadge) { barBadge.className = "badge badge-green"; barBadge.textContent = "Cloud Live"; }
+            if (barDesc) barDesc.textContent = "Connected directly to Neon Cloud. Tap any KPI card or bill row below for complete breakdowns.";
             return;
         }
         const ageSec = (Date.now() - new Date(sync.last_ok_at).getTime()) / 1000;
         if (ageSec > 300) {
             pill.classList.add("offline");
-            if (txt) txt.textContent = "Shop PC offline · synced " + fmtAgo(sync.last_ok_at);
+            if (txt) txt.textContent = "Shop PC offline · " + fmtAgo(sync.last_ok_at);
             pill.title = sync.last_error ? "Last sync error: " + sync.last_error : "No sync from the shop for over 5 minutes.";
+            if (barBadge) { barBadge.className = "badge badge-amber"; barBadge.textContent = "Shop PC Offline (" + fmtAgo(sync.last_ok_at) + ")"; }
+            if (barDesc) barDesc.textContent = "Viewing latest synced data in Cloud. Any attendance, payment, or bill you queue now will apply automatically when the Showroom PC comes online.";
         } else if (ageSec > 120) {
             pill.classList.add("stale");
             if (txt) txt.textContent = "Synced " + fmtAgo(sync.last_ok_at);
-        } else if (txt) {
-            txt.textContent = "Live · synced " + fmtAgo(sync.last_ok_at);
+            if (barBadge) { barBadge.className = "badge badge-blue"; barBadge.textContent = "Showroom Synced " + fmtAgo(sync.last_ok_at); }
+            if (barDesc) barDesc.textContent = "Showroom PC is syncing with Neon Cloud. Tap any card or invoice below for piece-by-piece details.";
+        } else {
+            if (txt) txt.textContent = "Showroom Online · " + fmtAgo(sync.last_ok_at);
+            if (barBadge) { barBadge.className = "badge badge-green"; barBadge.textContent = "Showroom PC Online"; }
+            if (barDesc) barDesc.textContent = "Live two-way sync active (last heartbeat " + fmtAgo(sync.last_ok_at) + "). Remote actions apply within ~30 seconds.";
         }
+    }
+    async function loadActionRequests() {
+        try {
+            const d = await apiFetch("/api/finance?action=requests");
+            if (!d || !d.ok) return;
+            STATE.requests = d.requests || [];
+            const pendingCnt = STATE.requests.filter((r) => r.status === "PENDING" || r.status === "APPLYING").length;
+            const qBtn = document.getElementById("queue-status-btn");
+            const qTxt = document.getElementById("queue-status-text");
+            if (qBtn && qTxt) {
+                if (pendingCnt > 0) {
+                    qBtn.style.display = "inline-flex";
+                    qTxt.textContent = `${pendingCnt} Waiting for Shop PC`;
+                } else {
+                    qBtn.style.display = "none";
+                }
+            }
+        } catch (_) {}
     }
     async function pollPulse(force = false) {
         if (document.hidden || !document.getElementById("app-shell").classList.contains("unlocked")) return;
@@ -1362,6 +1866,7 @@
             const d = await apiFetch("/api/finance?action=pulse");
             if (!d || !d.ok) return;
             updateSyncPill(d.sync);
+            loadActionRequests().catch(() => {});
             const key = JSON.stringify(d.pulse);
             if (force || (_lastPulseKey && key !== _lastPulseKey)) await refreshAllData();
             _lastPulseKey = key;
@@ -1447,8 +1952,17 @@
         toast("Signed out.");
     }
 
+    function fmtStockQty(g) {
+        const qty = Number(g.stock_qty || 0);
+        const isFab = String(g.item_type || "").toLowerCase() === "fabric" || String(g.uom || "").toLowerCase().startsWith("m");
+        return isFab ? `${qty.toFixed(2)}m` : `${Math.round(qty)} pcs`;
+    }
+
     async function refreshAllData(showMsg = false) {
         const period = document.getElementById("period-select").value || "all";
+        document.querySelectorAll("#overview-period-pills .period-pill").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.p === period);
+        });
         try {
             const [fin, boot] = await Promise.all([
                 apiFetch(`/api/finance?period=${encodeURIComponent(period)}`),
@@ -1458,9 +1972,12 @@
             STATE.bootstrap = boot;
             if (boot && boot.settings && boot.settings.store_name) applyStoreName(boot.settings.store_name);
             renderOverview();
+            renderBillsExplorer();
+            renderInventoryExplorer();
             renderStaff();
             renderExpenses();
             renderDealers();
+            loadActionRequests().catch(() => {});
             await loadBiCharts();
             if (showMsg) toast("Synced with live Neon cloud.");
         } catch (e) {
@@ -1472,30 +1989,62 @@
         const f = (STATE.finance && STATE.finance.summary) || {};
         const b = STATE.bootstrap || {};
         const k = b.kpis || {};
+        const pLabel = f.period_label || "All Time";
 
         const revenue = Number(f.total_revenue ?? f.total_sales_lines ?? k.total_revenue ?? 0);
+        const cogs = Number(f.total_cost_lines ?? 0);
         const gross = Number(f.gross_profit_total ?? f.gross_profit_share ?? 0);
         const net = Number(f.net_profit_after_all_expenses ?? f.net_profit_total ?? 0);
         const exp = Number(f.expenses_all_total ?? 0);
+        const netSalesExGst = +(gross + cogs).toFixed(2);
 
+        const todayRev = Number(f.today_revenue ?? k.today_revenue ?? 0);
+        const todayGp = Number(f.gross_profit_today ?? 0);
+        const todayNet = Number(f.net_profit_today ?? 0);
+        const todayExpPaid = Number(f.expenses_paid_today ?? 0);
+
+        document.getElementById("kpi-sales-lbl").textContent = `Customer Sales (${pLabel})`;
         document.getElementById("kpi-sales-val").textContent = fmtINR(revenue);
         document.getElementById("kpi-sales-sub").textContent = `${f.bills_count || 0} bills${Number(f.total_discount || 0) > 0 ? ` • ${fmtINR(f.total_discount)} disc` : ""}`;
+        document.getElementById("kpi-sales-today").textContent = fmtINR(todayRev);
 
+        document.getElementById("kpi-gross-lbl").textContent = `Gross Profit (${pLabel})`;
         document.getElementById("kpi-gross-val").textContent = fmtINR(gross);
-        document.getElementById("kpi-gross-sub").textContent = `${f.gross_margin_pct || 0}% margin` + (f.estimated_cost_share_pct > 0 ? ` · ${f.estimated_cost_share_pct}% of sales has estimated cost` : "");
+        document.getElementById("kpi-gross-sub").textContent = `${f.gross_margin_pct || 0}% margin (Sales − Cost ${fmtINR(cogs)})`;
+        const tGpEl = document.getElementById("kpi-gross-today");
+        tGpEl.textContent = fmtINR(todayGp);
+        tGpEl.style.color = todayGp >= 0 ? "var(--green)" : "var(--red)";
 
+        document.getElementById("kpi-net-lbl").textContent = `Net Profit (${pLabel})`;
         const netEl = document.getElementById("kpi-net-val");
         netEl.textContent = fmtINR(net);
         netEl.style.color = net >= 0 ? "var(--green)" : "var(--red)";
-        document.getElementById("kpi-net-sub").textContent = `${f.net_margin_pct || 0}% net margin`;
+        document.getElementById("kpi-net-sub").textContent = `${f.net_margin_pct || 0}% take-home margin after expenses`;
+        const tNetEl = document.getElementById("kpi-net-today");
+        tNetEl.textContent = fmtINR(todayNet);
+        tNetEl.style.color = todayNet >= 0 ? "var(--green)" : "var(--red)";
 
+        document.getElementById("kpi-exp-lbl").textContent = `Shop Expenses (${pLabel})`;
         document.getElementById("kpi-exp-val").textContent = fmtINR(exp);
         document.getElementById("kpi-exp-sub").textContent = `${f.pending_expenses_count || 0} pending (${fmtINR(f.pending_expenses_amount || 0)})`;
+        document.getElementById("kpi-exp-today").textContent = fmtINR(todayExpPaid);
 
-        document.getElementById("mini-today-sales").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
-        const totalStockQty = Number(f.total_stock_qty ?? k.total_units ?? 0);
-        const activeSkus = Number(f.active_skus ?? k.active_skus ?? 0);
-        document.getElementById("mini-stock-qty").textContent = `${totalStockQty.toLocaleString("en-IN")} pcs (${activeSkus} SKUs)`;
+        // Plain-English Profit Equation Bar
+        document.getElementById("eq-sales").textContent = fmtINR(netSalesExGst || revenue);
+        document.getElementById("eq-cogs").textContent = fmtINR(cogs);
+        document.getElementById("eq-gross").textContent = fmtINR(gross);
+        document.getElementById("eq-exp").textContent = fmtINR(exp);
+        const eqNetEl = document.getElementById("eq-net");
+        eqNetEl.textContent = fmtINR(net);
+        eqNetEl.style.color = net >= 0 ? "#4ADE80" : "#FCA5A5";
+
+        // Secondary Quick Status Strip
+        document.getElementById("mini-today-sales").textContent = fmtINR(todayRev);
+        const activeSkus = Number(f.active_skus ?? k.active_skus ?? (b.garments || []).length ?? 0);
+        const retailVal = Number(k.retail_valuation || 0);
+        document.getElementById("mini-stock-qty").textContent = `${activeSkus} SKUs`;
+        const msSub = document.getElementById("mini-stock-sub");
+        if (msSub) msSub.textContent = retailVal > 0 ? `Worth ${fmtINR(retailVal)} →` : "Browse catalog →";
         document.getElementById("mini-staff-present").textContent = `${f.staff_present_today || 0} / ${f.staff_total || 0}`;
         document.getElementById("mini-dealers-due").textContent = fmtINR(f.pending_wholesale_amount || 0);
 
@@ -1505,14 +2054,14 @@
         const todayCustCnt = Number(f.today_customers ?? 0);
         document.getElementById("today-receipts-badge").textContent = `${todayBillCnt} ${todayBillCnt === 1 ? "Receipt" : "Receipts"}`;
         document.getElementById("today-customers-badge").textContent = `${todayCustCnt} ${todayCustCnt === 1 ? "Customer" : "Customers"}`;
-        document.getElementById("today-total-badge").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
+        document.getElementById("today-total-badge").textContent = fmtINR(todayRev);
         const tTbody = document.getElementById("today-receipts-tbody");
         if (!todayBills.length) {
             tTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No receipts punched yet today.</td></tr>';
         } else {
             tTbody.innerHTML = todayBills.map((row) => `
-                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})">
-                    <td data-label="Bill #" class="mono" style="font-weight:700;">${esc(row.bill_no)}</td>
+                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})" title="Tap to view Complete Detailed Bill Sheet">
+                    <td data-label="Bill #" class="mono" style="font-weight:700;color:var(--blue);">${esc(row.bill_no)}</td>
                     <td data-label="Customer" style="font-weight:600;">${esc(row.customer_name || "Walk-in")}</td>
                     <td data-label="Phone" class="mono" style="color:var(--text-muted);">${esc(row.customer_phone || "—")}</td>
                     <td data-label="Mode"><span class="badge badge-slate">${esc(row.payment_mode || "Cash")}</span></td>
@@ -1521,16 +2070,17 @@
             `).join("");
         }
 
-        // Recent Bills
-        const bills = (b.recent_bills || []).slice(0, 12);
-        document.getElementById("recent-bills-count").textContent = `${bills.length} recent`;
+        // Recent Bills (Overview preview)
+        const allRecent = b.recent_bills || [];
+        const bills = allRecent.slice(0, 10);
+        document.getElementById("recent-bills-count").textContent = `${allRecent.length} synced`;
         const bTbody = document.getElementById("recent-bills-tbody");
         if (!bills.length) {
             bTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No bills yet.</td></tr>';
         } else {
             bTbody.innerHTML = bills.map((row) => `
-                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})">
-                    <td data-label="Bill #" class="mono" style="font-weight:700;">${esc(row.bill_no)}<div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${fmtDate(row.created_at)}</div></td>
+                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})" title="Tap to open Complete Detailed Bill Sheet">
+                    <td data-label="Bill #" class="mono" style="font-weight:700;color:var(--blue);">${esc(row.bill_no)}<div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${fmtDate(row.created_at)}</div></td>
                     <td data-label="Customer">${esc(row.customer_name || "Walk-in")}</td>
                     <td data-label="Mode"><span class="badge badge-slate">${esc(row.payment_mode || "Cash")}</span></td>
                     <td data-label="Total" class="mono" style="text-align:right;font-weight:800;">${fmtINR(row.grand_total)}</td>
@@ -1538,21 +2088,302 @@
             `).join("");
         }
 
-        // Low Stock
-        const low = (b.garments || []).filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert || 3)).slice(0, 10);
-        document.getElementById("low-stock-badge").textContent = `${low.length} alerts`;
+        // Low Stock (Overview preview with proper Category/Colour & Meters/Pcs)
+        const allLow = (b.garments || []).filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert ?? 3));
+        const low = allLow.slice(0, 10);
+        document.getElementById("low-stock-badge").textContent = `${allLow.length} alerts`;
         const lTbody = document.getElementById("low-stock-tbody");
         if (!low.length) {
-            lTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">All garments well stocked.</td></tr>';
+            lTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">All showroom items are well stocked.</td></tr>';
         } else {
             lTbody.innerHTML = low.map((g) => `
-                <tr>
-                    <td data-label="Item" style="font-weight:700;">${esc(g.name)}<div style="font-size:0.72rem;color:var(--text-muted);">${esc(g.category || "")}</div></td>
-                    <td data-label="Size">${esc(g.size || "—")}</td>
-                    <td data-label="Stock" style="text-align:right;"><span class="badge ${Number(g.stock_qty) <= 0 ? "badge-red" : "badge-amber"}">${Number(g.stock_qty || 0)} left</span></td>
+                <tr style="cursor:pointer;" onclick="openInventoryLowStock()">
+                    <td data-label="Item" style="font-weight:700;">${esc(g.name)}${g.sku ? ` <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">[${esc(g.sku)}]</span>` : ""}</td>
+                    <td data-label="Category">${esc([g.category, g.colour].filter(Boolean).join(" • ") || "—")}</td>
+                    <td data-label="Stock" style="text-align:right;"><span class="badge ${Number(g.stock_qty) <= 0 ? "badge-red" : "badge-amber"}">${Number(g.stock_qty) <= 0 ? "Out of stock" : fmtStockQty(g) + " left"}</span></td>
                 </tr>
             `).join("");
         }
+    }
+
+    // ==================== BILLS & INVENTORY EXPLORERS + EXPLAIN MODALS ====================
+    function openBillsExplorer(filterMode = "ALL") {
+        STATE.billsFilter = filterMode;
+        const chips = document.querySelectorAll("#bills-filter-chips .chip");
+        chips.forEach((c) => {
+            const label = c.textContent.toUpperCase();
+            const match = (filterMode === "ALL" && label.includes("ALL")) ||
+                          (filterMode === "TODAY" && label.includes("TODAY"));
+            c.classList.toggle("active", match);
+        });
+        renderBillsExplorer();
+        switchView("bills");
+    }
+
+    function setBillsFilter(mode, btn) {
+        STATE.billsFilter = mode;
+        document.querySelectorAll("#bills-filter-chips .chip").forEach((c) => c.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        renderBillsExplorer();
+    }
+
+    function renderBillsExplorer() {
+        const tb = document.getElementById("bills-explorer-tbody");
+        if (!tb) return;
+        const f = (STATE.finance && STATE.finance.summary) || {};
+        const b = STATE.bootstrap || {};
+        const k = b.kpis || {};
+        const todayList = (STATE.finance && STATE.finance.today_receipts) || [];
+        const recentList = b.recent_bills || [];
+
+        const map = new Map();
+        [...todayList, ...recentList].forEach((row) => {
+            if (row && row.id && !map.has(Number(row.id))) map.set(Number(row.id), row);
+        });
+        const merged = Array.from(map.values()).sort((a, z) => Number(z.id) - Number(a.id));
+        const todayIds = new Set(todayList.map((r) => Number(r.id)));
+
+        document.getElementById("bills-kpi-today").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
+        document.getElementById("bills-kpi-today-sub").textContent = `${f.today_bills ?? todayList.length} receipt(s) punched today`;
+        document.getElementById("bills-kpi-loaded").textContent = String(merged.length);
+        document.getElementById("bills-kpi-all").textContent = fmtINR(k.total_revenue ?? f.total_revenue ?? 0);
+        document.getElementById("bills-kpi-all-sub").textContent = `${k.total_bills ?? f.bills_count ?? merged.length} completed showroom bills`;
+
+        const q = String((document.getElementById("bills-search-input") && document.getElementById("bills-search-input").value) || "").trim().toLowerCase();
+        const filtered = merged.filter((r) => {
+            const mode = String(r.payment_mode || "Cash").toUpperCase();
+            if (STATE.billsFilter === "TODAY" && !todayIds.has(Number(r.id))) return false;
+            if (STATE.billsFilter === "CASH" && mode !== "CASH") return false;
+            if (STATE.billsFilter === "UPI" && !mode.includes("UPI") && !mode.includes("QR")) return false;
+            if (STATE.billsFilter === "SPLIT" && !mode.includes("SPLIT") && !mode.includes("CARD")) return false;
+            if (!q) return true;
+            const hay = `${r.bill_no || ""} ${r.customer_name || ""} ${r.customer_phone || ""} ${r.payment_mode || ""}`.toLowerCase();
+            return hay.includes(q);
+        });
+
+        if (!filtered.length) {
+            tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">No bills match your filter.</td></tr>';
+            return;
+        }
+        tb.innerHTML = filtered.map((r) => {
+            const grand = Number(r.grand_total || 0);
+            const gst = Number(r.total_gst || 0);
+            const netEx = grand - gst;
+            const cost = Number(r.total_cost || 0) > 0 ? Number(r.total_cost) : +(netEx * 0.75).toFixed(2);
+            const gp = Number(r.gross_profit !== undefined && r.gross_profit !== null && Number(r.total_cost || 0) > 0 ? r.gross_profit : (netEx - cost));
+            return `
+                <tr style="cursor:pointer;" onclick="openBillDetail(${r.id})">
+                    <td data-label="Bill #">
+                        <div class="mono" style="font-weight:800;color:var(--blue);">${esc(r.bill_no)}</div>
+                        <div style="font-size:0.73rem;color:var(--text-muted);">${fmtDate(r.created_at)}</div>
+                    </td>
+                    <td data-label="Customer">
+                        <div style="font-weight:700;">${esc(r.customer_name || "Walk-in Customer")}</div>
+                        ${r.customer_phone ? `<div class="mono" style="font-size:0.73rem;color:var(--text-muted);">${esc(r.customer_phone)}</div>` : ""}
+                    </td>
+                    <td data-label="Mode"><span class="badge badge-slate">${esc(r.payment_mode || "Cash")}</span></td>
+                    <td data-label="Cost" class="mono" style="text-align:right;color:#B45309;font-weight:600;">${fmtINR(cost)}</td>
+                    <td data-label="Bill Total" class="mono" style="text-align:right;font-weight:800;">${fmtINR(grand)}</td>
+                    <td data-label="Gross Profit" class="mono" style="text-align:right;font-weight:800;color:${gp >= 0 ? "var(--green)" : "var(--red)"};">${fmtINR(gp)}</td>
+                    <td data-label="Details" style="text-align:right;"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();openBillDetail(${r.id})">View Sheet</button></td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function openInventoryLowStock() {
+        STATE.invStatusFilter = "LOW";
+        document.querySelectorAll("#inv-status-chips .chip").forEach((c, idx) => c.classList.toggle("active", idx === 1));
+        renderInventoryExplorer();
+        switchView("inventory");
+    }
+
+    function setInvStatusFilter(st, btn) {
+        STATE.invStatusFilter = st;
+        document.querySelectorAll("#inv-status-chips .chip").forEach((c) => c.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        renderInventoryExplorer();
+    }
+
+    function renderInventoryExplorer() {
+        const tb = document.getElementById("inv-explorer-tbody");
+        if (!tb) return;
+        const b = STATE.bootstrap || {};
+        const k = b.kpis || {};
+        const garments = b.garments || [];
+        const cats = b.categories || [];
+
+        const catSel = document.getElementById("inv-cat-select");
+        if (catSel) {
+            const prev = catSel.value || "ALL";
+            const uniqueCats = Array.from(new Set(garments.map((g) => String(g.category || "General").trim()).filter(Boolean))).sort();
+            catSel.innerHTML = '<option value="ALL">All Categories (' + uniqueCats.length + ')</option>' +
+                uniqueCats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+            if (uniqueCats.includes(prev)) catSel.value = prev;
+        }
+
+        const lowCount = garments.filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert ?? 3)).length;
+        const retailSum = Number(k.retail_valuation || garments.reduce((s, g) => s + Math.max(0, Number(g.stock_qty || 0)) * Number(g.selling_price || 0), 0));
+        const costSum = Number(k.cost_valuation || garments.reduce((s, g) => s + Math.max(0, Number(g.stock_qty || 0)) * Number(g.cost_price || 0), 0));
+
+        document.getElementById("inv-kpi-skus").textContent = String(garments.length);
+        document.getElementById("inv-kpi-cats").textContent = `Across ${cats.length || "all"} categories`;
+        document.getElementById("inv-kpi-retail").textContent = fmtINR(retailSum);
+        document.getElementById("inv-kpi-cost").textContent = fmtINR(costSum);
+        document.getElementById("inv-kpi-low").textContent = String(lowCount);
+
+        const chosenCat = (catSel && catSel.value) || "ALL";
+        const q = String((document.getElementById("inv-search-input") && document.getElementById("inv-search-input").value) || "").trim().toLowerCase();
+        const filtered = garments.filter((g) => {
+            const sq = Number(g.stock_qty || 0);
+            const minA = Number(g.min_stock_alert ?? 3);
+            if (STATE.invStatusFilter === "LOW" && !(sq <= minA)) return false;
+            if (STATE.invStatusFilter === "OUT" && !(sq <= 0)) return false;
+            if (chosenCat !== "ALL" && String(g.category || "").trim() !== chosenCat) return false;
+            if (!q) return true;
+            const hay = `${g.sku || ""} ${g.name || ""} ${g.category || ""} ${g.colour || ""} ${g.rack_location || ""}`.toLowerCase();
+            return hay.includes(q);
+        });
+
+        if (!filtered.length) {
+            tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:26px;">No inventory items match your filter.</td></tr>';
+            return;
+        }
+        tb.innerHTML = filtered.slice(0, 200).map((g) => {
+            const sq = Number(g.stock_qty || 0);
+            const minA = Number(g.min_stock_alert ?? 3);
+            const val = Math.max(0, sq) * Number(g.selling_price || 0);
+            const badgeCls = sq <= 0 ? "badge-red" : (sq <= minA ? "badge-amber" : "badge-green");
+            return `
+                <tr>
+                    <td data-label="Item">
+                        <div style="font-weight:700;">${esc(g.name)}</div>
+                        <div class="mono" style="font-size:0.72rem;color:var(--text-muted);">${esc(g.sku || "—")}${g.rack_location ? " • " + esc(g.rack_location) : ""}</div>
+                    </td>
+                    <td data-label="Category">
+                        <div>${esc(g.category || "General")}</div>
+                        <div style="font-size:0.73rem;color:var(--text-muted);">${esc(g.colour || "Standard")}</div>
+                    </td>
+                    <td data-label="Cost Rate" class="mono" style="text-align:right;color:#B45309;">${fmtINR(g.cost_price)}</td>
+                    <td data-label="Selling Rate" class="mono" style="text-align:right;font-weight:700;">${fmtINR(g.selling_price)}</td>
+                    <td data-label="Stock Left" style="text-align:right;"><span class="badge ${badgeCls}">${sq <= 0 ? "Out of stock" : fmtStockQty(g)}</span></td>
+                    <td data-label="Stock Value" class="mono" style="text-align:right;font-weight:800;">${fmtINR(val)}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function openProfitExplainModal() {
+        const f = (STATE.finance && STATE.finance.summary) || {};
+        const pLabel = f.period_label || "All Time";
+        const rev = Number(f.total_revenue || 0);
+        const cogs = Number(f.total_cost_lines || 0);
+        const gp = Number(f.gross_profit_total || 0);
+        const exp = Number(f.expenses_all_total || 0);
+        const net = Number(f.net_profit_after_all_expenses ?? f.net_profit_total ?? 0);
+        const netExGst = +(gp + cogs).toFixed(2);
+
+        const tRev = Number(f.today_revenue || 0);
+        const tGp = Number(f.gross_profit_today || 0);
+        const tNet = Number(f.net_profit_today || 0);
+        const tExp = +(tGp - tNet).toFixed(2);
+        const tCogs = Math.max(0, +(tRev - tGp).toFixed(2));
+
+        document.getElementById("profit-explain-body").innerHTML = `
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;line-height:1.5;color:var(--text-secondary);">
+                <strong>Plain-English Rule:</strong> Selling Price is <strong>never</strong> counted as full profit. Every bill subtracts its verified wholesale product cost (<strong>COGS</strong>) to get <strong>Gross Profit</strong>, and then subtracts showroom <strong>Operating Expenses</strong> (rent, salaries, electricity, tea, maintenance) to show your real take-home <strong>Net Profit</strong>.
+            </div>
+            <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                    <thead>
+                        <tr style="background:#0F172A;color:#FFF;">
+                            <th style="padding:9px 12px;color:#FFF;background:#0F172A;">Accounting Step</th>
+                            <th style="padding:9px 12px;text-align:right;color:#FFF;background:#0F172A;">Today</th>
+                            <th style="padding:9px 12px;text-align:right;color:#FFF;background:#0F172A;">${esc(pLabel)}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding:10px 12px;"><strong>1. Customer Sales Collected</strong><div style="font-size:0.72rem;color:var(--text-muted);">Post-discount invoice revenue (Ex-GST: ${fmtINR(netExGst || rev)})</div></td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;font-weight:700;">${fmtINR(tRev)}</td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;font-weight:700;">${fmtINR(rev)}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:10px 12px;"><strong style="color:#B45309;">2. &minus; Verified Product Cost (COGS)</strong><div style="font-size:0.72rem;color:var(--text-muted);">Wholesale cost of sold fabric meters &amp; garments</div></td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;color:#B45309;font-weight:700;">&minus; ${fmtINR(tCogs)}</td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;color:#B45309;font-weight:700;">&minus; ${fmtINR(cogs)}</td>
+                        </tr>
+                        <tr style="background:#F0FDF4;">
+                            <td style="padding:10px 12px;"><strong style="color:#15803D;">3. = Gross Profit (Margin: ${f.gross_margin_pct || 0}%)</strong></td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;color:#15803D;font-weight:800;">${fmtINR(tGp)}</td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;color:#15803D;font-weight:800;">${fmtINR(gp)}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:10px 12px;"><strong style="color:var(--red);">4. &minus; Shop Operating Expenses</strong><div style="font-size:0.72rem;color:var(--text-muted);">Paid: ${fmtINR(f.expenses_paid_total || 0)} • Pending: ${fmtINR(f.pending_expenses_amount || 0)}</div></td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;color:var(--red);font-weight:700;">&minus; ${fmtINR(tExp)}</td>
+                            <td class="mono" style="padding:10px 12px;text-align:right;color:var(--red);font-weight:700;">&minus; ${fmtINR(exp)}</td>
+                        </tr>
+                        <tr style="background:#F8FAFC;border-top:2px solid #0F172A;">
+                            <td style="padding:11px 12px;"><strong>5. = Take-Home Net Profit (Net Margin: ${f.net_margin_pct || 0}%)</strong></td>
+                            <td class="mono" style="padding:11px 12px;text-align:right;font-size:0.95rem;font-weight:800;color:${tNet >= 0 ? "var(--green)" : "var(--red)"};">${fmtINR(tNet)}</td>
+                            <td class="mono" style="padding:11px 12px;text-align:right;font-size:0.95rem;font-weight:800;color:${net >= 0 ? "var(--green)" : "var(--red)"};">${fmtINR(net)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="closeModal('modal-profit-explain');switchView('expenses')">Inspect Expenses &rarr;</button>
+                <button type="button" class="btn btn-sm btn-dark" onclick="closeModal('modal-profit-explain');openBillsExplorer('ALL')">Inspect All Bills &amp; Pieces &rarr;</button>
+            </div>
+        `;
+        openModal("modal-profit-explain");
+    }
+
+    const ACTION_LABELS = {
+        markAttendance: "Mark Staff Attendance",
+        paySalary: "Pay Staff Salary",
+        markExpensePaid: "Mark Expense as Paid",
+        recordPayablePayment: "Record Dealer Payment",
+        saveBusinessSettings: "Update Business Profile",
+        addManualBill: "Add Complete Detailed Bill",
+    };
+
+    async function openActionQueueModal() {
+        openModal("modal-action-queue");
+        const box = document.getElementById("action-queue-body");
+        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);">Loading remote actions log...</div>';
+        await loadActionRequests();
+        const list = STATE.requests || [];
+        if (!list.length) {
+            box.innerHTML = '<div style="padding:22px;text-align:center;color:var(--text-muted);">No remote actions queued yet. Actions you trigger here (attendance, salary, expenses, detailed bills) will appear in this log with live delivery status.</div>';
+            return;
+        }
+        box.innerHTML = list.map((r) => {
+            const p = r.payload || {};
+            const st = String(r.status || "PENDING").toUpperCase();
+            const badge = st === "APPLIED" ? "badge-green" : (st === "REJECTED" ? "badge-red" : "badge-amber");
+            const stText = st === "APPLIED" ? "Applied on Shop PC ✓" : (st === "REJECTED" ? "Rejected" : "Waiting for Shop PC ⏳");
+            let summary = "";
+            if (r.action === "markAttendance") summary = `Staff #${p.staff_id} → ${p.status} (${p.att_date || ""})`;
+            else if (r.action === "paySalary") summary = `Staff #${p.staff_id} • ${fmtINR(p.amount)} (${p.month} via ${p.payment_mode || "Cash"})`;
+            else if (r.action === "markExpensePaid") summary = `Expense #${p.id}`;
+            else if (r.action === "recordPayablePayment") summary = `Dealer Bill #${p.id} • ${fmtINR(p.amount)} (${p.payment_mode || ""})`;
+            else if (r.action === "addManualBill") summary = `${p.customer_name || "Walk-in"} • ${fmtINR(p.grand_total)} (Cost ${fmtINR(p.total_cost)} • ${(p.items || []).length} piece row(s))`;
+            else if (r.action === "saveBusinessSettings") summary = p.store_name || "Store Profile";
+            return `
+                <div style="padding:10px 12px;border:1px solid var(--border);border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div>
+                        <div style="font-weight:700;">${esc(ACTION_LABELS[r.action] || r.action)}</div>
+                        <div style="font-size:0.76rem;color:var(--text-secondary);">${esc(summary)}</div>
+                        ${r.error ? `<div style="font-size:0.74rem;color:var(--red);margin-top:2px;">Reason: ${esc(r.error)}</div>` : ""}
+                    </div>
+                    <div style="text-align:right;">
+                        <span class="badge ${badge}">${stText}</span>
+                        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:3px;">${fmtAgo(r.applied_at || r.requested_at)}</div>
+                    </div>
+                </div>
+            `;
+        }).join("");
     }
 
     async function loadBiCharts() {
@@ -1576,10 +2407,18 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
+                    plugins: {
+                        legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtINR(ctx.parsed.y)}` } },
+                    },
                     scales: {
-                        x: { grid: { display: false }, ticks: { maxTicksLimit: 6, font: { size: 10 } } },
-                        y: { ticks: { font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { maxTicksLimit: 7, font: { size: 10 } } },
+                        y: {
+                            ticks: {
+                                font: { size: 10 },
+                                callback: (v) => Math.abs(v) >= 1000 ? "₹" + (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "k" : "₹" + v,
+                            },
+                        },
                     },
                 },
             });
@@ -1717,12 +2556,17 @@
         } catch (ex) { toast(ex.message || "Network error."); }
     }
 
-    async function handlePayStaffBtn(btn) {
+    function handlePayStaffBtn(btn) {
         const staffId = Number(btn.dataset.payStaffId || 0);
         const name = btn.dataset.payStaffName || "Staff";
         const amount = Number(btn.dataset.payStaffAmt || 0);
         const month = btn.dataset.payStaffMonth || "";
-        await payStaffSalary(staffId, name, amount, month, btn);
+        document.getElementById("ps-staff-id").value = staffId;
+        document.getElementById("ps-month").value = month;
+        document.getElementById("ps-info").innerHTML = `<strong>${esc(name)}</strong> &bull; Salary Month: <span class="mono">${esc(month)}</span>`;
+        document.getElementById("ps-amount").value = amount > 0 ? amount : "";
+        document.getElementById("ps-mode").value = "Cash";
+        openModal("modal-pay-salary");
     }
 
     async function markAtt(staffId, status) {
@@ -1732,24 +2576,33 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ staff_id: staffId, status }),
             });
-            if (res && res.ok) { toast("Attendance updated."); await refreshAllData(); }
+            if (res && res.ok) { await refreshAllData(); }
             else toast((res && res.error) || "Could not update attendance.");
         } catch (ex) { toast(ex.message || "Network error."); }
     }
 
-    async function payStaffSalary(staffId, name, amount, month, btn) {
-        if (!confirm(`Mark ${fmtINR(amount)} salary as PAID for ${name} (${month})?`)) return;
-        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+    async function submitPaySalaryModal(e) {
+        e.preventDefault();
+        const staffId = Number(document.getElementById("ps-staff-id").value || 0);
+        const month = document.getElementById("ps-month").value || "";
+        const amount = Number(document.getElementById("ps-amount").value || 0);
+        const payment_mode = document.getElementById("ps-mode").value || "Cash";
+        const btn = document.getElementById("ps-submit-btn");
+        if (btn) { btn.disabled = true; btn.textContent = "Submitting..."; }
         try {
             const res = await apiFetch("/api/finance?action=paySalary", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ staff_id: staffId, staff_name: name, amount, month, payment_mode: "Cash" }),
+                body: JSON.stringify({ staff_id: staffId, amount, month, payment_mode }),
             });
-            if (res && res.ok) { toast("Salary recorded."); await refreshAllData(); }
-            else toast((res && res.error) || "Could not record salary.");
+            if (res && res.ok) {
+                closeModal("modal-pay-salary");
+                await refreshAllData();
+            } else {
+                toast((res && res.error) || "Could not record salary.");
+            }
         } catch (ex) { toast(ex.message || "Network error."); }
-        finally { if (btn) { btn.disabled = false; btn.textContent = "Pay Salary"; } }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Confirm & Queue Salary Payment"; } }
     }
 
     async function submitAddStaff(e) {
@@ -1799,7 +2652,12 @@
         document.getElementById("exp-kpi-paid").textContent = fmtINR(f.expenses_paid_total || 0);
         document.getElementById("exp-kpi-pending").textContent = fmtINR(f.pending_expenses_amount || 0);
 
-        const rows = STATE.expensesFilter === "ALL" ? all : all.filter((x) => x.status === STATE.expensesFilter);
+        const q = String((document.getElementById("exp-search-input") && document.getElementById("exp-search-input").value) || "").trim().toLowerCase();
+        const rows = all.filter((x) => {
+            if (STATE.expensesFilter !== "ALL" && x.status !== STATE.expensesFilter) return false;
+            if (!q) return true;
+            return `${x.title || ""} ${x.category || ""} ${x.payment_mode || ""}`.toLowerCase().includes(q);
+        });
         const tbody = document.getElementById("expenses-tbody");
         if (!rows.length) {
             tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No expenses found.</td></tr>';
@@ -2024,37 +2882,242 @@
         finally { if (btn) { btn.disabled = false; btn.textContent = "Confirm Payment"; } }
     }
 
-    // ==================== BILL DETAIL ====================
+    // ==================== BILL DETAIL & ONLINE DETAILED BILL BUILDER ====================
     async function openBillDetail(billId) {
         try {
             const d = await apiFetch(`/api/bills?id=${billId}`);
             if (!d || !d.ok || !d.bill) return;
             const b = d.bill;
             const items = d.items || [];
-            document.getElementById("bd-title").textContent = `Bill ${b.bill_no}`;
+            const grand = Number(b.grand_total || 0);
+            const disc = Number(b.discount_amount || 0);
+            const sub = Number(b.subtotal || (grand + disc));
+            const itemsCost = items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.unit_cost || 0), 0);
+            const totalCost = Number(b.total_cost || 0) > 0 ? Number(b.total_cost) : (itemsCost > 0 ? itemsCost : +(grand * 0.75).toFixed(2));
+            const gp = +(grand - Number(b.total_gst || 0) - totalCost).toFixed(2);
+            const margin = grand > 0 ? ((gp / grand) * 100).toFixed(1) : "0.0";
+            const totalPcs = items.length ? items.reduce((s, x) => s + Math.max(1, Number(x.pcs || 1)), 0) : 1;
+            const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+
+            document.getElementById("bd-title").textContent = `Complete Detailed Bill — ${b.bill_no}`;
             document.getElementById("bd-body").innerHTML = `
-                <div style="display:flex;justify-content:space-between;color:var(--text-secondary);">
-                    <span>${esc(b.customer_name || "Walk-in")} ${b.customer_phone ? "• " + esc(b.customer_phone) : ""}</span>
-                    <span>${fmtDate(b.created_at)}</span>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--text-secondary);">
+                    <span><strong>${esc(b.customer_name || "Walk-in Customer")}</strong> ${b.customer_phone ? "• <span class='mono'>" + esc(b.customer_phone) + "</span>" : ""}</span>
+                    <span class="mono">${fmtDate(b.created_at)} • ${esc(b.payment_mode || "Cash")}</span>
                 </div>
-                <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-                    ${items.map((it) => `
-                        <div style="display:flex;justify-content:space-between;gap:8px;">
-                            <span>${esc(it.garment_name || "Item")} × ${Number(it.qty || 1)}</span>
-                            <span class="mono" style="font-weight:700;">${fmtINR(it.line_total)}</span>
-                        </div>
-                    `).join("")}
+                <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                        <thead>
+                            <tr style="background:#0F172A;color:#FFF;text-align:left;">
+                                <th style="padding:6px 8px;">SL</th>
+                                <th style="padding:6px 8px;">Article &amp; SKU</th>
+                                <th style="padding:6px 8px;text-align:center;">Pcs</th>
+                                <th style="padding:6px 8px;text-align:right;">Qty</th>
+                                <th style="padding:6px 8px;text-align:right;">Rate</th>
+                                <th style="padding:6px 8px;text-align:right;">Cost</th>
+                                <th style="padding:6px 8px;text-align:right;">Value</th>
+                                <th style="padding:6px 8px;text-align:right;">Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${items.length ? items.map((it, idx) => {
+                                const qty = Number(it.qty || 0);
+                                const lVal = Number(it.line_total || qty * Number(it.unit_price || 0));
+                                const lCost = +(qty * Number(it.unit_cost || 0)).toFixed(2);
+                                const lProf = +(lVal - lCost).toFixed(2);
+                                const uomS = String(it.uom || "Meters").toLowerCase().startsWith("m") ? "m" : "";
+                                return `
+                                    <tr style="border-bottom:1px solid var(--border);">
+                                        <td class="mono" style="padding:6px 8px;">${idx + 1}</td>
+                                        <td style="padding:6px 8px;"><strong>${esc(it.garment_name || "Item")}</strong>${it.sku ? ` <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">[${esc(it.sku)}]</span>` : ""}${it.colour ? `<div style="font-size:0.7rem;color:var(--text-muted);">${esc(it.colour)}</div>` : ""}</td>
+                                        <td class="mono" style="padding:6px 8px;text-align:center;">${Math.max(1, Number(it.pcs || 1))}</td>
+                                        <td class="mono" style="padding:6px 8px;text-align:right;">${qty.toFixed(uomS ? 2 : 0)}${uomS}</td>
+                                        <td class="mono" style="padding:6px 8px;text-align:right;">${fmtINR(it.unit_price)}</td>
+                                        <td class="mono" style="padding:6px 8px;text-align:right;color:#B45309;">${fmtINR(it.unit_cost)}</td>
+                                        <td class="mono" style="padding:6px 8px;text-align:right;font-weight:700;">${fmtINR(lVal)}</td>
+                                        <td class="mono" style="padding:6px 8px;text-align:right;font-weight:700;color:${lProf >= 0 ? "#16A34A" : "#DC2626"};">${fmtINR(lProf)}</td>
+                                    </tr>
+                                `;
+                            }).join("") : `<tr><td colspan="8" style="padding:12px;text-align:center;color:var(--text-muted);">Summary Bill (Total Cost ${fmtINR(totalCost)})</td></tr>`}
+                        </tbody>
+                    </table>
                 </div>
-                <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:4px;">
-                    ${Number(b.discount_amount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--text-muted);"><span>Discount</span><span class="mono">- ${fmtINR(b.discount_amount)}</span></div>` : ""}
-                    <div style="display:flex;justify-content:space-between;font-size:1rem;font-weight:800;">
-                        <span>Grand Total (${esc(b.payment_mode || "Cash")})</span>
-                        <span class="mono">${fmtINR(b.grand_total)}</span>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding-top:4px;">
+                    <div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+                        <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Pieces / Subtotal</div>
+                        <div class="mono" style="font-weight:800;">${totalPcs} Pcs${totalQty > 0 ? ` (${totalQty.toFixed(2)}m)` : ""} • ${fmtINR(sub)}</div>
+                    </div>
+                    <div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+                        <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Discount</div>
+                        <div class="mono" style="font-weight:800;">${disc > 0 ? "- " + fmtINR(disc) : "₹0"}</div>
+                    </div>
+                    <div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+                        <div style="font-size:0.7rem;color:#B45309;text-transform:uppercase;font-weight:700;">Verified Cost (COGS)</div>
+                        <div class="mono" style="font-weight:800;color:#B45309;">${fmtINR(totalCost)}</div>
+                    </div>
+                    <div style="padding:8px 10px;border:1.5px solid #0F172A;border-radius:8px;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;font-weight:700;">Grand Total / Profit</div>
+                        <div class="mono" style="font-weight:800;">${fmtINR(grand)} <span style="color:${gp >= 0 ? "#16A34A" : "#DC2626"};">(${fmtINR(gp)} • ${margin}%)</span></div>
                     </div>
                 </div>
             `;
             openModal("modal-bill-detail");
         } catch (_) {}
+    }
+
+    let _obRows = [];
+    function openOnlineAddBillModal() {
+        const garments = (STATE.bootstrap && STATE.bootstrap.garments) || [];
+        const dl = document.getElementById("ob-garments-datalist");
+        if (dl) {
+            dl.innerHTML = garments.map((g) => `<option value="${esc((g.sku ? g.sku + " — " : "") + g.name)}">Sell ₹${Number(g.selling_price || 0)} | Cost ₹${Number(g.cost_price || 0)}</option>`).join("");
+        }
+        const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+        document.getElementById("ob-date").value = today;
+        document.getElementById("ob-bill-no").value = "";
+        document.getElementById("ob-cust-name").value = "";
+        document.getElementById("ob-cust-phone").value = "";
+        document.getElementById("ob-discount").value = "0";
+        document.getElementById("ob-total").value = "";
+        document.getElementById("ob-cost").value = "";
+        document.getElementById("ob-notes").value = "";
+        _obRows = [{ garment_id: null, sku: "", garment_name: "", category: "Suiting & Shirting", colour: "Standard", pcs: 1, qty: 1, uom: "Meters", unit_price: "", unit_cost: "" }];
+        renderOnlineBillRows();
+        openModal("modal-add-online-bill");
+    }
+    function addOnlineBillRow() {
+        _obRows.push({ garment_id: null, sku: "", garment_name: "", category: "Suiting & Shirting", colour: "Standard", pcs: 1, qty: 1, uom: "Meters", unit_price: "", unit_cost: "" });
+        renderOnlineBillRows();
+    }
+    function removeOnlineBillRow(i) {
+        if (_obRows.length <= 1) return;
+        _obRows.splice(i, 1);
+        renderOnlineBillRows();
+    }
+    function onOnlineBillProductPick(i, val) {
+        const txt = String(val || "").trim();
+        const parts = txt.split(/\s+—\s+/);
+        const candSku = (parts[0] || "").trim().toUpperCase();
+        const garments = (STATE.bootstrap && STATE.bootstrap.garments) || [];
+        const m = garments.find((g) => (candSku && String(g.sku || "").toUpperCase() === candSku) || String(g.name || "").toLowerCase() === txt.toLowerCase());
+        if (m) {
+            _obRows[i].garment_id = Number(m.id) || null;
+            _obRows[i].sku = m.sku || "";
+            _obRows[i].garment_name = m.name || txt;
+            _obRows[i].category = m.category || "Suiting & Shirting";
+            _obRows[i].colour = m.colour || "Standard";
+            _obRows[i].unit_price = Number(m.selling_price || 0) || "";
+            _obRows[i].unit_cost = Number(m.cost_price || 0) || "";
+            renderOnlineBillRows();
+        } else {
+            _obRows[i].garment_name = parts.length > 1 ? parts.slice(1).join(" — ") : txt;
+            if (parts.length > 1) _obRows[i].sku = parts[0];
+        }
+    }
+    function onOnlineBillField(i, k, v) {
+        if (!_obRows[i]) return;
+        _obRows[i][k] = (k === "pcs") ? Math.max(1, Math.round(Number(v) || 1)) : (["qty", "unit_price", "unit_cost"].includes(k) ? (v === "" ? "" : Number(v)) : v);
+        const vEl = document.getElementById(`ob-val-${i}`);
+        if (vEl) vEl.textContent = fmtINR(Number(_obRows[i].qty || 0) * Number(_obRows[i].unit_price || 0));
+        recalcOnlineBillTotals();
+    }
+    function renderOnlineBillRows() {
+        const tb = document.getElementById("ob-items-tbody");
+        if (!tb) return;
+        tb.innerHTML = _obRows.map((r, i) => `
+            <tr style="border-bottom:1px solid var(--border);">
+                <td class="mono" style="padding:5px;">${i + 1}</td>
+                <td style="padding:5px;"><input type="text" list="ob-garments-datalist" class="input" style="height:30px;font-size:0.76rem;" placeholder="SKU or Article *" value="${esc(r.sku && r.garment_name ? r.sku + " — " + r.garment_name : r.garment_name)}" onchange="onOnlineBillProductPick(${i}, this.value)" required /></td>
+                <td style="padding:5px;"><input type="text" class="input" style="height:30px;font-size:0.76rem;" value="${esc(r.colour)}" oninput="onOnlineBillField(${i},'colour',this.value)" /></td>
+                <td style="padding:5px;"><input type="number" class="input mono" min="1" step="1" style="height:30px;font-size:0.76rem;" value="${r.pcs}" oninput="onOnlineBillField(${i},'pcs',this.value)" required /></td>
+                <td style="padding:5px;"><input type="number" class="input mono" min="0.05" step="0.05" style="height:30px;font-size:0.76rem;" value="${r.qty}" oninput="onOnlineBillField(${i},'qty',this.value)" required /></td>
+                <td style="padding:5px;"><select class="select" style="height:30px;font-size:0.74rem;padding:0 4px;" onchange="onOnlineBillField(${i},'uom',this.value)"><option value="Meters" ${r.uom === "Meters" ? "selected" : ""}>Meters</option><option value="Pieces" ${r.uom === "Pieces" ? "selected" : ""}>Pieces</option></select></td>
+                <td style="padding:5px;"><input type="number" class="input mono" min="0.01" step="0.01" placeholder="Rate *" style="height:30px;font-size:0.76rem;" value="${r.unit_price}" oninput="onOnlineBillField(${i},'unit_price',this.value)" required /></td>
+                <td style="padding:5px;"><input type="number" class="input mono" min="0.01" step="0.01" placeholder="Cost *" style="height:30px;font-size:0.76rem;" value="${r.unit_cost}" oninput="onOnlineBillField(${i},'unit_cost',this.value)" required /></td>
+                <td class="mono" id="ob-val-${i}" style="padding:5px;text-align:right;font-weight:700;">${fmtINR(Number(r.qty || 0) * Number(r.unit_price || 0))}</td>
+                <td style="padding:5px;">${_obRows.length > 1 ? `<button type="button" class="btn" style="height:24px;padding:0 6px;" onclick="removeOnlineBillRow(${i})">&times;</button>` : ""}</td>
+            </tr>
+        `).join("");
+        recalcOnlineBillTotals();
+    }
+    function recalcOnlineBillTotals() {
+        const sub = +_obRows.reduce((s, r) => s + Number(r.qty || 0) * Number(r.unit_price || 0), 0).toFixed(2);
+        const cost = +_obRows.reduce((s, r) => s + Number(r.qty || 0) * Number(r.unit_cost || 0), 0).toFixed(2);
+        const disc = Math.max(0, Number(document.getElementById("ob-discount").value || 0));
+        if (sub > 0) document.getElementById("ob-total").value = Math.max(0, +(sub - disc).toFixed(2));
+        if (cost > 0) document.getElementById("ob-cost").value = cost;
+        updateOnlineBillProfitBanner();
+    }
+    function prorateOnlineBillCost() {
+        const target = Number(document.getElementById("ob-cost").value || 0);
+        if (!(target > 0) || !_obRows.length) return toast("Enter Total Cost > ₹0 first to prorate.");
+        const totVal = _obRows.reduce((s, r) => s + Math.max(0, Number(r.qty || 0) * Number(r.unit_price || 0)), 0);
+        const totQty = _obRows.reduce((s, r) => s + Math.max(0.01, Number(r.qty || 1)), 0);
+        let rem = target;
+        _obRows.forEach((r, idx) => {
+            const q = Math.max(0.01, Number(r.qty || 1));
+            const lv = Math.max(0, q * Number(r.unit_price || 0));
+            const share = idx === _obRows.length - 1 ? rem : +(target * (totVal > 0 ? lv / totVal : q / totQty)).toFixed(2);
+            rem = +(rem - share).toFixed(2);
+            r.unit_cost = +(Math.max(0.01, share) / q).toFixed(2);
+        });
+        renderOnlineBillRows();
+        document.getElementById("ob-cost").value = target;
+        updateOnlineBillProfitBanner();
+    }
+    function updateOnlineBillProfitBanner() {
+        const tot = Number(document.getElementById("ob-total").value || 0);
+        const cost = Number(document.getElementById("ob-cost").value || 0);
+        const el = document.getElementById("ob-profit-banner");
+        if (!el) return;
+        if (!(tot > 0) || !(cost > 0)) {
+            el.textContent = "Compulsory Rule: Both Final Bill Total and Total Cost (COGS) must be > ₹0 (Selling Price can never equal Gross Profit).";
+            return;
+        }
+        const gp = +(tot - cost).toFixed(2);
+        const pct = ((gp / tot) * 100).toFixed(1);
+        el.innerHTML = gp <= 0
+            ? `<strong style="color:#DC2626;">BELOW-COST LOSS WARNING:</strong> Total ${fmtINR(tot)} &minus; Cost ${fmtINR(cost)} = <strong>${fmtINR(gp)} (${pct}%)</strong>`
+            : `<strong>Verified Profit:</strong> Bill Total <strong>${fmtINR(tot)}</strong> &minus; Verified Cost <strong>${fmtINR(cost)}</strong> = Gross Profit <strong style="color:#16A34A;">${fmtINR(gp)} (${pct}%)</strong>`;
+    }
+    async function submitOnlineDetailedBill(e) {
+        e.preventDefault();
+        const tot = Number(document.getElementById("ob-total").value || 0);
+        const cost = Number(document.getElementById("ob-cost").value || 0);
+        if (!(tot > 0) || !(cost > 0)) return toast("Both Bill Total and Cost (COGS) must be > ₹0.");
+        for (let i = 0; i < _obRows.length; i++) {
+            if (!(Number(_obRows[i].unit_cost) > 0)) prorateOnlineBillCost();
+            if (!(Number(_obRows[i].unit_cost) > 0)) return toast(`Row #${i + 1}: Cost Rate > ₹0 is compulsory.`);
+        }
+        if (cost >= tot && !window.confirm(`Cost (${fmtINR(cost)}) is >= Bill Total (${fmtINR(tot)}). Record below-cost bill anyway?`)) return;
+        const btn = document.getElementById("ob-submit-btn");
+        if (btn) { btn.disabled = true; btn.textContent = "Submitting..."; }
+        try {
+            const res = await apiFetch("/api/finance?action=addManualBill", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    bill_date: document.getElementById("ob-date").value,
+                    bill_no: document.getElementById("ob-bill-no").value,
+                    customer_name: document.getElementById("ob-cust-name").value || "Walk-in Customer",
+                    customer_phone: document.getElementById("ob-cust-phone").value,
+                    discount_amount: Number(document.getElementById("ob-discount").value || 0),
+                    grand_total: tot,
+                    total_cost: cost,
+                    payment_mode: document.getElementById("ob-mode").value,
+                    notes: document.getElementById("ob-notes").value,
+                    items: _obRows,
+                }),
+            });
+            if (res && res.ok) {
+                closeModal("modal-add-online-bill");
+                toast(res.message || "Detailed bill queued to Showroom!");
+                await refreshAllData();
+            } else {
+                toast((res && res.error) || "Could not submit bill.");
+            }
+        } catch (ex) { toast(ex.message || "Network error."); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = "Queue Detailed Bill to Showroom & Sync"; } }
     }
 
     // ==================== BUSINESS SETTINGS & PASSWORD ====================
@@ -2121,15 +3184,16 @@
         const cur = document.getElementById("pwd-current").value;
         const nw = document.getElementById("pwd-new").value;
         const cf = document.getElementById("pwd-confirm").value;
+        if (nw.length < 4) { toast("New password must be at least 4 characters."); return; }
         if (nw !== cf) { toast("New passwords do not match."); return; }
         const res = await apiFetch("/api/auth?action=changePassword", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ current_password: cur, new_password: nw }),
+            body: JSON.stringify({ currentPassword: cur, newPassword: nw }),
         });
         if (res && res.ok) {
             e.target.reset();
-            toast("Owner password updated.");
+            toast(res.message || "Owner password updated.");
         } else {
             toast((res && res.error) || "Could not update password.");
         }
