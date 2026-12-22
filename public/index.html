@@ -1216,9 +1216,9 @@
                         <div class="kpi-sub" id="bills-kpi-today-sub">0 receipts today</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label">Loaded Recent Bills</div>
+                        <div class="kpi-label">Bills Listed</div>
                         <div class="kpi-val" id="bills-kpi-loaded">0</div>
-                        <div class="kpi-sub">Latest synced showroom invoices</div>
+                        <div class="kpi-sub">Newest first, by month and day</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-label">All-Time Total Revenue</div>
@@ -1229,12 +1229,15 @@
                 <div class="panel">
                     <div class="panel-head">
                         <div class="chip-row" id="bills-filter-chips">
-                            <button type="button" class="chip active" onclick="setBillsFilter('ALL', this)">All Recent</button>
+                            <button type="button" class="chip active" onclick="setBillsFilter('ALL', this)">All Bills</button>
                             <button type="button" class="chip" onclick="setBillsFilter('TODAY', this)">Today Only</button>
                             <button type="button" class="chip" onclick="setBillsFilter('CASH', this)">Cash</button>
                             <button type="button" class="chip" onclick="setBillsFilter('UPI', this)">UPI / QR</button>
                             <button type="button" class="chip" onclick="setBillsFilter('SPLIT', this)">Split / Card</button>
                         </div>
+                        <select id="bills-month-select" class="input" style="width:auto;" aria-label="Month" onchange="renderBillsExplorer()">
+                            <option value="">All months</option>
+                        </select>
                         <div class="search-bar-inline">
                             <input type="search" id="bills-search-input" class="input" placeholder="Search Bill #, customer name, or phone..." oninput="renderBillsExplorer()" />
                         </div>
@@ -2127,6 +2130,34 @@
         renderBillsExplorer();
     }
 
+    // Shop date (YYYY-MM-DD, India time) of a bill.
+    function billDay(d) {
+        const t = new Date(d);
+        return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    }
+
+    // Newest month first, newest day first inside it, newest bill first inside the day; each with its count and total.
+    function groupBillsByMonth(rows) {
+        const months = [];
+        const sorted = rows.map((row) => ({ row, day: billDay(row.created_at) }))
+            .sort((a, z) => z.day.localeCompare(a.day) || (new Date(z.row.created_at) - new Date(a.row.created_at)) || String(z.row.bill_no).localeCompare(String(a.row.bill_no)));
+        for (const { row, day } of sorted) {
+            const key = day.slice(0, 7);
+            let m = months[months.length - 1];
+            if (!m || m.key !== key) months.push(m = { key, count: 0, paise: 0, days: [] });
+            let d = m.days[m.days.length - 1];
+            if (!d || d.key !== day) m.days.push(d = { key: day, count: 0, paise: 0, rows: [] });
+            const p = Math.round(Number(row.grand_total || 0) * 100);
+            m.count++; m.paise += p; d.count++; d.paise += p;
+            d.rows.push(row);
+        }
+        return months;
+    }
+
+    function dayText(key, opts) {
+        return key ? new Date(`${key.length === 7 ? key + "-01" : key}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", ...opts }) : "No date";
+    }
+
     function renderBillsExplorer() {
         const tb = document.getElementById("bills-explorer-tbody");
         if (!tb) return;
@@ -2150,8 +2181,14 @@
         document.getElementById("bills-kpi-all-sub").textContent = `${k.total_bills ?? f.bills_count ?? merged.length} completed showroom bills`;
 
         const q = String((document.getElementById("bills-search-input") && document.getElementById("bills-search-input").value) || "").trim().toLowerCase();
+        const sel = document.getElementById("bills-month-select");
+        const monthKeys = groupBillsByMonth(merged).map((m) => m.key).filter(Boolean);
+        const month = monthKeys.includes(sel.value) ? sel.value : "";
+        sel.innerHTML = '<option value="">All months</option>' + monthKeys.map((k2) => `<option value="${k2}">${dayText(k2, { month: "long", year: "numeric" })}</option>`).join("");
+        sel.value = month;
         const filtered = merged.filter((r) => {
             const mode = String(r.payment_mode || "Cash").toUpperCase();
+            if (month && billDay(r.created_at).slice(0, 7) !== month) return false;
             if (STATE.billsFilter === "TODAY" && !todayIds.has(Number(r.id))) return false;
             if (STATE.billsFilter === "CASH" && mode !== "CASH") return false;
             if (STATE.billsFilter === "UPI" && !mode.includes("UPI") && !mode.includes("QR")) return false;
@@ -2165,7 +2202,7 @@
             tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">No bills match your filter.</td></tr>';
             return;
         }
-        tb.innerHTML = filtered.map((r) => {
+        const billRow = (r) => {
             const grand = Number(r.grand_total || 0);
             const gst = Number(r.total_gst || 0);
             const netEx = grand - gst;
@@ -2188,7 +2225,13 @@
                     <td data-label="Details" style="text-align:right;"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();openBillDetail(${r.id})">View Sheet</button></td>
                 </tr>
             `;
-        }).join("");
+        };
+        const headRow = (label, g, css) => `
+                <tr style="${css}"><td colspan="7" class="m-full" style="color:inherit;font-weight:inherit;"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;"><span>${label}</span><span class="mono">${g.count} bill${g.count === 1 ? "" : "s"} · ${fmtINR(g.paise / 100)}</span></div></td></tr>`;
+        tb.innerHTML = groupBillsByMonth(filtered).map((m) =>
+            headRow(dayText(m.key, { month: "long", year: "numeric" }), m, "background:#111;color:#fff;font-weight:800;") +
+            m.days.map((d) => headRow(dayText(d.key, { weekday: "short", day: "2-digit", month: "short" }), d, "background:#F4F4F4;font-weight:700;") + d.rows.map(billRow).join("")).join("")
+        ).join("");
     }
 
     function openInventoryLowStock() {
