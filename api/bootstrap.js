@@ -59,7 +59,7 @@ module.exports = async function handler(req, res) {
                 GROUP BY category
                 ORDER BY stock_value DESC
             `),
-            queryRead("SELECT * FROM bills ORDER BY id DESC LIMIT 50"),
+            queryRead("SELECT * FROM bills WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED') ORDER BY created_at DESC, id DESC LIMIT 500"),
             queryRead(`
                 SELECT sl.*, g.name AS garment_name, g.size, g.colour
                 FROM stock_ledger sl
@@ -67,7 +67,7 @@ module.exports = async function handler(req, res) {
                 ORDER BY sl.id DESC LIMIT 40
             `),
             queryRead("SELECT * FROM notification_logs ORDER BY id DESC LIMIT 40"),
-            queryRead("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM bills"),
+            queryRead("SELECT COALESCE((SELECT current_val FROM bill_sequence WHERE id = 1), COUNT(*)) + 1 AS next_id FROM bills").catch(() => queryRead("SELECT COUNT(*)::int + 1 AS next_id FROM bills")),
             getDbStatus(),
         ]);
 

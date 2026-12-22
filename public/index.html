@@ -2140,7 +2140,7 @@
         [...todayList, ...recentList].forEach((row) => {
             if (row && row.id && !map.has(Number(row.id))) map.set(Number(row.id), row);
         });
-        const merged = Array.from(map.values()).sort((a, z) => Number(z.id) - Number(a.id));
+        const merged = Array.from(map.values()).sort((a, z) => (new Date(z.created_at) - new Date(a.created_at)) || (Number(z.id) - Number(a.id)));
         const todayIds = new Set(todayList.map((r) => Number(r.id)));
 
         document.getElementById("bills-kpi-today").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);

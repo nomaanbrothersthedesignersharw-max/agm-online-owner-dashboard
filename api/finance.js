@@ -36,11 +36,86 @@ function getPeriodBounds(period = "all", customStart = "", customEnd = "") {
     return { start: "2000-01-01", end: "2099-12-31", label: "All Time" };
 }
 
+const OPERATING_EXPENSE_FILTER = `
+    dealer_bill_id IS NULL
+    AND UPPER(COALESCE(expense_type, '')) NOT IN ('WHOLESALE', 'DEALER_BILL', 'WHOLESALE_BILL', 'WHOLESALE_STOCK')
+`;
+
+async function queryExpensesWithFallback(sqlWithFilter, sqlPlain, params = []) {
+    try {
+        return (await queryRead(sqlWithFilter, params)).rows || [];
+    } catch (err) {
+        if (err && err.code === "42703") return safeQuery(sqlPlain, params);
+        if (err && err.code === "42P01") return [];
+        throw err;
+    }
+}
+
+async function queryWholesaleSummary() {
+    const dealerRows = await safeQuery(`
+        SELECT
+            COUNT(*) FILTER (WHERE COALESCE(payment_status, 'UNPAID') != 'PAID' AND COALESCE(pending_amount, grand_total - paid_amount, 0) > 0)::int AS pending_count,
+            COALESCE(SUM(CASE WHEN COALESCE(payment_status, 'UNPAID') != 'PAID' THEN GREATEST(0, COALESCE(pending_amount, grand_total - paid_amount, 0)) ELSE 0 END), 0) AS pending_amount
+        FROM dealer_bills
+    `);
+    const pbRows = await safeQuery(`
+        SELECT
+            COUNT(*) FILTER (WHERE COALESCE(payment_status, 'PENDING') != 'PAID' AND COALESCE(balance_pending, grand_total - paid_amount, 0) > 0)::int AS pending_count,
+            COALESCE(SUM(CASE WHEN COALESCE(payment_status, 'PENDING') != 'PAID' THEN GREATEST(0, COALESCE(balance_pending, grand_total - paid_amount, 0)) ELSE 0 END), 0) AS pending_amount
+        FROM purchase_bills
+    `);
+    const d = dealerRows[0] || {};
+    const p = pbRows[0] || {};
+    return [{
+        pending_count: Number(d.pending_count || 0) + Number(p.pending_count || 0),
+        pending_amount: Number(d.pending_amount || 0) + Number(p.pending_amount || 0),
+    }];
+}
+
+async function queryWholesalePayablesList() {
+    const dealerList = await safeQuery(`
+        SELECT db.id,
+               db.bill_no AS purchase_no,
+               COALESCE(d.name, 'Wholesale Dealer') AS supplier_name,
+               db.bill_no AS invoice_no,
+               db.grand_total,
+               COALESCE(db.paid_amount, 0) AS paid_amount,
+               COALESCE(db.pending_amount, GREATEST(0, db.grand_total - COALESCE(db.paid_amount, 0))) AS balance_pending,
+               CASE WHEN COALESCE(db.pending_amount, db.grand_total - COALESCE(db.paid_amount, 0), 0) <= 0 THEN 'PAID'
+                    WHEN COALESCE(db.paid_amount, 0) > 0 THEN 'PARTIAL'
+                    ELSE 'PENDING' END AS payment_status,
+               NULL::date AS due_date,
+               COALESCE(db.notes, '') AS garment_summary
+        FROM dealer_bills db
+        LEFT JOIN dealers d ON d.id = db.dealer_id
+        ORDER BY CASE WHEN COALESCE(db.pending_amount, db.grand_total - COALESCE(db.paid_amount, 0), 0) <= 0 THEN 1 ELSE 0 END, db.bill_date DESC, db.id DESC
+        LIMIT 40
+    `);
+    if (dealerList.length > 0) return dealerList;
+    return safeQuery(`
+        SELECT pb.id, pb.purchase_no, pb.supplier_name, pb.invoice_no, pb.grand_total, pb.paid_amount,
+               COALESCE(pb.balance_pending, GREATEST(0, pb.grand_total - pb.paid_amount)) AS balance_pending,
+               pb.payment_status, pb.due_date, pb.garment_summary
+        FROM purchase_bills pb
+        ORDER BY CASE WHEN COALESCE(pb.payment_status,'PENDING')='PAID' THEN 1 ELSE 0 END, pb.id DESC
+        LIMIT 30
+    `);
+}
+
 async function computeSummary(period = "all", customStart = "", customEnd = "") {
     const bounds = getPeriodBounds(period, customStart, customEnd);
     const todayStr = getISTDateString();
 
-    const [billRows, costRows, expRows, wholesaleRows, staffRows, stockRows] = await Promise.all([
+    const expFields = `
+        COALESCE(SUM(amount), 0) AS all_total,
+        COALESCE(SUM(CASE WHEN expense_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN amount ELSE 0 END), 0) AS all_today,
+        COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END), 0) AS paid_total,
+        COALESCE(SUM(CASE WHEN status = 'PAID' AND expense_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN amount ELSE 0 END), 0) AS paid_today,
+        COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending_count,
+        COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) AS pending_amount
+    `;
+
+    const [billRows, costRows, expRows, wholesaleRows, staffRows, stockRows, adjRows] = await Promise.all([
         safeQuery(`
             SELECT
                 COUNT(*)::int AS bills_count,
@@ -56,50 +131,64 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
               AND (created_at)::date >= $1::date
               AND (created_at)::date <= $2::date
         `, [bounds.start, bounds.end]),
-        // COGS: use the cost the desktop snapshotted on the bill at checkout (V033 profit engine). Never
-        // re-price history with today's garments.cost_price. Older bills without total_cost fall back to
-        // the unit_cost captured on their lines.
-        safeQuery(`
-            WITH per_bill AS (
-                SELECT
-                    b.id,
-                    (b.created_at)::date AS bill_date,
-                    b.grand_total,
-                    COALESCE(b.profit_method, '') AS profit_method,
-                    CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
-                         ELSE COALESCE(
-                             NULLIF((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0),
-                             ROUND((b.grand_total - COALESCE(b.total_gst, 0)) * 0.75, 2)
-                         )
-                    END AS cost
-                FROM bills b
-                WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                  AND (b.created_at)::date >= $1::date
-                  AND (b.created_at)::date <= $2::date
-            )
-            SELECT
-                COALESCE(SUM(cost), 0) AS total_cost_lines,
-                COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
-                COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
-            FROM per_bill
-        `, [bounds.start, bounds.end]),
-        safeQuery(`
-            SELECT
-                COALESCE(SUM(amount), 0) AS all_total,
-                COALESCE(SUM(CASE WHEN expense_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN amount ELSE 0 END), 0) AS all_today,
-                COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END), 0) AS paid_total,
-                COALESCE(SUM(CASE WHEN status = 'PAID' AND expense_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN amount ELSE 0 END), 0) AS paid_today,
-                COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending_count,
-                COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) AS pending_amount
-            FROM shop_expenses
-            WHERE expense_date >= $1::date AND expense_date <= $2::date
-        `, [bounds.start, bounds.end]),
-        safeQuery(`
-            SELECT
-                COUNT(*) FILTER (WHERE COALESCE(payment_status, 'PENDING') != 'PAID' AND COALESCE(balance_pending, grand_total - paid_amount, 0) > 0)::int AS pending_count,
-                COALESCE(SUM(CASE WHEN COALESCE(payment_status, 'PENDING') != 'PAID' THEN GREATEST(0, COALESCE(balance_pending, grand_total - paid_amount, 0)) ELSE 0 END), 0) AS pending_amount
-            FROM purchase_bills
-        `),
+        // COGS: matches V046 agm_bill_cost rule on Desktop ERP (snapshotted bill total_cost -> line unit_cost / garment cost_price -> 75% floor).
+        (async () => {
+            try {
+                return (await queryRead(`
+                    WITH per_bill AS (
+                        SELECT
+                            b.id,
+                            (b.created_at)::date AS bill_date,
+                            b.grand_total,
+                            COALESCE(b.profit_method, '') AS profit_method,
+                            agm_bill_cost(b.total_cost, b.grand_total, b.total_gst, b.id) AS cost
+                        FROM bills b
+                        WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                          AND (b.created_at)::date >= $1::date
+                          AND (b.created_at)::date <= $2::date
+                    )
+                    SELECT
+                        COALESCE(SUM(cost), 0) AS total_cost_lines,
+                        COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
+                        COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
+                    FROM per_bill
+                `, [bounds.start, bounds.end])).rows || [];
+            } catch (err) {
+                if (err && (err.code === "42883" || err.code === "42703" || err.code === "42P01")) {
+                    return safeQuery(`
+                        WITH per_bill AS (
+                            SELECT
+                                b.id,
+                                (b.created_at)::date AS bill_date,
+                                b.grand_total,
+                                COALESCE(b.profit_method, '') AS profit_method,
+                                CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
+                                     ELSE COALESCE(
+                                         NULLIF((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0),
+                                         ROUND((b.grand_total - COALESCE(b.total_gst, 0)) * 0.75, 2)
+                                     )
+                                END AS cost
+                            FROM bills b
+                            WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                              AND (b.created_at)::date >= $1::date
+                              AND (b.created_at)::date <= $2::date
+                        )
+                        SELECT
+                            COALESCE(SUM(cost), 0) AS total_cost_lines,
+                            COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
+                            COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
+                        FROM per_bill
+                    `, [bounds.start, bounds.end]);
+                }
+                throw err;
+            }
+        })(),
+        queryExpensesWithFallback(
+            `SELECT ${expFields} FROM shop_expenses WHERE (${OPERATING_EXPENSE_FILTER}) AND expense_date >= $1::date AND expense_date <= $2::date`,
+            `SELECT ${expFields} FROM shop_expenses WHERE expense_date >= $1::date AND expense_date <= $2::date`,
+            [bounds.start, bounds.end]
+        ),
+        queryWholesaleSummary(),
         safeQuery(`
             SELECT
                 COUNT(*)::int AS total_staff,
@@ -118,6 +207,17 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
             FROM garments
             WHERE active = TRUE
         `),
+        safeQuery(`
+            SELECT
+                COALESCE(SUM(sales), 0) AS sales,
+                COALESCE(SUM(net), 0) AS net,
+                COALESCE(SUM(cost), 0) AS cost,
+                COALESCE(SUM(sales) FILTER (WHERE (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date), 0) AS sales_today,
+                COALESCE(SUM(net) FILTER (WHERE (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date), 0) AS net_today,
+                COALESCE(SUM(cost) FILTER (WHERE (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date), 0) AS cost_today
+            FROM agm_sales_adjustments
+            WHERE (created_at)::date >= $1::date AND (created_at)::date <= $2::date
+        `, [bounds.start, bounds.end]),
     ]);
 
     const b = billRows[0] || {};
@@ -126,13 +226,14 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
     const w = wholesaleRows[0] || {};
     const st = staffRows[0] || {};
     const sk = stockRows[0] || {};
+    const adj = adjRows[0] || {};
 
-    const totalRevenue = Number(b.total_revenue || 0);
-    const todayRevenue = Number(b.today_revenue || 0);
-    const totalNetExGst = Number(b.total_net_ex_gst || 0);
-    const todayNetExGst = Number(b.today_net_ex_gst || 0);
-    const totalCost = Number(c.total_cost_lines || 0);
-    const todayCost = Number(c.today_cost_lines || 0);
+    const totalRevenue = Number(b.total_revenue || 0) + Number(adj.sales || 0);
+    const todayRevenue = Number(b.today_revenue || 0) + Number(adj.sales_today || 0);
+    const totalNetExGst = Number(b.total_net_ex_gst || 0) + Number(adj.net || 0);
+    const todayNetExGst = Number(b.today_net_ex_gst || 0) + Number(adj.net_today || 0);
+    const totalCost = Number(c.total_cost_lines || 0) + Number(adj.cost || 0);
+    const todayCost = Number(c.today_cost_lines || 0) + Number(adj.cost_today || 0);
     const totalGross = +(totalNetExGst - totalCost).toFixed(2);
     const todayGross = +(todayNetExGst - todayCost).toFixed(2);
     const allExpTotal = Number(e.all_total || 0);
@@ -475,7 +576,11 @@ module.exports = async function handler(req, res) {
                      GROUP BY 1 ORDER BY 1 ASC`,
                     [sDate, eDate]
                 ),
-                safeQuery(
+                queryExpensesWithFallback(
+                    `SELECT ${expGroupSql} AS bucket, COALESCE(SUM(amount), 0) AS expenses
+                     FROM shop_expenses
+                     WHERE (${OPERATING_EXPENSE_FILTER}) AND expense_date >= $1::date AND expense_date <= $2::date
+                     GROUP BY 1 ORDER BY 1 ASC`,
                     `SELECT ${expGroupSql} AS bucket, COALESCE(SUM(amount), 0) AS expenses
                      FROM shop_expenses
                      WHERE expense_date >= $1::date AND expense_date <= $2::date
@@ -540,23 +645,19 @@ module.exports = async function handler(req, res) {
         // Default: full CEO Executive Overview
         const [summary, expenses, payables, staff, todayReceipts] = await Promise.all([
             computeSummary(period, startDate, endDate),
-            safeQuery("SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 40"),
-            safeQuery(`
-                SELECT pb.id, pb.purchase_no, pb.supplier_name, pb.invoice_no, pb.grand_total, pb.paid_amount,
-                       COALESCE(pb.balance_pending, GREATEST(0, pb.grand_total - pb.paid_amount)) AS balance_pending,
-                       pb.payment_status, pb.due_date, pb.garment_summary
-                FROM purchase_bills pb
-                ORDER BY CASE WHEN COALESCE(pb.payment_status,'PENDING')='PAID' THEN 1 ELSE 0 END, pb.id DESC
-                LIMIT 30
-            `),
+            queryExpensesWithFallback(
+                `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses WHERE (${OPERATING_EXPENSE_FILTER}) ORDER BY expense_date DESC, id DESC LIMIT 50`,
+                `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 50`
+            ),
+            queryWholesalePayablesList(),
             getStaffAttendanceOverview(),
             safeQuery(`
-                SELECT id, bill_no, customer_name, customer_phone, payment_mode, grand_total, created_at
+                SELECT id, bill_no, printed_bill_no, customer_name, customer_phone, payment_mode, grand_total, created_at
                 FROM bills
                 WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
                   AND (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
-                ORDER BY id DESC
-                LIMIT 50
+                ORDER BY created_at DESC, id DESC
+                LIMIT 100
             `),
         ]);
 

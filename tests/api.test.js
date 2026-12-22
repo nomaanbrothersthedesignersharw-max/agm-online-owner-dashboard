@@ -36,6 +36,7 @@ let auth, finance, bills, health, pool;
 test.before(async () => {
     if (skip) return;
     process.env.PRIMARY_DATABASE_URL = DB;
+    process.env.PGOPTIONS = "-c timezone=GMT"; // the cloud database runs on GMT
     process.env.SESSION_SECRET = crypto.randomBytes(32).toString("hex");
     process.env.DASHBOARD_PASSWORD = "correct-horse-1";
     const db = require("../lib/db");
@@ -161,4 +162,20 @@ test("profit uses the bill's snapshotted cost, not today's catalogue cost", { sk
     assert.equal(r.statusCode, 200, JSON.stringify(r.body));
     assert.equal(r.body.summary.total_cost_lines, 975);
     assert.equal(r.body.summary.estimated_cost_revenue, 525);
+});
+
+test("a bill made just after midnight in India counts as today", { skip }, async () => {
+    const c = cookieFrom(await login("new-password-22", "10.0.0.5"));
+    const today = async () => {
+        const r = mockRes();
+        await finance(mockReq({ query: { action: "summary", period: "all" }, cookie: c }), r);
+        assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+        return r.body.summary;
+    };
+    await pool.query("ALTER TABLE bills ADD COLUMN IF NOT EXISTS customer_phone TEXT, ADD COLUMN IF NOT EXISTS customer_name TEXT, ADD COLUMN IF NOT EXISTS discount_amount NUMERIC DEFAULT 0");
+    const before = await today();
+    await pool.query("INSERT INTO bills (bill_no, grand_total, total_cost, created_at) VALUES ('T3', 1000, 600, (now() AT TIME ZONE 'Asia/Kolkata')::date + time '00:30')");
+    const after = await today();
+    assert.equal(after.today_bills - before.today_bills, 1);
+    assert.equal(after.today_revenue - before.today_revenue, 1000);
 });
