@@ -179,3 +179,38 @@ test("a bill made just after midnight in India counts as today", { skip }, async
     assert.equal(after.today_bills - before.today_bills, 1);
     assert.equal(after.today_revenue - before.today_revenue, 1000);
 });
+
+test("no built-in PIN: sign-in stays closed until a password is set", { skip }, async () => {
+    const lib = require("../lib/auth");
+    const saved = { ...process.env };
+    const reset = async () => { await pool.query("DELETE FROM dashboard_auth"); lib._resetVersionCache(); };
+    try {
+        delete process.env.SESSION_SECRET;
+        delete process.env.DASHBOARD_PASSWORD;
+        delete process.env.OWNER_PIN;
+        await reset();
+        assert.equal((await login("12340", "10.0.0.6")).statusCode, 503);
+        process.env.OWNER_PIN = "12340"; // the published PIN is refused even when set on purpose
+        await reset();
+        assert.equal((await login("12340", "10.0.0.6")).statusCode, 503);
+        const closed = mockRes();
+        await finance(mockReq({ query: { action: "pulse" } }), closed);
+        assert.equal(closed.statusCode, 401);
+
+        process.env.DASHBOARD_PASSWORD = "strong-password-33";
+        await reset();
+        assert.equal((await login("12340", "10.0.0.6")).statusCode, 401);
+        const ok = await login("strong-password-33", "10.0.0.6");
+        assert.equal(ok.statusCode, 200, JSON.stringify(ok.body));
+        const open = mockRes();
+        await finance(mockReq({ query: { action: "pulse" }, cookie: cookieFrom(ok) }), open);
+        assert.equal(open.statusCode, 200);
+        const back = mockRes();
+        await auth(mockReq({ method: "POST", query: { action: "changePassword" }, body: { currentPassword: "strong-password-33", newPassword: "12340" }, cookie: cookieFrom(ok), ip: "10.0.0.6" }), back);
+        assert.equal(back.statusCode, 400);
+    } finally {
+        for (const k of ["SESSION_SECRET", "DASHBOARD_PASSWORD", "OWNER_PIN"]) {
+            if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
+        }
+    }
+});

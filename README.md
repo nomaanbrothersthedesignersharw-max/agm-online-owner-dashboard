@@ -10,7 +10,7 @@ queued in `owner_action_requests` and applied by the shop PC within a minute whi
 |---|---|---|
 | `PRIMARY_DATABASE_URL` (or `DATABASE_URL` / `POSTGRES_URL`) | **Required** | Existing Neon PostgreSQL connection string. |
 | `SESSION_SECRET` | Optional | 32+ random characters. If omitted, a 64-char cryptographic secret is generated once and persisted in `dashboard_auth.session_secret` in Neon. |
-| `DASHBOARD_PASSWORD` | Optional | Optional initial password override (4+ chars). If omitted, inherits the existing `store_settings.owner_pin_hash` (or initial PIN `12340`); change anytime from Settings. |
+| `DASHBOARD_PASSWORD` | **Required for first sign-in** | Your first password; use a strong one. There is no built-in password: sign-in stays closed until this is set (or the database already holds an owner password). Change it anytime from Settings. |
 | `RECEIPT_SIGN_SECRET` | Optional | 32+ chars. Enables signed digital receipt links (`/api/receipt`). |
 
 Removed in v3: `SECONDARY_DATABASE_URL` (Supabase mirror), `STAFF_PIN`, hardcoded fallback secrets and default password.

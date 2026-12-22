@@ -1,5 +1,6 @@
 const {
     MIN_PASSWORD_LEN,
+    REVOKED_PIN,
     hashPassword,
     checkPassword,
     getAuthRow,
@@ -52,6 +53,9 @@ module.exports = async function handler(req, res) {
             }
             if (newPwd.length < MIN_PASSWORD_LEN) {
                 return res.status(400).json({ ok: false, error: `New password must be at least ${MIN_PASSWORD_LEN} characters.` });
+            }
+            if (newPwd === REVOKED_PIN) {
+                return res.status(400).json({ ok: false, error: "That PIN is public. Choose a different password." });
             }
             const upd = await queryWrite(
                 "UPDATE dashboard_auth SET password_hash = $1, session_version = session_version + 1, updated_at = NOW() WHERE id = 1 RETURNING session_version",
