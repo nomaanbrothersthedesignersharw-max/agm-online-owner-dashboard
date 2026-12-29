@@ -3,7 +3,7 @@
  * (single source of truth for GST invoices and stock). Owner requests go through /api/requests.
  */
 const { requireAuth } = require("../lib/auth");
-const { queryRead } = require("../lib/db");
+const { queryRead, consistentRead } = require("../lib/db");
 
 module.exports = async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
@@ -18,13 +18,15 @@ module.exports = async function handler(req, res) {
         if (!billNo && !(Number.isInteger(id) && id > 0)) {
             return res.status(400).json({ ok: false, error: "bill_no or id required" });
         }
-        const bRes = billNo
-            ? await queryRead("SELECT * FROM bills WHERE bill_no = $1 LIMIT 1", [billNo])
-            : await queryRead("SELECT * FROM bills WHERE id = $1 LIMIT 1", [id]);
-        const bill = bRes.rows[0] || null;
-        if (!bill) return res.status(200).json({ ok: true, bill: null, items: [] });
-        const itemsRes = await queryRead("SELECT * FROM bill_items WHERE bill_id = $1 ORDER BY id ASC", [bill.id]);
-        return res.status(200).json({ ok: true, bill, items: itemsRes.rows });
+        const found = await consistentRead(async () => {
+            const bRes = billNo
+                ? await queryRead("SELECT * FROM bills WHERE bill_no = $1 LIMIT 1", [billNo])
+                : await queryRead("SELECT * FROM bills WHERE id = $1 LIMIT 1", [id]);
+            const bill = bRes.rows[0] || null;
+            if (!bill) return { bill: null, items: [] };
+            return { bill, items: (await queryRead("SELECT * FROM bill_items WHERE bill_id = $1 ORDER BY id ASC", [bill.id])).rows };
+        });
+        return res.status(200).json({ ok: true, ...found });
     } catch (err) {
         console.error("[bills]", err);
         return res.status(500).json({ ok: false, error: "Could not load bill." });

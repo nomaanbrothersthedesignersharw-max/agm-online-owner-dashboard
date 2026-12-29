@@ -5,6 +5,7 @@ const {
     checkPassword,
     getAuthRow,
     getSession,
+    getSessionWithoutNeon,
     ensureSessionSecret,
     setSessionCookie,
     clearSessionCookie,
@@ -15,7 +16,7 @@ const {
     parseBody,
     _resetVersionCache,
 } = require("../lib/auth");
-const { queryWrite } = require("../lib/db");
+const { queryWrite, isUnreachable, hasCopy } = require("../lib/db");
 
 module.exports = async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
@@ -25,7 +26,10 @@ module.exports = async function handler(req, res) {
         await ensureSessionSecret();
 
         if (req.method === "GET" || action === "status") {
-            const sess = await getSession(req).catch(() => null);
+            const sess = await getSession(req).catch((err) => {
+                if (isUnreachable(err)) throw err; // answered below: a signed-in device may stay in and read the copy
+                return null;
+            });
             return res.status(200).json({ ok: true, authenticated: Boolean(sess), role: sess ? "owner" : null });
         }
 
@@ -85,6 +89,10 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, authenticated: true, role: "owner" });
     } catch (err) {
         console.error("[auth]", err);
+        if (isUnreachable(err)) {
+            if (req.method === "GET" && hasCopy() && getSessionWithoutNeon(req)) return res.status(200).json({ ok: true, authenticated: true, role: "owner" });
+            return res.status(503).json({ ok: false, error: "The shop's online data cannot be reached right now, so signing in must wait. Please try again in a minute." });
+        }
         return res.status(500).json({ ok: false, error: "Sign-in service error. Please retry." });
     }
 };

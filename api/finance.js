@@ -1,6 +1,8 @@
 const crypto = require("crypto");
-const { queryRead, queryWrite } = require("../lib/db");
+const { queryRead, queryWrite, consistentRead, readSource, isUnreachable } = require("../lib/db");
 const { requireAuth, isSameOrigin, parseBody } = require("../lib/auth");
+const { getISTDateString, getPeriodBounds } = require("../lib/dates");
+const { LIVE, LOW_LEVEL, ONE_TIME, shopFeatures } = require("../lib/shop_rules");
 
 // Missing optional tables (e.g. purchase_bills on a fresh install) read as empty. Any other error is
 // raised, so the owner sees "couldn't load" instead of a silent, wrong ₹0.
@@ -11,29 +13,6 @@ async function safeQuery(sql, params = []) {
         if (err && (err.code === "42P01" || err.code === "42703")) return [];
         throw err;
     }
-}
-
-function getISTDateString(dateObj = new Date()) {
-    const ist = new Date(dateObj.getTime() + 5.5 * 60 * 60 * 1000);
-    return ist.toISOString().slice(0, 10);
-}
-
-function getPeriodBounds(period = "all", customStart = "", customEnd = "") {
-    const now = new Date();
-    const today = getISTDateString(now);
-    const p = String(period || "all").toLowerCase();
-    if (p === "today") return { start: today, end: today, label: "Today" };
-    if (p === "week") {
-        const d = new Date(now.getTime() - 6 * 86400000);
-        return { start: getISTDateString(d), end: today, label: "Last 7 Days" };
-    }
-    if (p === "month") {
-        return { start: `${today.slice(0, 7)}-01`, end: today, label: "This Month" };
-    }
-    if (p === "custom" && customStart) {
-        return { start: customStart, end: customEnd || today, label: `${customStart} to ${customEnd || today}` };
-    }
-    return { start: "2000-01-01", end: "2099-12-31", label: "All Time" };
 }
 
 const OPERATING_EXPENSE_FILTER = `
@@ -105,6 +84,7 @@ async function queryWholesalePayablesList() {
 async function computeSummary(period = "all", customStart = "", customEnd = "") {
     const bounds = getPeriodBounds(period, customStart, customEnd);
     const todayStr = getISTDateString();
+    const has = await shopFeatures();
 
     const expFields = `
         COALESCE(SUM(amount), 0) AS all_total,
@@ -131,58 +111,18 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
               AND (created_at)::date >= $1::date
               AND (created_at)::date <= $2::date
         `, [bounds.start, bounds.end]),
-        // COGS: matches V046 agm_bill_cost rule on Desktop ERP (snapshotted bill total_cost -> line unit_cost / garment cost_price -> 75% floor).
-        (async () => {
-            try {
-                return (await queryRead(`
-                    WITH per_bill AS (
-                        SELECT
-                            b.id,
-                            (b.created_at)::date AS bill_date,
-                            b.grand_total,
-                            COALESCE(b.profit_method, '') AS profit_method,
-                            agm_bill_cost(b.total_cost, b.grand_total, b.total_gst, b.id) AS cost
-                        FROM bills b
-                        WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                          AND (b.created_at)::date >= $1::date
-                          AND (b.created_at)::date <= $2::date
-                    )
-                    SELECT
-                        COALESCE(SUM(cost), 0) AS total_cost_lines,
-                        COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
-                        COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
-                    FROM per_bill
-                `, [bounds.start, bounds.end])).rows || [];
-            } catch (err) {
-                if (err && (err.code === "42883" || err.code === "42703" || err.code === "42P01")) {
-                    return safeQuery(`
-                        WITH per_bill AS (
-                            SELECT
-                                b.id,
-                                (b.created_at)::date AS bill_date,
-                                b.grand_total,
-                                COALESCE(b.profit_method, '') AS profit_method,
-                                CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
-                                     ELSE COALESCE(
-                                         NULLIF((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0),
-                                         ROUND((b.grand_total - COALESCE(b.total_gst, 0)) * 0.75, 2)
-                                     )
-                                END AS cost
-                            FROM bills b
-                            WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                              AND (b.created_at)::date >= $1::date
-                              AND (b.created_at)::date <= $2::date
-                        )
-                        SELECT
-                            COALESCE(SUM(cost), 0) AS total_cost_lines,
-                            COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
-                            COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
-                        FROM per_bill
-                    `, [bounds.start, bounds.end]);
-                }
-                throw err;
-            }
-        })(),
+        safeQuery(`
+            WITH per_bill AS (
+                SELECT (b.created_at)::date AS bill_date, b.grand_total, COALESCE(b.profit_method, '') AS profit_method, (${has.cost}) AS cost
+                FROM bills b
+                WHERE ${LIVE} AND (b.created_at)::date >= $1::date AND (b.created_at)::date <= $2::date
+            )
+            SELECT
+                COALESCE(SUM(cost), 0) AS total_cost_lines,
+                COALESCE(SUM(CASE WHEN bill_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date THEN cost ELSE 0 END), 0) AS today_cost_lines,
+                COALESCE(SUM(CASE WHEN profit_method NOT IN ('', 'EXACT_COGS') THEN grand_total ELSE 0 END), 0) AS estimated_cost_revenue
+            FROM per_bill
+        `, [bounds.start, bounds.end]),
         queryExpensesWithFallback(
             `SELECT ${expFields} FROM shop_expenses WHERE (${OPERATING_EXPENSE_FILTER}) AND expense_date >= $1::date AND expense_date <= $2::date`,
             `SELECT ${expFields} FROM shop_expenses WHERE expense_date >= $1::date AND expense_date <= $2::date`,
@@ -203,8 +143,8 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
             SELECT
                 COUNT(*)::int AS active_skus,
                 COALESCE(SUM(stock_qty), 0)::int AS total_stock_qty,
-                COUNT(*) FILTER (WHERE stock_qty <= COALESCE(min_stock_alert, 3))::int AS low_stock_count
-            FROM garments
+                COUNT(*) FILTER (WHERE g.stock_qty <= ${LOW_LEVEL} AND NOT ${ONE_TIME})::int AS low_stock_count
+            FROM garments g
             WHERE active = TRUE
         `),
         safeQuery(`
@@ -258,6 +198,8 @@ async function computeSummary(period = "all", customStart = "", customEnd = "") 
         total_discount: +Number(b.total_discount || 0).toFixed(2),
         total_sales_lines: +totalRevenue.toFixed(2),
         total_cost_lines: +totalCost.toFixed(2),
+        today_cost: +todayCost.toFixed(2),
+        today_net_sales: +todayNetExGst.toFixed(2),
         gross_profit_total: totalGross,
         gross_profit_share: totalGross,
         gross_profit_today: todayGross,
@@ -316,6 +258,7 @@ async function getStaffAttendanceOverview() {
         const salRec = salRows.find((r) => Number(r.staff_id) === Number(s.id)) || null;
         return {
             id: s.id,
+            staff_code: s.staff_code || "",
             full_name: s.full_name,
             role: s.role,
             phone: s.phone,
@@ -341,7 +284,9 @@ const isYmd = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ""));
 const posInt = (v) => Number.isInteger(Number(v)) && Number(v) > 0;
 const money = (v) => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 1e8;
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
-const PAY_MODES = ["Cash", "UPI", "Bank", "Card", "Cheque"];
+const PAY_MODES = ["Cash", "UPI", "Bank", "Cheque"];
+
+const PROFILE_FIELDS = ["store_name", "phone", "gstin", "address_line1", "address_line2", "footer_note", "website_url", "instagram_url", "facebook_url", "google_review_url"];
 
 // Allowed remote owner actions and their validation. Returns { payload } or { error }.
 const OWNER_ACTIONS = {
@@ -381,10 +326,6 @@ const OWNER_ACTIONS = {
                 address_line1: clip(b.address_line1, 200),
                 address_line2: clip(b.address_line2, 200),
                 footer_note: clip(b.footer_note, 300),
-                owner_name: clip(b.owner_name, 120),
-                alt_phone: clip(b.alt_phone, 40),
-                email: clip(b.email, 160),
-                city: clip(b.city, 80),
                 website_url: clip(b.website_url, 300),
                 instagram_url: clip(b.instagram_url, 300),
                 facebook_url: clip(b.facebook_url, 300),
@@ -392,60 +333,193 @@ const OWNER_ACTIONS = {
             },
         };
     },
-    addManualBill: (b) => {
-        if (!money(b.grand_total)) return { error: "Final Bill Total must be greater than ₹0." };
-        const rawItems = Array.isArray(b.items) ? b.items : [];
-        if (!rawItems.length || rawItems.length > 50) return { error: "Add between 1 and 50 detailed product pieces." };
-        const cleanItems = [];
-        for (let i = 0; i < rawItems.length; i++) {
-            const it = rawItems[i] || {};
-            const name = clip(it.garment_name || it.sku, 140);
-            const qty = Number(it.qty || 0);
-            const rate = Number(it.unit_price || 0);
-            const cost = Number(it.unit_cost || 0);
-            const pcs = Math.max(1, Math.round(Number(it.pcs || 1)));
-            if (!name) return { error: `Row #${i + 1}: Product / SKU name is required.` };
-            if (!(qty > 0 && qty < 100000)) return { error: `Row #${i + 1}: Valid Qty/Meters > 0 is required.` };
-            if (!money(rate)) return { error: `Row #${i + 1}: Selling Rate > ₹0 is required.` };
-            if (!money(cost)) return { error: `Row #${i + 1} (${name}): Cost Rate > ₹0 is compulsory (Selling Price cannot equal Gross Profit).` };
-            cleanItems.push({
-                garment_id: posInt(it.garment_id) ? Number(it.garment_id) : null,
-                sku: clip(it.sku, 40),
-                garment_name: name,
-                category: clip(it.category || "Suiting & Shirting", 80),
-                colour: clip(it.colour || "Standard", 60),
-                pcs,
-                qty: +qty.toFixed(2),
-                uom: it.uom === "Pieces" ? "Pieces" : "Meters",
-                unit_price: +rate.toFixed(2),
-                unit_cost: +cost.toFixed(2),
-            });
-        }
-        const itemsCost = +cleanItems.reduce((s, x) => s + x.qty * x.unit_cost, 0).toFixed(2);
-        const totalCost = money(b.total_cost) ? +Number(b.total_cost).toFixed(2) : itemsCost;
-        if (!(totalCost > 0)) return { error: "Compulsory Total Cost (COGS) > ₹0 is required." };
-        const subtotal = +cleanItems.reduce((s, x) => s + x.qty * x.unit_price, 0).toFixed(2);
-        const discountAmt = Math.max(0, Number(b.discount_amount || 0));
-        const mode = ["Cash", "UPI", "Split", "Card"].includes(b.payment_mode) ? b.payment_mode : "Cash";
-        return {
-            payload: {
-                bill_date: isYmd(b.bill_date) ? b.bill_date : getISTDateString(),
-                bill_no: clip(b.bill_no, 40),
-                subtotal,
-                discount_amount: +discountAmt.toFixed(2),
-                grand_total: +Number(b.grand_total).toFixed(2),
-                total_cost: totalCost,
-                payment_mode: mode,
-                cash_paid: Math.max(0, +Number(b.cash_paid || 0).toFixed(2)),
-                upi_paid: Math.max(0, +Number(b.upi_paid || 0).toFixed(2)),
-                customer_name: clip(b.customer_name || "Walk-in Customer", 120),
-                customer_phone: clip(b.customer_phone, 20),
-                notes: clip(b.notes, 240),
-                items: cleanItems,
-            },
-        };
-    },
 };
+
+/** Everything the pages read. Reads only: it may run a second time against the second copy. */
+async function readAction(action, query) {
+    const period = String(query.period || "all");
+    const startDate = String(query.startDate || "");
+    const endDate = String(query.endDate || "");
+
+    if (action === "pulse") {
+        // Cheap poll target: lets the page decide whether to reload heavy data.
+        const r = await queryRead(
+            `SELECT (SELECT COUNT(*) FROM bills)::int AS bills,
+                    (SELECT COALESCE(MAX(id), 0) FROM bills)::bigint AS last_bill_id,
+                    (SELECT COUNT(*) FROM shop_expenses)::int AS expenses,
+                    (SELECT MAX(updated_at) FROM garments) AS garments_updated_at`
+        );
+        const sync = await queryRead("SELECT last_ok_at, last_error, pending FROM sync_state WHERE id = 1").catch(() => ({ rows: [] }));
+        const st = sync.rows[0] || {};
+        // The shop PC's own sign of life (every 5 minutes). Without it only the last change is known, not whether the PC is on.
+        const heard = await queryRead("SELECT updated_at FROM shop_status WHERE id = 1").catch(() => ({ rows: [] }));
+        return {
+            pulse: r.rows[0],
+            sync: { last_ok_at: st.last_ok_at || null, last_error: st.last_error || "", pending: Number(st.pending || 0), heard_at: heard.rows[0] ? heard.rows[0].updated_at : null },
+            server_time: new Date().toISOString(),
+        };
+    }
+
+    if (action === "businessSettings") {
+        const rows = await safeQuery("SELECT * FROM store_settings WHERE id = 1 LIMIT 1");
+        const s = rows[0] || {};
+        // Only what the form shows: this table also holds the PIN hash and the secret cost code.
+        return { settings: Object.fromEntries(PROFILE_FIELDS.map((k) => [k, s[k] || ""])) };
+    }
+
+    if (action === "summary") {
+        const summary = await computeSummary(period, startDate, endDate);
+        return { summary };
+    }
+
+    if (action === "biAnalytics") {
+        const range = String(query.range || "daily").toLowerCase();
+        const now = new Date();
+        let sDate = startDate;
+        let eDate = endDate || getISTDateString(now);
+        let groupSql = "TO_CHAR((b.created_at)::date, 'YYYY-MM-DD')";
+        let expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM-DD')";
+
+        if (range === "daily") {
+            const d = new Date(now.getTime() - 29 * 86400000);
+            sDate = sDate || getISTDateString(d);
+        } else if (range === "monthly") {
+            const d = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+            sDate = sDate || getISTDateString(d);
+            groupSql = "TO_CHAR(b.created_at, 'YYYY-MM')";
+            expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM')";
+        } else if (range === "yearly") {
+            sDate = sDate || `${now.getFullYear() - 4}-01-01`;
+            groupSql = "TO_CHAR(b.created_at, 'YYYY')";
+            expGroupSql = "TO_CHAR(expense_date, 'YYYY')";
+        } else if (!sDate) {
+            const d = new Date(now.getTime() - 14 * 86400000);
+            sDate = getISTDateString(d);
+        }
+
+        const has = await shopFeatures();
+        const [billRows, costRows, expRows, catRows, payRows, adjRows] = await Promise.all([
+            safeQuery(
+                `SELECT ${groupSql} AS bucket,
+                        COALESCE(SUM(b.grand_total), 0) AS revenue,
+                        COALESCE(SUM(b.grand_total - COALESCE(b.total_gst, 0)), 0) AS net_ex_gst
+                 FROM bills b
+                 WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                   AND (b.created_at)::date >= $1::date
+                   AND (b.created_at)::date <= $2::date
+                 GROUP BY 1 ORDER BY 1 ASC`,
+                [sDate, eDate]
+            ),
+            safeQuery(
+                `SELECT ${groupSql} AS bucket,
+                        COALESCE(SUM(${has.cost}), 0) AS cogs
+                 FROM bills b
+                 WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                   AND (b.created_at)::date >= $1::date
+                   AND (b.created_at)::date <= $2::date
+                 GROUP BY 1 ORDER BY 1 ASC`,
+                [sDate, eDate]
+            ),
+            queryExpensesWithFallback(
+                `SELECT ${expGroupSql} AS bucket, COALESCE(SUM(amount), 0) AS expenses
+                 FROM shop_expenses
+                 WHERE (${OPERATING_EXPENSE_FILTER}) AND expense_date >= $1::date AND expense_date <= $2::date
+                 GROUP BY 1 ORDER BY 1 ASC`,
+                `SELECT ${expGroupSql} AS bucket, COALESCE(SUM(amount), 0) AS expenses
+                 FROM shop_expenses
+                 WHERE expense_date >= $1::date AND expense_date <= $2::date
+                 GROUP BY 1 ORDER BY 1 ASC`,
+                [sDate, eDate]
+            ),
+            safeQuery(
+                `SELECT COALESCE(NULLIF(bi.category,''), 'Other') AS category, COALESCE(SUM(bi.line_total), 0) AS total
+                 FROM bill_items bi
+                 JOIN bills b ON b.id = bi.bill_id
+                 WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                   AND (b.created_at)::date >= $1::date
+                   AND (b.created_at)::date <= $2::date
+                 GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,
+                [sDate, eDate]
+            ),
+            safeQuery(
+                `SELECT COALESCE(NULLIF(payment_mode,''), 'Cash') AS payment_mode, COALESCE(SUM(grand_total), 0) AS total
+                 FROM bills
+                 WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+                   AND (created_at)::date >= $1::date
+                   AND (created_at)::date <= $2::date
+                 GROUP BY 1 ORDER BY 2 DESC`,
+                [sDate, eDate]
+            ),
+            safeQuery(
+                `SELECT ${groupSql.replace("b.created_at", "a.created_at")} AS bucket, COALESCE(SUM(a.sales), 0) AS sales, COALESCE(SUM(a.net), 0) AS net, COALESCE(SUM(a.cost), 0) AS cost
+                 FROM agm_sales_adjustments a WHERE (a.created_at)::date >= $1::date AND (a.created_at)::date <= $2::date GROUP BY 1`,
+                [sDate, eDate]
+            ),
+        ]);
+
+        const bucketMap = new Map();
+        for (const r of billRows) {
+            bucketMap.set(r.bucket, { revenue: +Number(r.revenue || 0).toFixed(2), netExGst: +Number(r.net_ex_gst || 0).toFixed(2), cogs: 0, gross: +Number(r.net_ex_gst || 0).toFixed(2), expenses: 0 });
+        }
+        for (const r of costRows) {
+            const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
+            cur.cogs = +Number(r.cogs || 0).toFixed(2);
+            cur.gross = +(cur.netExGst - cur.cogs).toFixed(2);
+            bucketMap.set(r.bucket, cur);
+        }
+        // Returns and credit notes, on the day they were given back: same as the figures at the top of the page.
+        for (const r of adjRows) {
+            const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
+            cur.revenue = +(cur.revenue + Number(r.sales)).toFixed(2);
+            cur.netExGst = +(cur.netExGst + Number(r.net)).toFixed(2);
+            cur.cogs = +(cur.cogs + Number(r.cost)).toFixed(2);
+            cur.gross = +(cur.netExGst - cur.cogs).toFixed(2);
+            bucketMap.set(r.bucket, cur);
+        }
+        for (const r of expRows) {
+            const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
+            cur.expenses = +Number(r.expenses || 0).toFixed(2);
+            bucketMap.set(r.bucket, cur);
+        }
+        const labels = Array.from(bucketMap.keys()).sort();
+        const revenueSeries = labels.map((k) => bucketMap.get(k).revenue);
+        const grossSeries = labels.map((k) => bucketMap.get(k).gross);
+        const expenseSeries = labels.map((k) => bucketMap.get(k).expenses);
+        const netSeries = labels.map((k) => +(bucketMap.get(k).gross - bucketMap.get(k).expenses).toFixed(2));
+
+        return {
+            range,
+            labels,
+            revenueSeries,
+            grossSeries,
+            expenseSeries,
+            netSeries,
+            categoryBreakdown: catRows,
+            paymentBreakdown: payRows,
+        };
+    }
+
+    // Default: full CEO Executive Overview
+    const [summary, expenses, payables, staff, todayReceipts] = await Promise.all([
+        computeSummary(period, startDate, endDate),
+        queryExpensesWithFallback(
+            `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses WHERE (${OPERATING_EXPENSE_FILTER}) ORDER BY expense_date DESC, id DESC LIMIT 50`,
+            `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 50`
+        ),
+        queryWholesalePayablesList(),
+        getStaffAttendanceOverview(),
+        safeQuery(`
+            SELECT id, bill_no, printed_bill_no, customer_name, customer_phone, payment_mode, grand_total, created_at
+            FROM bills
+            WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
+              AND (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+            ORDER BY created_at DESC, id DESC
+            LIMIT 100
+        `),
+    ]);
+
+    return { summary, expenses, payables, staff, today_receipts: todayReceipts };
+}
 
 module.exports = async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
@@ -484,10 +558,6 @@ module.exports = async function handler(req, res) {
 
         if (req.method !== "GET") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
 
-        const period = String((req.query && req.query.period) || "all");
-        const startDate = String((req.query && req.query.startDate) || "");
-        const endDate = String((req.query && req.query.endDate) || "");
-
         if (action === "requests") {
             const rows = await queryWrite(
                 "SELECT id, action, payload, status, requested_at, applied_at, error FROM owner_action_requests ORDER BY requested_at DESC LIMIT 30"
@@ -495,174 +565,11 @@ module.exports = async function handler(req, res) {
             return res.status(200).json({ ok: true, requests: rows.rows });
         }
 
-        if (action === "pulse") {
-            // Cheap poll target: lets the page decide whether to reload heavy data.
-            const r = await queryRead(
-                `SELECT (SELECT COUNT(*) FROM bills)::int AS bills,
-                        (SELECT COALESCE(MAX(id), 0) FROM bills)::bigint AS last_bill_id,
-                        (SELECT COUNT(*) FROM shop_expenses)::int AS expenses,
-                        (SELECT MAX(updated_at) FROM garments) AS garments_updated_at`
-            );
-            const sync = await queryRead("SELECT last_ok_at, last_error, pending FROM sync_state WHERE id = 1").catch(() => ({ rows: [] }));
-            const st = sync.rows[0] || null;
-            return res.status(200).json({
-                ok: true,
-                pulse: r.rows[0],
-                sync: st ? { last_ok_at: st.last_ok_at, last_error: st.last_error, pending: Number(st.pending || 0) } : null,
-                server_time: new Date().toISOString(),
-            });
-        }
-
-        if (action === "businessSettings") {
-            const rows = await safeQuery("SELECT * FROM store_settings WHERE id = 1 LIMIT 1");
-            const s = rows[0] || {};
-            delete s.owner_pin_hash; // Never leak password hash to client
-            return res.status(200).json({ ok: true, settings: s });
-        }
-
-        if (action === "summary") {
-            const summary = await computeSummary(period, startDate, endDate);
-            return res.status(200).json({ ok: true, summary });
-        }
-
-        if (action === "biAnalytics") {
-            const range = String((req.query && req.query.range) || "daily").toLowerCase();
-            const now = new Date();
-            let sDate = startDate;
-            let eDate = endDate || getISTDateString(now);
-            let groupSql = "TO_CHAR((b.created_at)::date, 'YYYY-MM-DD')";
-            let expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM-DD')";
-
-            if (range === "daily") {
-                const d = new Date(now.getTime() - 29 * 86400000);
-                sDate = sDate || getISTDateString(d);
-            } else if (range === "monthly") {
-                const d = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-                sDate = sDate || getISTDateString(d);
-                groupSql = "TO_CHAR(b.created_at, 'YYYY-MM')";
-                expGroupSql = "TO_CHAR(expense_date, 'YYYY-MM')";
-            } else if (range === "yearly") {
-                sDate = sDate || `${now.getFullYear() - 4}-01-01`;
-                groupSql = "TO_CHAR(b.created_at, 'YYYY')";
-                expGroupSql = "TO_CHAR(expense_date, 'YYYY')";
-            } else if (!sDate) {
-                const d = new Date(now.getTime() - 14 * 86400000);
-                sDate = getISTDateString(d);
-            }
-
-            const [billRows, costRows, expRows, catRows, payRows] = await Promise.all([
-                safeQuery(
-                    `SELECT ${groupSql} AS bucket,
-                            COALESCE(SUM(b.grand_total), 0) AS revenue,
-                            COALESCE(SUM(b.grand_total - COALESCE(b.total_gst, 0)), 0) AS net_ex_gst
-                     FROM bills b
-                     WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (b.created_at)::date >= $1::date
-                       AND (b.created_at)::date <= $2::date
-                     GROUP BY 1 ORDER BY 1 ASC`,
-                    [sDate, eDate]
-                ),
-                safeQuery(
-                    `SELECT ${groupSql} AS bucket,
-                            COALESCE(SUM(CASE WHEN COALESCE(b.total_cost, 0) > 0 THEN b.total_cost
-                                ELSE COALESCE(
-                                    NULLIF((SELECT SUM(COALESCE(bi.unit_cost, 0) * bi.qty) FROM bill_items bi WHERE bi.bill_id = b.id), 0),
-                                    ROUND((b.grand_total - COALESCE(b.total_gst, 0)) * 0.75, 2)
-                                ) END), 0) AS cogs
-                     FROM bills b
-                     WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (b.created_at)::date >= $1::date
-                       AND (b.created_at)::date <= $2::date
-                     GROUP BY 1 ORDER BY 1 ASC`,
-                    [sDate, eDate]
-                ),
-                queryExpensesWithFallback(
-                    `SELECT ${expGroupSql} AS bucket, COALESCE(SUM(amount), 0) AS expenses
-                     FROM shop_expenses
-                     WHERE (${OPERATING_EXPENSE_FILTER}) AND expense_date >= $1::date AND expense_date <= $2::date
-                     GROUP BY 1 ORDER BY 1 ASC`,
-                    `SELECT ${expGroupSql} AS bucket, COALESCE(SUM(amount), 0) AS expenses
-                     FROM shop_expenses
-                     WHERE expense_date >= $1::date AND expense_date <= $2::date
-                     GROUP BY 1 ORDER BY 1 ASC`,
-                    [sDate, eDate]
-                ),
-                safeQuery(
-                    `SELECT COALESCE(NULLIF(bi.category,''), 'Other') AS category, COALESCE(SUM(bi.line_total), 0) AS total
-                     FROM bill_items bi
-                     JOIN bills b ON b.id = bi.bill_id
-                     WHERE COALESCE(b.status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (b.created_at)::date >= $1::date
-                       AND (b.created_at)::date <= $2::date
-                     GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,
-                    [sDate, eDate]
-                ),
-                safeQuery(
-                    `SELECT COALESCE(NULLIF(payment_mode,''), 'Cash') AS payment_mode, COALESCE(SUM(grand_total), 0) AS total
-                     FROM bills
-                     WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                       AND (created_at)::date >= $1::date
-                       AND (created_at)::date <= $2::date
-                     GROUP BY 1 ORDER BY 2 DESC`,
-                    [sDate, eDate]
-                ),
-            ]);
-
-            const bucketMap = new Map();
-            for (const r of billRows) {
-                bucketMap.set(r.bucket, { revenue: +Number(r.revenue || 0).toFixed(2), netExGst: +Number(r.net_ex_gst || 0).toFixed(2), cogs: 0, gross: +Number(r.net_ex_gst || 0).toFixed(2), expenses: 0 });
-            }
-            for (const r of costRows) {
-                const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
-                cur.cogs = +Number(r.cogs || 0).toFixed(2);
-                cur.gross = +(cur.netExGst - cur.cogs).toFixed(2);
-                bucketMap.set(r.bucket, cur);
-            }
-            for (const r of expRows) {
-                const cur = bucketMap.get(r.bucket) || { revenue: 0, netExGst: 0, cogs: 0, gross: 0, expenses: 0 };
-                cur.expenses = +Number(r.expenses || 0).toFixed(2);
-                bucketMap.set(r.bucket, cur);
-            }
-            const labels = Array.from(bucketMap.keys()).sort();
-            const revenueSeries = labels.map((k) => bucketMap.get(k).revenue);
-            const grossSeries = labels.map((k) => bucketMap.get(k).gross);
-            const expenseSeries = labels.map((k) => bucketMap.get(k).expenses);
-            const netSeries = labels.map((k) => +(bucketMap.get(k).gross - bucketMap.get(k).expenses).toFixed(2));
-
-            return res.status(200).json({
-                ok: true,
-                range,
-                labels,
-                revenueSeries,
-                grossSeries,
-                expenseSeries,
-                netSeries,
-                categoryBreakdown: catRows,
-                paymentBreakdown: payRows,
-            });
-        }
-
-        // Default: full CEO Executive Overview
-        const [summary, expenses, payables, staff, todayReceipts] = await Promise.all([
-            computeSummary(period, startDate, endDate),
-            queryExpensesWithFallback(
-                `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses WHERE (${OPERATING_EXPENSE_FILTER}) ORDER BY expense_date DESC, id DESC LIMIT 50`,
-                `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 50`
-            ),
-            queryWholesalePayablesList(),
-            getStaffAttendanceOverview(),
-            safeQuery(`
-                SELECT id, bill_no, printed_bill_no, customer_name, customer_phone, payment_mode, grand_total, created_at
-                FROM bills
-                WHERE COALESCE(status, 'COMPLETED') NOT IN ('VOID', 'CANCELLED', 'DELETED')
-                  AND (created_at)::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
-                ORDER BY created_at DESC, id DESC
-                LIMIT 100
-            `),
-        ]);
-
-        return res.status(200).json({ ok: true, summary, expenses, payables, staff, today_receipts: todayReceipts });
+        const payload = await consistentRead(async () => ({ ...(await readAction(action, req.query || {})), db_source: readSource() }));
+        return res.status(200).json({ ok: true, ...payload });
     } catch (err) {
-        return res.status(500).json({ ok: false, error: err.message });
+        console.error("[finance]", err);
+        if (isUnreachable(err)) return res.status(503).json({ ok: false, error: req.method === "POST" ? "Nothing was sent: the shop's online data cannot be reached. Please try again in a minute." : "The shop's online data cannot be reached right now. Please try again in a minute." });
+        return res.status(500).json({ ok: false, error: "This could not be loaded. Please try again in a minute." });
     }
 };

@@ -1,4 +1,4 @@
-const CACHE_NAME = "agm-owner-dashboard-v61";
+const CACHE_NAME = "agm-owner-dashboard-v63";
 const SHELL_ASSETS = ["/", "/manifest.json", "/vendor/chart.umd.min.js"];
 
 self.addEventListener("install", (event) => {

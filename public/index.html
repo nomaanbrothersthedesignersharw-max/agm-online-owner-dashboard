@@ -368,6 +368,29 @@
     }
     .kpi-sub { font-size: 0.76rem; color: var(--text-muted); }
 
+    .health-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #FFFFFF; border: 1px solid var(--border); border-left: 5px solid #94A3B8; border-radius: 10px; }
+    .health-top.health-good { border-left-color: #16A34A; }
+    .health-top.health-warn { border-left-color: #F59E0B; }
+    .health-top.health-bad { border-left-color: #DC2626; }
+    .health-top .btn { flex: none; }
+    #health-headline { font-weight: 800; line-height: 1.4; }
+    #health-time { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .health-group { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 18px 0 8px; }
+    .health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+    .health-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .health-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 0.88rem; }
+    .health-text { font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .health-numbers { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .health-numbers th, .health-numbers tbody th { background: none; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text-muted); font-size: 0.76rem; text-align: right; padding: 4px 0; }
+    .health-numbers th:first-child { text-align: left; }
+    .health-numbers td { text-align: right; font-family: var(--font-mono); font-weight: 800; font-size: 1.05rem; padding: 4px 0; border-top: 1px solid var(--border); }
+    .health-numbers tbody th { border-top: 1px solid var(--border); }
+    @media (min-width: 900px) { .health-wide { grid-column: span 2; } }
+    .health-red { color: var(--red); }
+    .health-card summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; padding: 6px 0; }
+    .health-msg { font-size: 0.8rem; padding: 8px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    .health-msg span { color: var(--text-muted); }
+
     .mini-strip {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -611,7 +634,7 @@
         -webkit-backdrop-filter: blur(12px);
         border-top: 1px solid var(--border);
         padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(6, 1fr);
         gap: 2px;
     }
     .bnav-btn {
@@ -726,7 +749,6 @@
 .sync-pill.stale .sync-dot{background:#F59E0B !important}.sync-pill.offline .sync-dot{background:#DC2626 !important}
 .sync-pill.stale{background:#FFFBEB;color:#B45309;border-color:#FDE68A;}
 .sync-pill.offline{background:#FEF2F2;color:#B91C1C;border-color:#FECACA;}
-[onclick^="delExp"],[onclick^="delPayable"],[onclick^="delStaff"],[onclick^="openEditExpense"],[onclick^="openEditPayable"],[onclick^="openEditStaff"]{display:none !important}
 
     /* ============================================================
        9. INTUITIVE EXECUTIVE UX: CLICKABLE KPIS, EQUATION & QUEUE
@@ -859,11 +881,74 @@
         font-size: 0.82rem;
         padding-left: 11px;
     }
+    .owner-pulse-bar {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        color: #FFFFFF;
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .owner-pulse-text { font-size: 0.84rem; line-height: 1.45; color: #E2E8F0; }
+    .owner-pulse-text strong { color: #FFFFFF; }
+    .owner-pulse-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .owner-pulse-btn {
+        border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(255,255,255,0.1);
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 7px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.14s ease;
+    }
+    .owner-pulse-btn:hover { background: rgba(255,255,255,0.2); }
+    .owner-pulse-btn.is-primary { background: #FFFFFF; color: #0F172A; border-color: #FFFFFF; }
+    .mobile-bottom-nav {
+        display: none;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        height: 60px;
+        background: #FFFFFF;
+        border-top: 1px solid var(--border);
+        z-index: 7000;
+        grid-template-columns: repeat(6, 1fr);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .bnav-btn {
+        border: none;
+        background: transparent;
+        color: #64748B;
+        font-family: inherit;
+        font-size: 0.67rem;
+        font-weight: 700;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        cursor: pointer;
+    }
+    .bnav-btn svg { width: 18px; height: 18px; }
+    .bnav-btn.active { color: #0A0A0A; }
+    @media (max-width: 768px) {
+        .mobile-bottom-nav { display: grid; }
+        .content-wrap { padding-bottom: 84px; }
+    }
     @media (max-width: 680px) {
         .formula-steps { width: 100%; }
         .formula-step { flex: 1 1 calc(46% - 8px); }
         .formula-op { display: none; }
         .search-bar-inline { max-width: 100%; width: 100%; }
+        .owner-pulse-actions { width: 100%; }
+        .owner-pulse-btn { flex: 1; text-align: center; }
     }
 </style>
 </head>
@@ -913,6 +998,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 <span>Inventory &amp; Stock</span>
             </button>
+            <button class="nav-btn" data-view="reports" onclick="switchView('reports')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="9"/></svg>
+                <span>Salespeople &amp; Profit</span>
+            </button>
             <button class="nav-btn" data-view="staff" onclick="switchView('staff')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Staff &amp; Attendance</span>
@@ -924,6 +1013,10 @@
             <button class="nav-btn" data-view="dealers" onclick="switchView('dealers')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 <span>Dealers &amp; Payables</span>
+            </button>
+            <button class="nav-btn" data-view="health" onclick="switchView('health')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>
+                <span>Shop Health</span>
             </button>
             <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -948,7 +1041,7 @@
                 <button type="button" class="btn btn-sm" id="queue-status-btn" style="display:none;height:32px;border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8;" onclick="openActionQueueModal()" title="View actions sent from this dashboard to the Showroom PC">
                     <span id="queue-status-text">0 Queued</span>
                 </button>
-                <span class="sync-pill" id="sync-status-pill" onclick="openActionQueueModal()" style="cursor:pointer;" title="Tap to view Showroom PC sync &amp; queued actions">
+                <span class="sync-pill" id="sync-status-pill" role="button" tabindex="0" onclick="switchView('health')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('health')}" style="cursor:pointer;" title="Is everything working?">
                     <span class="sync-dot"></span>
                     <span class="sync-pill-text">Live Sync</span>
                 </span>
@@ -965,17 +1058,34 @@
         </header>
 
         <main class="content-wrap">
-            <!-- LIVE SHOWROOM SYNC & REMOTE QUEUE STATUS STRIP -->
-            <div class="sync-explain-bar" id="sync-explain-bar">
+            <!-- LIVE SHOWROOM SYNC & REMOTE QUEUE STATUS STRIP (Shown only when offline or actions are pending) -->
+            <div class="sync-explain-bar" id="sync-explain-bar" style="display:none;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <span class="badge badge-green" id="sync-bar-badge">Connected to Cloud</span>
-                    <span id="sync-bar-desc">Reading live showroom data from Neon Cloud. Tap any card or bill below to inspect full details.</span>
+                    <span id="sync-bar-desc">Reading the shop's data.</span>
                 </div>
-                <button type="button" class="btn btn-sm" onclick="openActionQueueModal()">Remote Actions Log</button>
+                <button type="button" class="btn btn-sm" onclick="openActionQueueModal()">Sent Requests</button>
+            </div>
+
+            <!-- Shown only while Neon cannot be reached and the page is read from the second copy in Supabase -->
+            <div class="sync-explain-bar" id="copy-bar" role="status" style="display:none;background:#FEF3C7;border-color:#F59E0B;color:#78350F;">
+                <span><strong>You are looking at the second copy (Supabase).</strong> <span id="copy-bar-desc"></span> You can look, but nothing can be changed until the main data is back.</span>
             </div>
 
             <!-- ==================== VIEW 1: OVERVIEW ==================== -->
             <section id="view-overview" class="view-pane active">
+                <!-- Plain-English Owner Brief & 1-Tap Quick Actions -->
+                <div class="owner-pulse-bar" id="owner-pulse-bar">
+                    <div>
+                        <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#94A3B8;margin-bottom:3px;">Showroom Live Brief</div>
+                        <div class="owner-pulse-text" id="owner-pulse-summary">Loading live showroom summary...</div>
+                    </div>
+                    <div class="owner-pulse-actions">
+                        <button type="button" class="owner-pulse-btn" onclick="switchView('staff')">Attendance</button>
+                        <button type="button" class="owner-pulse-btn" onclick="switchView('expenses')">Expenses</button>
+                        <button type="button" class="owner-pulse-btn" onclick="openBillsExplorer('ALL')">All Bills</button>
+                    </div>
+                </div>
                 <!-- 1-Tap Period Selector & Quick Add Bill -->
                 <div class="overview-toolbar">
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -989,7 +1099,6 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-sm" onclick="openProfitExplainModal()">How Profit Is Calculated</button>
-                        <button type="button" class="btn btn-sm btn-dark" onclick="openOnlineAddBillModal()">+ Add Detailed Bill</button>
                     </div>
                 </div>
 
@@ -1015,7 +1124,7 @@
                     </div>
                     <div class="kpi-card clickable" onclick="openProfitExplainModal()">
                         <div class="kpi-head-row">
-                            <div class="kpi-label" id="kpi-net-lbl">Net Profit (Take-Home)</div>
+                            <div class="kpi-label" id="kpi-net-lbl">Net Profit</div>
                             <span class="kpi-link-hint">Breakdown &rarr;</span>
                         </div>
                         <div class="kpi-val" id="kpi-net-val">₹0</div>
@@ -1042,7 +1151,7 @@
                         </div>
                         <span class="formula-op">&minus;</span>
                         <div class="formula-step">
-                            <span class="formula-step-lbl">2. Product Cost (COGS)</span>
+                            <span class="formula-step-lbl">2. Cost of Cloth</span>
                             <span class="formula-step-val" id="eq-cogs" style="color:#B45309;">₹0</span>
                         </div>
                         <span class="formula-op">=</span>
@@ -1097,7 +1206,7 @@
                 </div>
 
                 <!-- Today's Receipts & Today's Customers Executive Card -->
-                <div class="panel">
+                <div class="panel" id="today-receipts-panel">
                     <div class="panel-head">
                         <span class="panel-title">Today's Receipts &amp; Customers</span>
                         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -1106,7 +1215,11 @@
                             <span class="badge badge-slate mono" id="today-total-badge">₹0</span>
                         </div>
                     </div>
-                    <div class="table-wrap">
+                    <div id="today-receipts-empty" style="display:none;padding:12px 18px;font-size:0.82rem;color:var(--text-secondary);align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <span>No bills punched yet today — latest completed bills &amp; profit trends are shown below.</span>
+                        <button type="button" class="btn btn-sm" onclick="openBillsExplorer('ALL')">Browse All Bills &rarr;</button>
+                    </div>
+                    <div class="table-wrap" id="today-receipts-table-wrap">
                         <table class="mobile-cards">
                             <thead>
                                 <tr><th>Bill #</th><th>Customer</th><th>Phone</th><th>Mode</th><th style="text-align:right;">Total</th></tr>
@@ -1163,7 +1276,6 @@
                             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                 <span class="badge badge-slate" id="recent-bills-count">0 bills</span>
                                 <button type="button" class="btn btn-sm" style="height:28px;padding:0 9px;font-size:0.74rem;" onclick="switchView('bills')">Search All &rarr;</button>
-                                <button type="button" class="btn btn-primary" style="height:28px;padding:0 10px;font-size:0.75rem;" onclick="openOnlineAddBillModal()">+ Add Bill</button>
                             </div>
                         </div>
                         <div class="table-wrap">
@@ -1180,7 +1292,7 @@
 
                     <div class="panel">
                         <div class="panel-head">
-                            <span class="panel-title">Low Stock Alerts</span>
+                            <span class="panel-title">Finished or Nearly Finished</span>
                             <div style="display:flex;align-items:center;gap:6px;">
                                 <span class="badge badge-amber" id="low-stock-badge">0 items</span>
                                 <button type="button" class="btn btn-sm" style="height:28px;padding:0 9px;font-size:0.74rem;" onclick="openInventoryLowStock()">Full Stock &rarr;</button>
@@ -1205,9 +1317,8 @@
                 <div class="page-head">
                     <div>
                         <div class="page-head-title">Bills &amp; Sales Explorer</div>
-                        <div class="page-head-sub">Tap any invoice row to inspect its Complete Detailed Bill Sheet (every product piece, meters, rate, cost &amp; profit)</div>
+                        <div class="page-head-sub">Tap any invoice row to inspect its Bill Details (every product piece, meters, rate, cost &amp; profit)</div>
                     </div>
-                    <button type="button" class="btn btn-dark" onclick="openOnlineAddBillModal()">+ Add Detailed Bill</button>
                 </div>
                 <div class="kpi-grid-3">
                     <div class="kpi-card">
@@ -1233,7 +1344,7 @@
                             <button type="button" class="chip" onclick="setBillsFilter('TODAY', this)">Today Only</button>
                             <button type="button" class="chip" onclick="setBillsFilter('CASH', this)">Cash</button>
                             <button type="button" class="chip" onclick="setBillsFilter('UPI', this)">UPI / QR</button>
-                            <button type="button" class="chip" onclick="setBillsFilter('SPLIT', this)">Split / Card</button>
+                            <button type="button" class="chip" onclick="setBillsFilter('SPLIT', this)">Split</button>
                         </div>
                         <select id="bills-month-select" class="input" style="width:auto;" aria-label="Month" onchange="renderBillsExplorer()">
                             <option value="">All months</option>
@@ -1249,7 +1360,7 @@
                                     <th>Bill # &amp; Date</th>
                                     <th>Customer</th>
                                     <th>Mode</th>
-                                    <th style="text-align:right;">Verified Cost</th>
+                                    <th style="text-align:right;">Cost</th>
                                     <th style="text-align:right;">Bill Total</th>
                                     <th style="text-align:right;">Gross Profit</th>
                                     <th style="text-align:right;">Details</th>
@@ -1273,24 +1384,24 @@
                 </div>
                 <div class="kpi-grid-4">
                     <div class="kpi-card">
-                        <div class="kpi-label">Active SKUs</div>
+                        <div class="kpi-label">Cloths in the list</div>
                         <div class="kpi-val" id="inv-kpi-skus">0</div>
                         <div class="kpi-sub" id="inv-kpi-cats">Across 0 categories</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label">Retail Stock Valuation</div>
+                        <div class="kpi-label">Stock at Selling Price</div>
                         <div class="kpi-val" id="inv-kpi-retail" style="color:var(--blue);">₹0</div>
                         <div class="kpi-sub">At current selling prices</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label">Wholesale Cost Value</div>
+                        <div class="kpi-label">Stock at Cost Price</div>
                         <div class="kpi-val" id="inv-kpi-cost" style="color:#B45309;">₹0</div>
-                        <div class="kpi-sub">Verified purchase cost</div>
+                        <div class="kpi-sub">What you paid for it</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label">Low / Out of Stock</div>
+                        <div class="kpi-label">To Buy Again</div>
                         <div class="kpi-val" id="inv-kpi-low" style="color:var(--amber);">0</div>
-                        <div class="kpi-sub">At or below alert threshold</div>
+                        <div class="kpi-sub">Finished or nearly finished</div>
                     </div>
                 </div>
                 <div class="panel">
@@ -1298,22 +1409,23 @@
                         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                             <div class="chip-row" id="inv-status-chips">
                                 <button type="button" class="chip active" onclick="setInvStatusFilter('ALL', this)">All Items</button>
-                                <button type="button" class="chip" onclick="setInvStatusFilter('LOW', this)">Low Stock</button>
-                                <button type="button" class="chip" onclick="setInvStatusFilter('OUT', this)">Out of Stock</button>
+                                <button type="button" class="chip" onclick="setInvStatusFilter('LOW', this)">To buy again</button>
+                                <button type="button" class="chip" onclick="setInvStatusFilter('OUT', this)">Finished</button>
+                                <button type="button" class="chip" onclick="setInvStatusFilter('OLD', this)">Not selling</button>
                             </div>
                             <select id="inv-cat-select" class="select" style="width:auto;height:32px;font-size:0.78rem;padding:0 10px;" onchange="renderInventoryExplorer()">
                                 <option value="ALL">All Categories</option>
                             </select>
                         </div>
                         <div class="search-bar-inline">
-                            <input type="search" id="inv-search-input" class="input" placeholder="Search SKU, fabric name, colour, rack..." oninput="renderInventoryExplorer()" />
+                            <input type="search" id="inv-search-input" class="input" placeholder="Search code, cloth name, colour, rack..." oninput="renderInventoryExplorer()" />
                         </div>
                     </div>
                     <div class="table-wrap">
                         <table class="mobile-cards">
                             <thead>
                                 <tr>
-                                    <th>SKU &amp; Item Name</th>
+                                    <th>Cloth &amp; Code</th>
                                     <th>Category &amp; Colour</th>
                                     <th style="text-align:right;">Cost Rate</th>
                                     <th style="text-align:right;">Selling Rate</th>
@@ -1324,6 +1436,54 @@
                             <tbody id="inv-explorer-tbody">
                                 <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Loading showroom stock...</td></tr>
                             </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 1D: SALESPEOPLE & PROFIT ==================== -->
+            <section id="view-reports" class="view-pane">
+                <div class="page-head">
+                    <div>
+                        <div class="page-head-title">Salespeople &amp; Profit</div>
+                        <div class="page-head-sub" id="rep-sub">After discount, without GST. Returns are taken off.</div>
+                    </div>
+                    <div class="period-pills" id="report-period-pills">
+                        <button type="button" class="period-pill" data-p="today" onclick="setPeriodFilter('today')">Today</button>
+                        <button type="button" class="period-pill" data-p="week" onclick="setPeriodFilter('week')">Last 7 Days</button>
+                        <button type="button" class="period-pill" data-p="month" onclick="setPeriodFilter('month')">This Month</button>
+                        <button type="button" class="period-pill" data-p="all" onclick="setPeriodFilter('all')">All Time</button>
+                    </div>
+                </div>
+                <div class="kpi-grid-3">
+                    <div class="kpi-card"><div class="kpi-label">Sales</div><div class="kpi-val" id="rep-sales">₹0</div><div class="kpi-sub" id="rep-bills">0 bills</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Gross profit</div><div class="kpi-val" id="rep-profit" style="color:var(--green);">₹0</div><div class="kpi-sub" id="rep-margin"></div></div>
+                    <div class="kpi-card"><div class="kpi-label">Discount given</div><div class="kpi-val" id="rep-discount">₹0</div><div class="kpi-sub" id="rep-discount-pct"></div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Sales by salesperson</span></div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead><tr><th>Salesperson</th><th style="text-align:right;">Bills</th><th style="text-align:right;">Metres</th><th style="text-align:right;">Discount</th><th style="text-align:right;">Returned</th><th style="text-align:right;">Sales</th></tr></thead>
+                            <tbody id="rep-people"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Profit of each day</span></div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead><tr><th>Day</th><th style="text-align:right;">Bills</th><th style="text-align:right;">Sales</th><th style="text-align:right;">Discount</th><th style="text-align:right;">Profit</th><th style="text-align:right;">Profit %</th></tr></thead>
+                            <tbody id="rep-days"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><span class="panel-title">Profit from each customer</span><span class="badge badge-slate" id="rep-cust-count"></span></div>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead><tr><th>Customer</th><th style="text-align:right;">Bills</th><th style="text-align:right;">Sales</th><th style="text-align:right;">Discount</th><th style="text-align:right;">Profit</th><th style="text-align:right;">Profit %</th></tr></thead>
+                            <tbody id="rep-customers"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Loading...</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -1458,6 +1618,15 @@
                 </div>
             </section>
 
+            <!-- ==================== IS EVERYTHING WORKING? ==================== -->
+            <section id="view-health" class="view-pane">
+                <div class="health-top" id="health-top" role="status">
+                    <div><div id="health-headline">Checking...</div><div id="health-time"></div></div>
+                    <button type="button" class="btn btn-sm" onclick="loadHealth()">Check again</button>
+                </div>
+                <div id="health-cards"></div>
+            </section>
+
             <!-- ==================== VIEW 5: BUSINESS SETTINGS ==================== -->
             <section id="view-settings" class="view-pane">
                 <div class="page-head">
@@ -1472,16 +1641,12 @@
                     <form class="panel-body" onsubmit="saveBusinessProfile(event)" style="display:flex;flex-direction:column;gap:16px;">
                         <div class="settings-grid">
                             <div class="field"><label>Business Name</label><input id="set-store-name" class="input" required /></div>
-                            <div class="field"><label>Owner Name</label><input id="set-owner-name" class="input" placeholder="Full Name" /></div>
                             <div class="field"><label>Primary Phone</label><input id="set-phone" class="input mono" placeholder="+91 ..." /></div>
-                            <div class="field"><label>Alternate Phone</label><input id="set-alt-phone" class="input mono" placeholder="Optional" /></div>
-                            <div class="field"><label>Business Email</label><input id="set-email" type="email" class="input" placeholder="store@domain.com" /></div>
                             <div class="field"><label>GSTIN</label><input id="set-gstin" class="input mono" placeholder="Optional" /></div>
 
                             <div class="settings-divider">Address &amp; Location</div>
                             <div class="field"><label>Address Line 1</label><input id="set-addr1" class="input" /></div>
                             <div class="field"><label>Address Line 2</label><input id="set-addr2" class="input" /></div>
-                            <div class="field"><label>City / State</label><input id="set-city" class="input" /></div>
                             <div class="field"><label>Website URL</label><input id="set-website" class="input" placeholder="https://..." /></div>
 
                             <div class="settings-divider">Social &amp; Receipt Links</div>
@@ -1536,6 +1701,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         <span>Stock</span>
     </button>
+    <button class="bnav-btn" data-view="reports" onclick="switchView('reports')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="9"/></svg>
+        <span>Profit</span>
+    </button>
     <button class="bnav-btn" data-view="staff" onclick="switchView('staff')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         <span>Staff</span>
@@ -1547,60 +1716,6 @@
 </nav>
 
 <!-- ==================== MODALS ==================== -->
-<div class="modal-overlay" id="modal-add-staff" onclick="if(event.target===this)closeModal('modal-add-staff')">
-    <div class="modal-box">
-        <div class="modal-head"><span class="modal-title" id="modal-staff-title">Add Staff Member</span><button class="modal-close" onclick="closeModal('modal-add-staff')">&times;</button></div>
-        <form onsubmit="submitAddStaff(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <input type="hidden" id="st-id" value="" />
-            <div class="field"><label>Full Name</label><input id="st-name" class="input" required /></div>
-            <div class="field"><label>Role</label><input id="st-role" class="input" value="Sales Executive" /></div>
-            <div class="field"><label>Mobile Number</label><input id="st-phone" class="input mono" placeholder="10-digit number" /></div>
-            <div class="field"><label>Monthly Salary (₹)</label><input id="st-salary" type="number" min="0" class="input mono" required /></div>
-            <button type="submit" class="btn btn-dark" style="width:100%;">Save Staff</button>
-        </form>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modal-add-expense" onclick="if(event.target===this)closeModal('modal-add-expense')">
-    <div class="modal-box">
-        <div class="modal-head"><span class="modal-title" id="modal-exp-title">Log Shop Expense</span><button class="modal-close" onclick="closeModal('modal-add-expense')">&times;</button></div>
-        <form onsubmit="submitAddExpense(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <input type="hidden" id="ex-id" value="" />
-            <div class="field"><label>Description</label><input id="ex-title" class="input" placeholder="e.g. Electricity Bill" required /></div>
-            <div class="field"><label>Category</label>
-                <select id="ex-cat" class="select">
-                    <option>Shop Maintenance</option><option>Rent</option><option>Electricity</option>
-                    <option>Tea &amp; Refreshments</option><option>Packaging</option><option>Marketing</option><option>Staff Salary</option><option>Other</option>
-                </select>
-            </div>
-            <div class="field"><label>Amount (₹)</label><input id="ex-amount" type="number" min="1" step="0.01" class="input mono" required /></div>
-            <div class="split-2">
-                <div class="field"><label>Status</label><select id="ex-status" class="select"><option value="PAID">Paid</option><option value="PENDING">Pending</option></select></div>
-                <div class="field"><label>Mode</label><select id="ex-mode" class="select"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select></div>
-            </div>
-            <button type="submit" class="btn btn-dark" style="width:100%;">Save Expense</button>
-        </form>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modal-add-payable" onclick="if(event.target===this)closeModal('modal-add-payable')">
-    <div class="modal-box">
-        <div class="modal-head"><span class="modal-title" id="modal-pb-title">Add Dealer Invoice</span><button class="modal-close" onclick="closeModal('modal-add-payable')">&times;</button></div>
-        <form onsubmit="submitAddPayable(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <input type="hidden" id="pb-id" value="" />
-            <div class="field"><label>Dealer / Supplier Name</label><input id="pb-supplier" class="input" required /></div>
-            <div class="field"><label>Invoice Number</label><input id="pb-inv" class="input mono" placeholder="Optional" /></div>
-            <div class="field"><label>Items Summary</label><input id="pb-summary" class="input" placeholder="e.g. Sherwani & Kurtas lot" /></div>
-            <div class="split-2">
-                <div class="field"><label>Total Amount (₹)</label><input id="pb-total" type="number" min="1" step="0.01" class="input mono" required /></div>
-                <div class="field"><label>Paid Now (₹)</label><input id="pb-paid" type="number" min="0" step="0.01" class="input mono" value="0" /></div>
-            </div>
-            <div class="field"><label>Due Date</label><input id="pb-due" type="date" class="input" /></div>
-            <button type="submit" class="btn btn-dark" style="width:100%;">Save Invoice</button>
-        </form>
-    </div>
-</div>
-
 <div class="modal-overlay" id="modal-pay-dealer" onclick="if(event.target===this)closeModal('modal-pay-dealer')">
     <div class="modal-box">
         <div class="modal-head"><span class="modal-title">Record Dealer Payment</span><button class="modal-close" onclick="closeModal('modal-pay-dealer')">&times;</button></div>
@@ -1637,9 +1752,9 @@
 
 <div class="modal-overlay" id="modal-action-queue" onclick="if(event.target===this)closeModal('modal-action-queue')">
     <div class="modal-box" style="max-width:680px;width:95vw;">
-        <div class="modal-head"><span class="modal-title">Showroom Sync &amp; Remote Actions Log</span><button class="modal-close" onclick="closeModal('modal-action-queue')">&times;</button></div>
+        <div class="modal-head"><span class="modal-title">Shop PC &amp; Sent Requests</span><button class="modal-close" onclick="closeModal('modal-action-queue')">&times;</button></div>
         <div style="font-size:0.8rem;color:var(--text-secondary);background:#F8FAFC;padding:10px 12px;border-radius:8px;border:1px solid var(--border);">
-            <strong>How Remote Actions Work:</strong> To protect GST invoice numbering and showroom stock accuracy, actions taken from your phone/laptop are queued securely in Neon Cloud and applied automatically by the <strong>Showroom PC</strong> within ~30 seconds whenever it is online.
+            What you do here (attendance, salary, expense paid, dealer payment, shop details) is sent to the shop PC, which saves it within a minute while it is on. If it is off, the request waits. Bills are made only at the shop counter.
         </div>
         <div id="action-queue-body" style="display:flex;flex-direction:column;gap:8px;max-height:55dvh;overflow-y:auto;"></div>
     </div>
@@ -1647,65 +1762,8 @@
 
 <div class="modal-overlay" id="modal-bill-detail" onclick="if(event.target===this)closeModal('modal-bill-detail')">
     <div class="modal-box" style="max-width:780px;width:95vw;">
-        <div class="modal-head"><span class="modal-title" id="bd-title">Complete Detailed Bill Sheet</span><button class="modal-close" onclick="closeModal('modal-bill-detail')">&times;</button></div>
+        <div class="modal-head"><span class="modal-title" id="bd-title">Bill Details</span><button class="modal-close" onclick="closeModal('modal-bill-detail')">&times;</button></div>
         <div id="bd-body" style="font-size:0.84rem;display:flex;flex-direction:column;gap:10px;"></div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modal-add-online-bill" onclick="if(event.target===this)closeModal('modal-add-online-bill')">
-    <div class="modal-box" style="max-width:860px;width:96vw;">
-        <div class="modal-head">
-            <span class="modal-title">+ Add Complete Detailed Bill (Compulsory Cost &amp; Pieces)</span>
-            <button class="modal-close" onclick="closeModal('modal-add-online-bill')">&times;</button>
-        </div>
-        <datalist id="ob-garments-datalist"></datalist>
-        <form onsubmit="submitOnlineDetailedBill(event)" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-                <div class="field"><label>Bill Date *</label><input type="date" id="ob-date" class="input" required /></div>
-                <div class="field"><label>Slip / Bill No. (Optional)</label><input type="text" id="ob-bill-no" class="input mono" placeholder="Auto ONL-..." /></div>
-                <div class="field"><label>Customer Name</label><input type="text" id="ob-cust-name" class="input" placeholder="Walk-in Customer" /></div>
-                <div class="field"><label>Mobile Number</label><input type="tel" id="ob-cust-phone" class="input mono" placeholder="10-digit mobile" /></div>
-            </div>
-            <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0F172A;color:#FFF;font-size:0.78rem;font-weight:700;">
-                    <span>PRODUCT PIECES &amp; COMPULSORY COST (&gt; ₹0)</span>
-                    <button type="button" class="btn" style="height:25px;padding:0 10px;font-size:0.74rem;background:#FFF;color:#0F172A;" onclick="addOnlineBillRow()">+ Add Piece</button>
-                </div>
-                <div style="overflow-x:auto;max-height:220px;">
-                    <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
-                        <thead>
-                            <tr style="background:var(--bg-muted);text-align:left;">
-                                <th style="padding:6px;">#</th>
-                                <th style="padding:6px;min-width:170px;">Article / SKU *</th>
-                                <th style="padding:6px;">Colour</th>
-                                <th style="padding:6px;width:58px;">Pcs *</th>
-                                <th style="padding:6px;width:72px;">Qty/m *</th>
-                                <th style="padding:6px;width:72px;">UOM</th>
-                                <th style="padding:6px;width:86px;">Rate ₹ *</th>
-                                <th style="padding:6px;width:86px;">Cost ₹ *</th>
-                                <th style="padding:6px;text-align:right;">Value</th>
-                                <th style="padding:6px;"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="ob-items-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
-                <div class="field"><label>Discount (₹)</label><input type="number" id="ob-discount" class="input mono" min="0" step="0.01" value="0" oninput="recalcOnlineBillTotals()" /></div>
-                <div class="field"><label>Final Bill Total (₹) *</label><input type="number" id="ob-total" class="input mono" min="0.01" step="0.01" required oninput="updateOnlineBillProfitBanner()" /></div>
-                <div class="field">
-                    <label style="display:flex;justify-content:space-between;"><span>Total Cost (COGS ₹) *</span><a href="javascript:void(0)" onclick="prorateOnlineBillCost()" style="color:#2563EB;font-weight:700;">Prorate</a></label>
-                    <input type="number" id="ob-cost" class="input mono" min="0.01" step="0.01" required oninput="updateOnlineBillProfitBanner()" />
-                </div>
-                <div class="field"><label>Payment Mode</label><select id="ob-mode" class="select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select></div>
-            </div>
-            <div id="ob-profit-banner" style="padding:8px 12px;border-radius:8px;font-size:0.8rem;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.25);">
-                Add product pieces with Selling Rate &amp; Cost Rate (&gt; ₹0) to preview live Gross Profit.
-            </div>
-            <div class="field"><label>Notes (Optional)</label><input type="text" id="ob-notes" class="input" placeholder="Remarks / Order reference" /></div>
-            <button type="submit" id="ob-submit-btn" class="btn btn-primary" style="width:100%;">Queue Detailed Bill to Showroom &amp; Sync</button>
-        </form>
     </div>
 </div>
 
@@ -1744,9 +1802,6 @@
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) {
         document.getElementById(id).classList.remove("open");
-        if (id === "modal-add-staff") { document.getElementById("st-id").value = ""; document.getElementById("modal-staff-title").textContent = "Add Staff Member"; }
-        if (id === "modal-add-expense") { document.getElementById("ex-id").value = ""; document.getElementById("modal-exp-title").textContent = "Log Shop Expense"; }
-        if (id === "modal-add-payable") { document.getElementById("pb-id").value = ""; document.getElementById("modal-pb-title").textContent = "Add Dealer Invoice"; }
     }
 
     function toggleMobileSidebar(force) {
@@ -1757,7 +1812,7 @@
         bd.classList.toggle("open", show);
     }
 
-    const VIEW_TITLES = {
+    const VIEW_TITLES = { reports: "Salespeople & Profit",
         overview: "Executive Overview",
         bills: "Bills & Sales Explorer",
         inventory: "Inventory & Stock",
@@ -1765,6 +1820,7 @@
         expenses: "Expenses & Maintenance",
         dealers: "Dealers & Payables",
         settings: "Business Settings",
+        health: "Shop Health",
     };
 
     function switchView(name) {
@@ -1774,6 +1830,8 @@
         document.querySelectorAll(".nav-btn, .bnav-btn").forEach((b) => {
             b.classList.toggle("active", b.dataset.view === name);
         });
+        if (name === "health") loadHealth();
+        document.getElementById("period-select").hidden = name === "health"; // this page is always about now
         document.getElementById("topbar-title").textContent = VIEW_TITLES[name] || "Executive Overview";
         toggleMobileSidebar(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1783,7 +1841,7 @@
         const p = val || "all";
         const sel = document.getElementById("period-select");
         if (sel && sel.value !== p) sel.value = p;
-        document.querySelectorAll("#overview-period-pills .period-pill").forEach((btn) => {
+        document.querySelectorAll("#overview-period-pills .period-pill, #report-period-pills .period-pill").forEach((btn) => {
             btn.classList.toggle("active", btn.dataset.p === p);
         });
         refreshAllData();
@@ -1811,7 +1869,8 @@
         const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
         if (s < 60) return s + "s ago";
         if (s < 3600) return Math.round(s / 60) + "m ago";
-        return Math.round(s / 3600) + "h ago";
+        if (s < 48 * 3600) return Math.round(s / 3600) + "h ago";
+        return Math.round(s / 86400) + " days ago";
     }
     function updateSyncPill(sync) {
         STATE.lastSync = sync || null;
@@ -1821,29 +1880,43 @@
         if (!pill) return;
         const txt = pill.querySelector(".sync-pill-text");
         pill.classList.remove("stale", "offline");
-        if (!sync || !sync.last_ok_at) {
-            if (txt) txt.textContent = "Cloud Live";
-            if (barBadge) { barBadge.className = "badge badge-green"; barBadge.textContent = "Cloud Live"; }
-            if (barDesc) barDesc.textContent = "Connected directly to Neon Cloud. Tap any KPI card or bill row below for complete breakdowns.";
+        const bar = document.getElementById("sync-explain-bar");
+        if (document.getElementById("copy-bar").style.display !== "none") {
+            pill.classList.add("offline");
+            if (txt) txt.textContent = "Second copy";
+            pill.title = "The main data cannot be reached.";
+            if (bar) bar.style.display = "none"; // the yellow bar already says it
             return;
         }
-        const ageSec = (Date.now() - new Date(sync.last_ok_at).getTime()) / 1000;
-        if (ageSec > 300) {
-            pill.classList.add("offline");
-            if (txt) txt.textContent = "Shop PC offline · " + fmtAgo(sync.last_ok_at);
-            pill.title = sync.last_error ? "Last sync error: " + sync.last_error : "No sync from the shop for over 5 minutes.";
-            if (barBadge) { barBadge.className = "badge badge-amber"; barBadge.textContent = "Shop PC Offline (" + fmtAgo(sync.last_ok_at) + ")"; }
-            if (barDesc) barDesc.textContent = "Viewing latest synced data in Cloud. Any attendance, payment, or bill you queue now will apply automatically when the Showroom PC comes online.";
-        } else if (ageSec > 120) {
-            pill.classList.add("stale");
-            if (txt) txt.textContent = "Synced " + fmtAgo(sync.last_ok_at);
-            if (barBadge) { barBadge.className = "badge badge-blue"; barBadge.textContent = "Showroom Synced " + fmtAgo(sync.last_ok_at); }
-            if (barDesc) barDesc.textContent = "Showroom PC is syncing with Neon Cloud. Tap any card or invoice below for piece-by-piece details.";
-        } else {
-            if (txt) txt.textContent = "Showroom Online · " + fmtAgo(sync.last_ok_at);
-            if (barBadge) { barBadge.className = "badge badge-green"; barBadge.textContent = "Showroom PC Online"; }
-            if (barDesc) barDesc.textContent = "Live two-way sync active (last heartbeat " + fmtAgo(sync.last_ok_at) + "). Remote actions apply within ~30 seconds.";
+        if (!sync || !(sync.heard_at || sync.last_ok_at)) {
+            if (txt) txt.textContent = "Cloud Live";
+            if (bar) bar.style.display = "none";
+            return;
         }
+        if (bar) bar.style.display = "none";
+        if (!sync.heard_at) { // only the last change is known; a quiet hour is not a PC that is off
+            if (txt) txt.textContent = "Last change " + fmtAgo(sync.last_ok_at);
+            pill.title = "When the shop PC last sent a bill or change. Tap to see if everything is working.";
+            return;
+        }
+        if (Date.now() - new Date(sync.heard_at).getTime() < 12 * 60 * 1000) {
+            if (txt) txt.textContent = "Shop PC connected";
+            pill.title = "Last heard " + fmtAgo(sync.heard_at) + ". Tap to see if everything is working.";
+            return;
+        }
+        pill.classList.add("offline");
+        if (txt) txt.textContent = "Shop PC off, " + fmtAgo(sync.heard_at);
+        pill.title = "Tap to see if everything is working.";
+        if (bar) bar.style.display = "flex";
+        if (barBadge) { barBadge.className = "badge badge-amber"; barBadge.textContent = "Shop PC off since " + fmtAgo(sync.heard_at); }
+        if (barDesc) barDesc.textContent = "You see the data it sent last. What you send now is done when the shop PC is on again.";
+    }
+    function showDataSource(d) {
+        const copy = Boolean(d && d.db_source === "backup");
+        document.getElementById("copy-bar").style.display = copy ? "flex" : "none";
+        if (!copy) return;
+        const last = (d.recent_bills || (STATE.bootstrap && STATE.bootstrap.recent_bills) || [])[0];
+        document.getElementById("copy-bar-desc").textContent = "The main data (Neon) cannot be reached." + (last ? ` The newest bill in this copy is ${last.bill_no}, ${fmtDate(last.created_at)}.` : "");
     }
     async function loadActionRequests() {
         try {
@@ -1868,9 +1941,11 @@
         try {
             const d = await apiFetch("/api/finance?action=pulse");
             if (!d || !d.ok) return;
+            showDataSource(d);
             updateSyncPill(d.sync);
             loadActionRequests().catch(() => {});
-            const key = JSON.stringify(d.pulse);
+            if (document.getElementById("view-health").classList.contains("active") && Date.now() - _healthAt > 60000) loadHealth();
+            const key = JSON.stringify([d.db_source, d.pulse]);
             if (force || (_lastPulseKey && key !== _lastPulseKey)) await refreshAllData();
             _lastPulseKey = key;
         } catch (_) {}
@@ -1961,9 +2036,18 @@
         return isFab ? `${qty.toFixed(2)}m` : `${Math.round(qty)} pcs`;
     }
 
+    // Same rule as the shop program: nearly finished = at or under its own limit (3 when none is set).
+    // Cloth typed in for a single bill (rack CUSTOM) was never on the shelf, so it is not "finished".
+    const lowLimit = (g) => Number(g.min_stock_alert) || 3;
+    const wasOnShelf = (g) => !(Number(g.stock_qty || 0) <= 0 && String(g.rack_location || "").toUpperCase() === "CUSTOM");
+    const isLow = (g) => wasOnShelf(g) && Number(g.stock_qty || 0) <= lowLimit(g);
+    const clothCode = (g) => g.tag_code || g.sku || "";
+    const billCost = (r) => Number(r.total_cost || 0) > 0 ? Number(r.total_cost) : +((Number(r.grand_total || 0) - Number(r.total_gst || 0)) * 0.75).toFixed(2);
+    const billNet = (r) => +(Number(r.grand_total || 0) - Number(r.total_gst || 0) + Number(r.credit_note_amount || 0)).toFixed(2); // without GST
+
     async function refreshAllData(showMsg = false) {
         const period = document.getElementById("period-select").value || "all";
-        document.querySelectorAll("#overview-period-pills .period-pill").forEach((btn) => {
+        document.querySelectorAll("#overview-period-pills .period-pill, #report-period-pills .period-pill").forEach((btn) => {
             btn.classList.toggle("active", btn.dataset.p === period);
         });
         try {
@@ -1971,6 +2055,8 @@
                 apiFetch(`/api/finance?period=${encodeURIComponent(period)}`),
                 apiFetch("/api/bootstrap"),
             ]);
+            for (const d of [fin, boot]) if (!d || !d.ok) throw new Error((d && d.error) || "The shop's data could not be loaded.");
+            showDataSource(boot);
             STATE.finance = fin;
             STATE.bootstrap = boot;
             if (boot && boot.settings && boot.settings.store_name) applyStoreName(boot.settings.store_name);
@@ -1981,10 +2067,10 @@
             renderExpenses();
             renderDealers();
             loadActionRequests().catch(() => {});
-            await loadBiCharts();
-            if (showMsg) toast("Synced with live Neon cloud.");
+            await Promise.all([loadBiCharts(), loadReports()]);
+            if (showMsg) toast("Up to date.");
         } catch (e) {
-            if (e.message !== "Session expired") toast("Sync error: " + e.message);
+            if (e.message !== "Session expired") toast(e.message);
         }
     }
 
@@ -2045,65 +2131,93 @@
         document.getElementById("mini-today-sales").textContent = fmtINR(todayRev);
         const activeSkus = Number(f.active_skus ?? k.active_skus ?? (b.garments || []).length ?? 0);
         const retailVal = Number(k.retail_valuation || 0);
-        document.getElementById("mini-stock-qty").textContent = `${activeSkus} SKUs`;
+        document.getElementById("mini-stock-qty").textContent = `${activeSkus} cloths`;
         const msSub = document.getElementById("mini-stock-sub");
         if (msSub) msSub.textContent = retailVal > 0 ? `Worth ${fmtINR(retailVal)} →` : "Browse catalog →";
         document.getElementById("mini-staff-present").textContent = `${f.staff_present_today || 0} / ${f.staff_total || 0}`;
         document.getElementById("mini-dealers-due").textContent = fmtINR(f.pending_wholesale_amount || 0);
 
-        // Today's Receipts & Today's Customers Card
+        // Today's Receipts & Today's Customers Card (smart compact mode when 0 bills today)
         const todayBills = (STATE.finance && STATE.finance.today_receipts) || [];
         const todayBillCnt = Number(f.today_bills ?? todayBills.length ?? 0);
         const todayCustCnt = Number(f.today_customers ?? 0);
         document.getElementById("today-receipts-badge").textContent = `${todayBillCnt} ${todayBillCnt === 1 ? "Receipt" : "Receipts"}`;
         document.getElementById("today-customers-badge").textContent = `${todayCustCnt} ${todayCustCnt === 1 ? "Customer" : "Customers"}`;
         document.getElementById("today-total-badge").textContent = fmtINR(todayRev);
+        const tEmpty = document.getElementById("today-receipts-empty");
+        const tWrap = document.getElementById("today-receipts-table-wrap");
         const tTbody = document.getElementById("today-receipts-tbody");
         if (!todayBills.length) {
-            tTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No receipts punched yet today.</td></tr>';
+            if (tEmpty) tEmpty.style.display = "flex";
+            if (tWrap) tWrap.style.display = "none";
         } else {
-            tTbody.innerHTML = todayBills.map((row) => `
-                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})" title="Tap to view Complete Detailed Bill Sheet">
-                    <td data-label="Bill #" class="mono" style="font-weight:700;color:var(--blue);">${esc(row.bill_no)}</td>
+            if (tEmpty) tEmpty.style.display = "none";
+            if (tWrap) tWrap.style.display = "block";
+            tTbody.innerHTML = todayBills.map((row) => {
+                const slipTag = row.printed_bill_no && row.printed_bill_no !== row.bill_no ? ` <span style="font-size:0.7rem;color:var(--text-muted);font-weight:500;">(Slip ${esc(row.printed_bill_no)})</span>` : "";
+                return `
+                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})" title="Tap to view Bill Details">
+                    <td data-label="Bill #" class="mono" style="font-weight:700;color:var(--blue);">${esc(row.bill_no)}${slipTag}</td>
                     <td data-label="Customer" style="font-weight:600;">${esc(row.customer_name || "Walk-in")}</td>
                     <td data-label="Phone" class="mono" style="color:var(--text-muted);">${esc(row.customer_phone || "—")}</td>
                     <td data-label="Mode"><span class="badge badge-slate">${esc(row.payment_mode || "Cash")}</span></td>
                     <td data-label="Total" class="mono" style="text-align:right;font-weight:800;">${fmtINR(row.grand_total)}</td>
-                </tr>
-            `).join("");
+                </tr>`;
+            }).join("");
+        }
+
+        // Plain-English Owner Pulse Summary
+        const allRecent = b.recent_bills || [];
+        const latestBill = todayBills[0] || allRecent[0] || null;
+        const lowCountTotal = (b.garments || []).filter(isLow).length;
+        const pulseEl = document.getElementById("owner-pulse-summary");
+        if (pulseEl) {
+            const parts = [];
+            parts.push(todayBillCnt > 0
+                ? `Today: <strong>${todayBillCnt} bill${todayBillCnt === 1 ? "" : "s"} (${fmtINR(todayRev)})</strong>`
+                : `Today: <strong>0 bills so far</strong>`);
+            if (latestBill) {
+                parts.push(`Latest sale: <strong>${esc(latestBill.bill_no)}</strong> (${fmtINR(latestBill.grand_total)} • ${fmtDate(latestBill.created_at)})`);
+            }
+            parts.push(`<strong>${lowCountTotal}</strong> cloths finished or nearly finished`);
+            if (Number(f.pending_wholesale_amount || 0) > 0) {
+                parts.push(`<strong>${fmtINR(f.pending_wholesale_amount)}</strong> dealer dues`);
+            }
+            pulseEl.innerHTML = parts.join(" &bull; ");
         }
 
         // Recent Bills (Overview preview)
-        const allRecent = b.recent_bills || [];
         const bills = allRecent.slice(0, 10);
         document.getElementById("recent-bills-count").textContent = `${allRecent.length} synced`;
         const bTbody = document.getElementById("recent-bills-tbody");
         if (!bills.length) {
             bTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No bills yet.</td></tr>';
         } else {
-            bTbody.innerHTML = bills.map((row) => `
-                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})" title="Tap to open Complete Detailed Bill Sheet">
-                    <td data-label="Bill #" class="mono" style="font-weight:700;color:var(--blue);">${esc(row.bill_no)}<div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${fmtDate(row.created_at)}</div></td>
+            bTbody.innerHTML = bills.map((row) => {
+                const slipTag = row.printed_bill_no && row.printed_bill_no !== row.bill_no ? ` <span style="font-size:0.68rem;color:var(--text-muted);font-weight:500;">(Slip ${esc(row.printed_bill_no)})</span>` : "";
+                return `
+                <tr style="cursor:pointer;" onclick="openBillDetail(${row.id})" title="Tap to open Bill Details">
+                    <td data-label="Bill #" class="mono" style="font-weight:700;color:var(--blue);">${esc(row.bill_no)}${slipTag}<div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-sans);">${fmtDate(row.created_at)}</div></td>
                     <td data-label="Customer">${esc(row.customer_name || "Walk-in")}</td>
                     <td data-label="Mode"><span class="badge badge-slate">${esc(row.payment_mode || "Cash")}</span></td>
                     <td data-label="Total" class="mono" style="text-align:right;font-weight:800;">${fmtINR(row.grand_total)}</td>
-                </tr>
-            `).join("");
+                </tr>`;
+            }).join("");
         }
 
         // Low Stock (Overview preview with proper Category/Colour & Meters/Pcs)
-        const allLow = (b.garments || []).filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert ?? 3));
+        const allLow = (b.garments || []).filter(isLow);
         const low = allLow.slice(0, 10);
-        document.getElementById("low-stock-badge").textContent = `${allLow.length} alerts`;
+        document.getElementById("low-stock-badge").textContent = `${allLow.length} cloths`;
         const lTbody = document.getElementById("low-stock-tbody");
         if (!low.length) {
             lTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">All showroom items are well stocked.</td></tr>';
         } else {
             lTbody.innerHTML = low.map((g) => `
                 <tr style="cursor:pointer;" onclick="openInventoryLowStock()">
-                    <td data-label="Item" style="font-weight:700;">${esc(g.name)}${g.sku ? ` <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">[${esc(g.sku)}]</span>` : ""}</td>
+                    <td data-label="Item" style="font-weight:700;">${esc(g.name)}${clothCode(g) ? ` <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${esc(clothCode(g))}</span>` : ""}</td>
                     <td data-label="Category">${esc([g.category, g.colour].filter(Boolean).join(" • ") || "—")}</td>
-                    <td data-label="Stock" style="text-align:right;"><span class="badge ${Number(g.stock_qty) <= 0 ? "badge-red" : "badge-amber"}">${Number(g.stock_qty) <= 0 ? "Out of stock" : fmtStockQty(g) + " left"}</span></td>
+                    <td data-label="Stock" style="text-align:right;"><span class="badge ${Number(g.stock_qty) <= 0 ? "badge-red" : "badge-amber"}">${Number(g.stock_qty) <= 0 ? "Finished" : fmtStockQty(g) + " left"}</span></td>
                 </tr>
             `).join("");
         }
@@ -2176,7 +2290,7 @@
 
         document.getElementById("bills-kpi-today").textContent = fmtINR(f.today_revenue ?? k.today_revenue ?? 0);
         document.getElementById("bills-kpi-today-sub").textContent = `${f.today_bills ?? todayList.length} receipt(s) punched today`;
-        document.getElementById("bills-kpi-loaded").textContent = String(merged.length);
+        document.getElementById("bills-kpi-loaded").textContent = Number(k.total_bills || 0) > merged.length ? `${merged.length} of ${k.total_bills}` : String(merged.length);
         document.getElementById("bills-kpi-all").textContent = fmtINR(k.total_revenue ?? f.total_revenue ?? 0);
         document.getElementById("bills-kpi-all-sub").textContent = `${k.total_bills ?? f.bills_count ?? merged.length} completed showroom bills`;
 
@@ -2194,7 +2308,7 @@
             if (STATE.billsFilter === "UPI" && !mode.includes("UPI") && !mode.includes("QR")) return false;
             if (STATE.billsFilter === "SPLIT" && !mode.includes("SPLIT") && !mode.includes("CARD")) return false;
             if (!q) return true;
-            const hay = `${r.bill_no || ""} ${r.customer_name || ""} ${r.customer_phone || ""} ${r.payment_mode || ""}`.toLowerCase();
+            const hay = `${r.bill_no || ""} ${r.printed_bill_no || ""} ${r.customer_name || ""} ${r.customer_phone || ""} ${r.payment_mode || ""}`.toLowerCase();
             return hay.includes(q);
         });
 
@@ -2204,14 +2318,12 @@
         }
         const billRow = (r) => {
             const grand = Number(r.grand_total || 0);
-            const gst = Number(r.total_gst || 0);
-            const netEx = grand - gst;
-            const cost = Number(r.total_cost || 0) > 0 ? Number(r.total_cost) : +(netEx * 0.75).toFixed(2);
-            const gp = Number(r.gross_profit !== undefined && r.gross_profit !== null && Number(r.total_cost || 0) > 0 ? r.gross_profit : (netEx - cost));
+            const cost = billCost(r);
+            const gp = +(billNet(r) - cost).toFixed(2);
             return `
                 <tr style="cursor:pointer;" onclick="openBillDetail(${r.id})">
                     <td data-label="Bill #">
-                        <div class="mono" style="font-weight:800;color:var(--blue);">${esc(r.bill_no)}</div>
+                        <div class="mono" style="font-weight:800;color:var(--blue);">${esc(r.bill_no)}${r.printed_bill_no && r.printed_bill_no !== r.bill_no ? ` <span style="font-size:0.68rem;color:var(--text-muted);font-weight:500;">(Slip ${esc(r.printed_bill_no)})</span>` : ""}</div>
                         <div style="font-size:0.73rem;color:var(--text-muted);">${fmtDate(r.created_at)}</div>
                     </td>
                     <td data-label="Customer">
@@ -2265,7 +2377,7 @@
             if (uniqueCats.includes(prev)) catSel.value = prev;
         }
 
-        const lowCount = garments.filter((g) => Number(g.stock_qty || 0) <= Number(g.min_stock_alert ?? 3)).length;
+        const lowCount = garments.filter(isLow).length;
         const retailSum = Number(k.retail_valuation || garments.reduce((s, g) => s + Math.max(0, Number(g.stock_qty || 0)) * Number(g.selling_price || 0), 0));
         const costSum = Number(k.cost_valuation || garments.reduce((s, g) => s + Math.max(0, Number(g.stock_qty || 0)) * Number(g.cost_price || 0), 0));
 
@@ -2275,16 +2387,17 @@
         document.getElementById("inv-kpi-cost").textContent = fmtINR(costSum);
         document.getElementById("inv-kpi-low").textContent = String(lowCount);
 
+        const oldDays = new Map(((STATE.reports && STATE.reports.stock && STATE.reports.stock.old) || []).map((r) => [r.code, r.days]));
         const chosenCat = (catSel && catSel.value) || "ALL";
         const q = String((document.getElementById("inv-search-input") && document.getElementById("inv-search-input").value) || "").trim().toLowerCase();
         const filtered = garments.filter((g) => {
             const sq = Number(g.stock_qty || 0);
-            const minA = Number(g.min_stock_alert ?? 3);
-            if (STATE.invStatusFilter === "LOW" && !(sq <= minA)) return false;
-            if (STATE.invStatusFilter === "OUT" && !(sq <= 0)) return false;
+            if (STATE.invStatusFilter === "LOW" && !isLow(g)) return false;
+            if (STATE.invStatusFilter === "OUT" && !(wasOnShelf(g) && sq <= 0)) return false;
+            if (STATE.invStatusFilter === "OLD" && !oldDays.has(clothCode(g))) return false;
             if (chosenCat !== "ALL" && String(g.category || "").trim() !== chosenCat) return false;
             if (!q) return true;
-            const hay = `${g.sku || ""} ${g.name || ""} ${g.category || ""} ${g.colour || ""} ${g.rack_location || ""}`.toLowerCase();
+            const hay = `${g.tag_code || ""} ${g.sku || ""} ${g.name || ""} ${g.category || ""} ${g.colour || ""} ${g.rack_location || ""}`.toLowerCase();
             return hay.includes(q);
         });
 
@@ -2292,16 +2405,16 @@
             tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:26px;">No inventory items match your filter.</td></tr>';
             return;
         }
-        tb.innerHTML = filtered.slice(0, 200).map((g) => {
+        tb.innerHTML = filtered.map((g) => {
             const sq = Number(g.stock_qty || 0);
-            const minA = Number(g.min_stock_alert ?? 3);
+            const minA = lowLimit(g);
             const val = Math.max(0, sq) * Number(g.selling_price || 0);
             const badgeCls = sq <= 0 ? "badge-red" : (sq <= minA ? "badge-amber" : "badge-green");
             return `
                 <tr>
                     <td data-label="Item">
                         <div style="font-weight:700;">${esc(g.name)}</div>
-                        <div class="mono" style="font-size:0.72rem;color:var(--text-muted);">${esc(g.sku || "—")}${g.rack_location ? " • " + esc(g.rack_location) : ""}</div>
+                        <div class="mono" style="font-size:0.72rem;color:var(--text-muted);">${esc(clothCode(g) || "—")}${g.rack_location ? " • Rack " + esc(g.rack_location) : ""}${oldDays.has(clothCode(g)) ? ` • not sold for ${oldDays.get(clothCode(g))} days` : ""}</div>
                     </td>
                     <td data-label="Category">
                         <div>${esc(g.category || "General")}</div>
@@ -2309,7 +2422,7 @@
                     </td>
                     <td data-label="Cost Rate" class="mono" style="text-align:right;color:#B45309;">${fmtINR(g.cost_price)}</td>
                     <td data-label="Selling Rate" class="mono" style="text-align:right;font-weight:700;">${fmtINR(g.selling_price)}</td>
-                    <td data-label="Stock Left" style="text-align:right;"><span class="badge ${badgeCls}">${sq <= 0 ? "Out of stock" : fmtStockQty(g)}</span></td>
+                    <td data-label="Stock Left" style="text-align:right;"><span class="badge ${badgeCls}">${sq <= 0 ? "Finished" : fmtStockQty(g)}</span></td>
                     <td data-label="Stock Value" class="mono" style="text-align:right;font-weight:800;">${fmtINR(val)}</td>
                 </tr>
             `;
@@ -2330,17 +2443,17 @@
         const tGp = Number(f.gross_profit_today || 0);
         const tNet = Number(f.net_profit_today || 0);
         const tExp = +(tGp - tNet).toFixed(2);
-        const tCogs = Math.max(0, +(tRev - tGp).toFixed(2));
+        const tCogs = Number(f.today_cost || 0);
 
         document.getElementById("profit-explain-body").innerHTML = `
             <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;line-height:1.5;color:var(--text-secondary);">
-                <strong>Plain-English Rule:</strong> Selling Price is <strong>never</strong> counted as full profit. Every bill subtracts its verified wholesale product cost (<strong>COGS</strong>) to get <strong>Gross Profit</strong>, and then subtracts showroom <strong>Operating Expenses</strong> (rent, salaries, electricity, tea, maintenance) to show your real take-home <strong>Net Profit</strong>.
+                <strong>Plain-English Rule:</strong> Selling Price is <strong>never</strong> counted as full profit. Every bill subtracts its buying cost  to get <strong>Gross Profit</strong>, and then subtracts showroom <strong>Operating Expenses</strong> (rent, salaries, electricity, tea, maintenance) to show your real take-home <strong>Net Profit</strong>.
             </div>
             <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">
                 <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
                     <thead>
                         <tr style="background:#0F172A;color:#FFF;">
-                            <th style="padding:9px 12px;color:#FFF;background:#0F172A;">Accounting Step</th>
+                            <th style="padding:9px 12px;color:#FFF;background:#0F172A;">Step</th>
                             <th style="padding:9px 12px;text-align:right;color:#FFF;background:#0F172A;">Today</th>
                             <th style="padding:9px 12px;text-align:right;color:#FFF;background:#0F172A;">${esc(pLabel)}</th>
                         </tr>
@@ -2352,7 +2465,7 @@
                             <td class="mono" style="padding:10px 12px;text-align:right;font-weight:700;">${fmtINR(rev)}</td>
                         </tr>
                         <tr>
-                            <td style="padding:10px 12px;"><strong style="color:#B45309;">2. &minus; Verified Product Cost (COGS)</strong><div style="font-size:0.72rem;color:var(--text-muted);">Wholesale cost of sold fabric meters &amp; garments</div></td>
+                            <td style="padding:10px 12px;"><strong style="color:#B45309;">2. &minus; Cost of the cloth sold</strong><div style="font-size:0.72rem;color:var(--text-muted);">Wholesale cost of sold fabric meters &amp; garments</div></td>
                             <td class="mono" style="padding:10px 12px;text-align:right;color:#B45309;font-weight:700;">&minus; ${fmtINR(tCogs)}</td>
                             <td class="mono" style="padding:10px 12px;text-align:right;color:#B45309;font-weight:700;">&minus; ${fmtINR(cogs)}</td>
                         </tr>
@@ -2362,12 +2475,12 @@
                             <td class="mono" style="padding:10px 12px;text-align:right;color:#15803D;font-weight:800;">${fmtINR(gp)}</td>
                         </tr>
                         <tr>
-                            <td style="padding:10px 12px;"><strong style="color:var(--red);">4. &minus; Shop Operating Expenses</strong><div style="font-size:0.72rem;color:var(--text-muted);">Paid: ${fmtINR(f.expenses_paid_total || 0)} • Pending: ${fmtINR(f.pending_expenses_amount || 0)}</div></td>
+                            <td style="padding:10px 12px;"><strong style="color:var(--red);">4. &minus; Shop Expenses</strong><div style="font-size:0.72rem;color:var(--text-muted);">Paid: ${fmtINR(f.expenses_paid_total || 0)} • Pending: ${fmtINR(f.pending_expenses_amount || 0)}</div></td>
                             <td class="mono" style="padding:10px 12px;text-align:right;color:var(--red);font-weight:700;">&minus; ${fmtINR(tExp)}</td>
                             <td class="mono" style="padding:10px 12px;text-align:right;color:var(--red);font-weight:700;">&minus; ${fmtINR(exp)}</td>
                         </tr>
                         <tr style="background:#F8FAFC;border-top:2px solid #0F172A;">
-                            <td style="padding:11px 12px;"><strong>5. = Take-Home Net Profit (Net Margin: ${f.net_margin_pct || 0}%)</strong></td>
+                            <td style="padding:11px 12px;"><strong>5. = Net Profit (Net Margin: ${f.net_margin_pct || 0}%)</strong></td>
                             <td class="mono" style="padding:11px 12px;text-align:right;font-size:0.95rem;font-weight:800;color:${tNet >= 0 ? "var(--green)" : "var(--red)"};">${fmtINR(tNet)}</td>
                             <td class="mono" style="padding:11px 12px;text-align:right;font-size:0.95rem;font-weight:800;color:${net >= 0 ? "var(--green)" : "var(--red)"};">${fmtINR(net)}</td>
                         </tr>
@@ -2388,17 +2501,17 @@
         markExpensePaid: "Mark Expense as Paid",
         recordPayablePayment: "Record Dealer Payment",
         saveBusinessSettings: "Update Business Profile",
-        addManualBill: "Add Complete Detailed Bill",
+        addManualBill: "Add Bill (not supported)",
     };
 
     async function openActionQueueModal() {
         openModal("modal-action-queue");
         const box = document.getElementById("action-queue-body");
-        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);">Loading remote actions log...</div>';
+        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);">Loading...</div>';
         await loadActionRequests();
         const list = STATE.requests || [];
         if (!list.length) {
-            box.innerHTML = '<div style="padding:22px;text-align:center;color:var(--text-muted);">No remote actions queued yet. Actions you trigger here (attendance, salary, expenses, detailed bills) will appear in this log with live delivery status.</div>';
+            box.innerHTML = '<div style="padding:22px;text-align:center;color:var(--text-muted);">Nothing has been sent to the shop PC yet.</div>';
             return;
         }
         box.innerHTML = list.map((r) => {
@@ -2427,6 +2540,89 @@
                 </div>
             `;
         }).join("");
+    }
+
+    async function loadReports() {
+        const period = document.getElementById("period-select").value || "all";
+        const d = await apiFetch(`/api/reports?period=${encodeURIComponent(period)}`).catch((e) => ({ ok: false, error: e.message }));
+        if (period !== document.getElementById("period-select").value) return; // another period was chosen meanwhile
+        STATE.reports = d && d.ok ? d : null;
+        renderReports((d && d.error) || "The reports could not be loaded.");
+        renderInventoryExplorer();
+    }
+
+    function renderReports(problem) {
+        const d = STATE.reports;
+        const note = (id, text) => { document.getElementById(id).innerHTML = `<tr><td colspan="6" class="m-full" style="text-align:center;color:var(--text-muted);padding:20px;">${esc(text)}</td></tr>`; };
+        const num = (label, value, css = "") => `<td data-label="${label}" class="mono" style="text-align:right;${css}">${value}</td>`;
+        const set = (id, text) => { document.getElementById(id).textContent = text; };
+        if (!d) {
+            for (const id of ["rep-sales", "rep-profit", "rep-discount"]) set(id, "—");
+            for (const id of ["rep-bills", "rep-margin", "rep-discount-pct", "rep-cust-count"]) set(id, "");
+            for (const id of ["rep-people", "rep-days", "rep-customers"]) note(id, problem);
+            return;
+        }
+        const t = d.profit.total;
+        const pc = (n) => n === null || n === undefined ? "—" : `${n}%`;
+        set("rep-sub", `${d.period_label}. After discount, without GST. Returns are taken off.`);
+        set("rep-sales", fmtINR(t.sales));
+        set("rep-bills", `${t.bills} bill${t.bills === 1 ? "" : "s"}`);
+        set("rep-profit", fmtINR(t.profit));
+        set("rep-margin", `${pc(t.margin)} of sales, before shop expenses`);
+        set("rep-discount", fmtINR(t.discount));
+        set("rep-discount-pct", `${pc(t.discount_pct)} of the listed price`);
+        set("rep-cust-count", d.profit.customers_count > d.profit.customers.length ? `Best ${d.profit.customers.length} of ${d.profit.customers_count}` : `${d.profit.customers_count}`);
+
+        const noneSold = !d.people || !d.people.some((p) => p.code && (p.bills || p.returned));
+        if (!d.people) note("rep-people", "The shop PC does not send the salesperson yet. This fills by itself once the new version is installed there.");
+        else if (noneSold && !d.people.some((p) => p.bills)) note("rep-people", "No sales in these days.");
+        else document.getElementById("rep-people").innerHTML = d.people.map((p) => `
+            <tr>
+                <td data-label="Salesperson"><span style="font-weight:700;">${p.code ? `<span class="mono">${esc(p.code)}</span> ` : ""}${esc(p.name)}</span></td>
+                ${num("Bills", p.bills)}${num("Metres", p.metres)}${num("Discount", fmtINR(p.discount))}${num("Returned", fmtINR(p.returned))}${num("Sales", fmtINR(p.net), "font-weight:800;")}
+            </tr>`).join("");
+
+        const profitCells = (r) => num("Bills", r.bills) + num("Sales", fmtINR(r.sales)) +
+            num("Discount", `${fmtINR(r.discount)} <span style="${r.discount_pct > d.max_discount ? "color:var(--red);font-weight:800;" : "color:var(--text-muted);"}">(${pc(r.discount_pct)})</span>`) +
+            num("Profit", fmtINR(r.profit), `font-weight:800;color:${r.profit >= 0 ? "var(--green)" : "var(--red)"};`) + num("Profit %", pc(r.margin), "font-weight:700;");
+        if (!d.profit.days.length) note("rep-days", "No sales in these days.");
+        else document.getElementById("rep-days").innerHTML = d.profit.days.map((r) => `<tr><td data-label="Day" style="font-weight:700;">${dayText(r.day, { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</td>${profitCells(r)}</tr>`).join("");
+        if (!d.profit.customers.length) note("rep-customers", "No sales in these days.");
+        else document.getElementById("rep-customers").innerHTML = d.profit.customers.map((r) => `<tr><td data-label="Customer"><div style="font-weight:700;">${esc(r.name)}</div><div style="font-size:0.73rem;color:var(--text-muted);">Last bill ${dayText(r.last_day, { day: "2-digit", month: "short", year: "numeric" })}</div></td>${profitCells(r)}</tr>`).join("");
+    }
+
+    const HEALTH_BADGE = { good: "badge-green", warn: "badge-amber", bad: "badge-red", off: "badge-slate", wait: "badge-slate" };
+    const HEALTH_GROUPS = [["messages", "Messages"], ["shop", "At the shop"], ["online", "Online data"]];
+    let _healthRunning = false, _healthAt = 0;
+    async function loadHealth() {
+        if (_healthRunning) return;
+        _healthRunning = true;
+        _healthAt = Date.now();
+        try {
+            const d = await apiFetch("/api/status").catch(() => null);
+            if (d && d.ok) { renderHealth(d); return; }
+            document.getElementById("health-top").className = "health-top health-bad";
+            document.getElementById("health-headline").textContent = "This could not be checked. Please try again in a minute.";
+            document.getElementById("health-time").textContent = "";
+            document.getElementById("health-cards").innerHTML = "";
+        } finally { _healthRunning = false; }
+    }
+    function renderHealth(d) {
+        document.getElementById("health-top").className = "health-top health-" + d.state;
+        document.getElementById("health-headline").textContent = d.headline;
+        document.getElementById("health-time").textContent = "Checked " + new Date(d.server_time).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+        const open = document.querySelector("#health-cards details[open]") !== null;
+        const messages = (c) => {
+            if (!c.numbers) return "";
+            const row = (name, n) => `<tr><th scope="row">${name}</th><td>${n.sent}</td><td>${n.waiting}</td><td class="${n.failed + n.unsure ? "health-red" : ""}">${n.failed + n.unsure}</td></tr>`;
+            const list = c.not_sent.length ? `<details${open ? " open" : ""}><summary>Show the ${c.not_sent_total} waiting or not sent</summary>${c.not_sent.map((r) => `<div class="health-msg"><strong class="mono">${esc(r.bill_no || "Other message")}</strong> <span>${esc(r.at)}</span><div>${esc(r.why)}</div></div>`).join("")}${c.not_sent_total > c.not_sent.length ? `<div class="health-msg">The newest ${c.not_sent.length} are shown. The full list is in the shop program.</div>` : ""}</details>` : "";
+            return `<table class="health-numbers"><thead><tr><th></th><th scope="col">Sent</th><th scope="col">Waiting</th><th scope="col">Not sent</th></tr></thead><tbody>${row("Today", c.numbers.today)}${row("Last 7 days", c.numbers.week)}</tbody></table>${list}`;
+        };
+        const card = (c) => `<div class="health-card${c.numbers ? " health-wide" : ""}">
+            <div class="health-card-head"><strong>${esc(c.title)}</strong><span class="badge ${HEALTH_BADGE[c.state] || "badge-slate"}">${esc(c.badge)}</span></div>
+            ${messages(c)}<div class="health-text">${esc(c.text)}</div>
+            ${c.id === "requests" ? '<button type="button" class="btn btn-sm" style="align-self:flex-start;" onclick="openActionQueueModal()">See the requests</button>' : ""}</div>`;
+        document.getElementById("health-cards").innerHTML = HEALTH_GROUPS.map(([id, title]) => `<h2 class="health-group">${title}</h2><div class="health-grid">${d.cards.filter((c) => c.group === id).map(card).join("")}</div>`).join("");
     }
 
     async function loadBiCharts() {
@@ -2545,7 +2741,7 @@
         tbody.innerHTML = list.map((s) => `
             <tr>
                 <td data-label="Staff">
-                    <div style="font-weight:700;">${esc(s.full_name)}</div>
+                    <div style="font-weight:700;">${s.staff_code ? `<span class="mono">${esc(s.staff_code)}</span> ` : ""}${esc(s.full_name)}</div>
                     <div style="font-size:0.75rem;color:var(--text-muted);">${esc(s.role || "Staff")} ${s.phone ? "• " + esc(s.phone) : ""}</div>
                 </td>
                 <td data-label="Monthly" class="mono">${fmtINR(s.monthly_salary)}</td>
@@ -2565,38 +2761,10 @@
                         ${s.paid_status === "PAID"
                             ? '<span class="badge badge-green">Paid</span>'
                             : `<button class="btn btn-sm btn-dark" data-pay-staff-id="${s.id}" data-pay-staff-name="${esc(s.full_name)}" data-pay-staff-amt="${Number(s.net_payable || 0)}" data-pay-staff-month="${esc(s.month)}" onclick="handlePayStaffBtn(this)">Pay</button>`}
-                        <button class="btn btn-sm" onclick="openEditStaff(${s.id})">Edit</button>
-                        <button class="btn btn-sm btn-danger" onclick="delStaff(${s.id})">Del</button>
                     </div>
                 </td>
             </tr>
         `).join("");
-    }
-
-    function openEditStaff(id) {
-        const list = (STATE.finance && STATE.finance.staff) || [];
-        const s = list.find((x) => Number(x.id) === Number(id));
-        if (!s) return;
-        document.getElementById("modal-staff-title").textContent = "Edit Staff Member";
-        document.getElementById("st-id").value = s.id;
-        document.getElementById("st-name").value = s.full_name || "";
-        document.getElementById("st-role").value = s.role || "";
-        document.getElementById("st-phone").value = s.phone || "";
-        document.getElementById("st-salary").value = Number(s.monthly_salary || 0);
-        openModal("modal-add-staff");
-    }
-
-    async function delStaff(id) {
-        if (!confirm("Delete this staff member and their attendance records?")) return;
-        try {
-            const res = await apiFetch("/api/finance?action=deleteStaff", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id }),
-            });
-            if (res && res.ok) { toast("Staff member deleted."); await refreshAllData(); }
-            else toast((res && res.error) || "Could not delete staff.");
-        } catch (ex) { toast(ex.message || "Network error."); }
     }
 
     function handlePayStaffBtn(btn) {
@@ -2648,38 +2816,6 @@
         finally { if (btn) { btn.disabled = false; btn.textContent = "Confirm & Queue Salary Payment"; } }
     }
 
-    async function submitAddStaff(e) {
-        e.preventDefault();
-        const btn = e.target.querySelector('button[type="submit"]');
-        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
-        const editId = Number(document.getElementById("st-id").value || 0);
-        const action = editId ? "editStaff" : "addStaff";
-        try {
-            const res = await apiFetch(`/api/finance?action=${action}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    id: editId || undefined,
-                    full_name: document.getElementById("st-name").value,
-                    role: document.getElementById("st-role").value,
-                    phone: document.getElementById("st-phone").value,
-                    monthly_salary: Number(document.getElementById("st-salary").value || 0),
-                }),
-            });
-            if (res && res.ok) {
-                e.target.reset();
-                document.getElementById("st-id").value = "";
-                document.getElementById("modal-staff-title").textContent = "Add Staff Member";
-                closeModal("modal-add-staff");
-                toast(editId ? "Staff member updated." : "Staff member added.");
-                await refreshAllData();
-            } else {
-                toast((res && res.error) || "Could not save staff.");
-            }
-        } catch (ex) { toast(ex.message || "Network error."); }
-        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Staff"; } }
-    }
-
     // ==================== EXPENSES ====================
     function filterExpenses(st, btn) {
         STATE.expensesFilter = st;
@@ -2718,74 +2854,17 @@
                 <td data-label="Action" style="text-align:right;white-space:nowrap;">
                     <div style="display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
                         ${x.status !== "PAID" ? `<button class="btn btn-sm btn-green" onclick="markExpPaid(${x.id})">Paid</button>` : ""}
-                        <button class="btn btn-sm" onclick="openEditExpense(${x.id})">Edit</button>
-                        <button class="btn btn-sm btn-danger" onclick="delExp(${x.id})">Del</button>
                     </div>
                 </td>
             </tr>
         `).join("");
     }
 
-    function openEditExpense(id) {
-        const all = (STATE.finance && STATE.finance.expenses) || [];
-        const x = all.find((r) => Number(r.id) === Number(id));
-        if (!x) return;
-        document.getElementById("modal-exp-title").textContent = "Edit Expense";
-        document.getElementById("ex-id").value = x.id;
-        document.getElementById("ex-title").value = x.title || "";
-        document.getElementById("ex-cat").value = x.category || "Shop Maintenance";
-        document.getElementById("ex-amount").value = Number(x.amount || 0);
-        document.getElementById("ex-status").value = x.status || "PAID";
-        document.getElementById("ex-mode").value = x.payment_mode || "Cash";
-        openModal("modal-add-expense");
-    }
-
-    async function submitAddExpense(e) {
-        e.preventDefault();
-        const btn = e.target.querySelector('button[type="submit"]');
-        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
-        const editId = Number(document.getElementById("ex-id").value || 0);
-        const action = editId ? "editExpense" : "addExpense";
-        try {
-            const res = await apiFetch(`/api/finance?action=${action}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    id: editId || undefined,
-                    title: document.getElementById("ex-title").value,
-                    category: document.getElementById("ex-cat").value,
-                    amount: Number(document.getElementById("ex-amount").value || 0),
-                    status: document.getElementById("ex-status").value,
-                    payment_mode: document.getElementById("ex-mode").value,
-                }),
-            });
-            if (res && res.ok) {
-                e.target.reset();
-                document.getElementById("ex-id").value = "";
-                document.getElementById("modal-exp-title").textContent = "Log Shop Expense";
-                closeModal("modal-add-expense");
-                toast(editId ? "Expense updated." : "Expense saved.");
-                await refreshAllData();
-            } else {
-                toast((res && res.error) || "Could not save expense.");
-            }
-        } catch (ex) { toast(ex.message || "Network error."); }
-        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Expense"; } }
-    }
-
     async function markExpPaid(id) {
         try {
             const res = await apiFetch("/api/finance?action=markExpensePaid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-            if (res && res.ok) { toast("Marked as paid."); await refreshAllData(); }
+            if (res && res.ok) {  await refreshAllData(); }
             else toast((res && res.error) || "Could not update expense.");
-        } catch (ex) { toast(ex.message || "Network error."); }
-    }
-    async function delExp(id) {
-        if (!confirm("Delete this expense entry?")) return;
-        try {
-            const res = await apiFetch("/api/finance?action=deleteExpense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-            if (res && res.ok) { toast("Expense deleted."); await refreshAllData(); }
-            else toast((res && res.error) || "Could not delete expense.");
         } catch (ex) { toast(ex.message || "Network error."); }
     }
 
@@ -2819,78 +2898,14 @@
                         ${p.payment_status !== "PAID"
                             ? `<button class="btn btn-sm btn-dark" data-dealer-id="${p.id}" data-dealer-name="${esc(p.supplier_name)}" data-dealer-bal="${Number(p.balance_pending || 0)}" onclick="handleDealerPayBtn(this)">Pay</button>`
                             : ""}
-                        <button class="btn btn-sm" onclick="openEditPayable(${p.id})">Edit</button>
-                        <button class="btn btn-sm btn-danger" onclick="delPayable(${p.id})">Del</button>
                     </div>
                 </td>
             </tr>
         `).join("");
     }
 
-    function openEditPayable(id) {
-        const list = (STATE.finance && STATE.finance.payables) || [];
-        const p = list.find((x) => Number(x.id) === Number(id));
-        if (!p) return;
-        document.getElementById("modal-pb-title").textContent = "Edit Dealer Invoice";
-        document.getElementById("pb-id").value = p.id;
-        document.getElementById("pb-supplier").value = p.supplier_name || "";
-        document.getElementById("pb-inv").value = p.invoice_no || "";
-        document.getElementById("pb-summary").value = p.garment_summary || "";
-        document.getElementById("pb-total").value = Number(p.grand_total || 0);
-        document.getElementById("pb-paid").value = Number(p.paid_amount || 0);
-        document.getElementById("pb-due").value = p.due_date ? String(p.due_date).slice(0, 10) : "";
-        openModal("modal-add-payable");
-    }
-
-    async function delPayable(id) {
-        if (!confirm("Delete this dealer invoice?")) return;
-        try {
-            const res = await apiFetch("/api/finance?action=deletePayable", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id }),
-            });
-            if (res && res.ok) { toast("Dealer invoice deleted."); await refreshAllData(); }
-            else toast((res && res.error) || "Could not delete invoice.");
-        } catch (ex) { toast(ex.message || "Network error."); }
-    }
-
     function handleDealerPayBtn(btn) {
         openDealerPay(Number(btn.dataset.dealerId || 0), btn.dataset.dealerName || "Dealer", Number(btn.dataset.dealerBal || 0));
-    }
-
-    async function submitAddPayable(e) {
-        e.preventDefault();
-        const btn = e.target.querySelector('button[type="submit"]');
-        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
-        const editId = Number(document.getElementById("pb-id").value || 0);
-        const action = editId ? "editPayable" : "addPayable";
-        try {
-            const res = await apiFetch(`/api/finance?action=${action}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    id: editId || undefined,
-                    supplier_name: document.getElementById("pb-supplier").value,
-                    invoice_no: document.getElementById("pb-inv").value,
-                    garment_summary: document.getElementById("pb-summary").value,
-                    grand_total: Number(document.getElementById("pb-total").value || 0),
-                    paid_amount: Number(document.getElementById("pb-paid").value || 0),
-                    due_date: document.getElementById("pb-due").value || null,
-                }),
-            });
-            if (res && res.ok) {
-                e.target.reset();
-                document.getElementById("pb-id").value = "";
-                document.getElementById("modal-pb-title").textContent = "Add Dealer Invoice";
-                closeModal("modal-add-payable");
-                toast(editId ? "Dealer invoice updated." : "Dealer invoice added.");
-                await refreshAllData();
-            } else {
-                toast((res && res.error) || "Could not save dealer invoice.");
-            }
-        } catch (ex) { toast(ex.message || "Network error."); }
-        finally { if (btn) { btn.disabled = false; btn.textContent = "Save Invoice"; } }
     }
 
     function openDealerPay(id, name, bal) {
@@ -2936,13 +2951,16 @@
             const disc = Number(b.discount_amount || 0);
             const sub = Number(b.subtotal || (grand + disc));
             const itemsCost = items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.unit_cost || 0), 0);
-            const totalCost = Number(b.total_cost || 0) > 0 ? Number(b.total_cost) : (itemsCost > 0 ? itemsCost : +(grand * 0.75).toFixed(2));
-            const gp = +(grand - Number(b.total_gst || 0) - totalCost).toFixed(2);
-            const margin = grand > 0 ? ((gp / grand) * 100).toFixed(1) : "0.0";
+            const totalCost = Number(b.total_cost || 0) > 0 ? Number(b.total_cost) : (itemsCost > 0 ? itemsCost : billCost(b));
+            const gp = +(billNet(b) - totalCost).toFixed(2);
+            const margin = billNet(b) > 0 ? ((gp / billNet(b)) * 100).toFixed(1) : "0.0";
+            const gst = Number(b.total_gst || 0);
             const totalPcs = items.length ? items.reduce((s, x) => s + Math.max(1, Number(x.pcs || 1)), 0) : 1;
-            const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+            const inMetres = (x) => x.item_type === "fabric" || String(x.uom || "").toLowerCase().startsWith("m");
+            const totalQty = items.filter(inMetres).reduce((s, x) => s + Number(x.qty || 0), 0);
+            const soldBy = (it) => it.sales_code ? `<div style="font-size:0.7rem;color:var(--text-muted);">Sold by ${esc(it.sales_code)}${it.sales_name ? " " + esc(it.sales_name) : ""}${it.slip_no ? " • slip " + esc(it.slip_no) : ""}</div>` : "";
 
-            document.getElementById("bd-title").textContent = `Complete Detailed Bill — ${b.bill_no}`;
+            document.getElementById("bd-title").textContent = `Bill ${b.bill_no}`;
             document.getElementById("bd-body").innerHTML = `
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--text-secondary);">
                     <span><strong>${esc(b.customer_name || "Walk-in Customer")}</strong> ${b.customer_phone ? "• <span class='mono'>" + esc(b.customer_phone) + "</span>" : ""}</span>
@@ -2953,7 +2971,7 @@
                         <thead>
                             <tr style="background:#0F172A;color:#FFF;text-align:left;">
                                 <th style="padding:6px 8px;">SL</th>
-                                <th style="padding:6px 8px;">Article &amp; SKU</th>
+                                <th style="padding:6px 8px;">Cloth</th>
                                 <th style="padding:6px 8px;text-align:center;">Pcs</th>
                                 <th style="padding:6px 8px;text-align:right;">Qty</th>
                                 <th style="padding:6px 8px;text-align:right;">Rate</th>
@@ -2967,12 +2985,13 @@
                                 const qty = Number(it.qty || 0);
                                 const lVal = Number(it.line_total || qty * Number(it.unit_price || 0));
                                 const lCost = +(qty * Number(it.unit_cost || 0)).toFixed(2);
-                                const lProf = +(lVal - lCost).toFixed(2);
-                                const uomS = String(it.uom || "Meters").toLowerCase().startsWith("m") ? "m" : "";
+                                const lNet = Number(it.taxable_value || 0) > 0 ? Number(it.taxable_value) : lVal; // after discount, without GST
+                                const lProf = +(lNet - lCost).toFixed(2);
+                                const uomS = inMetres(it) ? "m" : "";
                                 return `
                                     <tr style="border-bottom:1px solid var(--border);">
                                         <td class="mono" style="padding:6px 8px;">${idx + 1}</td>
-                                        <td style="padding:6px 8px;"><strong>${esc(it.garment_name || "Item")}</strong>${it.sku ? ` <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">[${esc(it.sku)}]</span>` : ""}${it.colour ? `<div style="font-size:0.7rem;color:var(--text-muted);">${esc(it.colour)}</div>` : ""}</td>
+                                        <td style="padding:6px 8px;"><strong>${esc(it.garment_name || "Item")}</strong>${it.sku ? ` <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">[${esc(it.sku)}]</span>` : ""}${it.colour ? `<div style="font-size:0.7rem;color:var(--text-muted);">${esc(it.colour)}</div>` : ""}${soldBy(it)}</td>
                                         <td class="mono" style="padding:6px 8px;text-align:center;">${Math.max(1, Number(it.pcs || 1))}</td>
                                         <td class="mono" style="padding:6px 8px;text-align:right;">${qty.toFixed(uomS ? 2 : 0)}${uomS}</td>
                                         <td class="mono" style="padding:6px 8px;text-align:right;">${fmtINR(it.unit_price)}</td>
@@ -2994,8 +3013,12 @@
                         <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Discount</div>
                         <div class="mono" style="font-weight:800;">${disc > 0 ? "- " + fmtINR(disc) : "₹0"}</div>
                     </div>
+                    ${gst > 0 ? `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+                        <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">GST</div>
+                        <div class="mono" style="font-weight:800;">${fmtINR(gst)}</div>
+                    </div>` : ""}
                     <div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
-                        <div style="font-size:0.7rem;color:#B45309;text-transform:uppercase;font-weight:700;">Verified Cost (COGS)</div>
+                        <div style="font-size:0.7rem;color:#B45309;text-transform:uppercase;font-weight:700;">Cost</div>
                         <div class="mono" style="font-weight:800;color:#B45309;">${fmtINR(totalCost)}</div>
                     </div>
                     <div style="padding:8px 10px;border:1.5px solid #0F172A;border-radius:8px;">
@@ -3008,161 +3031,6 @@
         } catch (_) {}
     }
 
-    let _obRows = [];
-    function openOnlineAddBillModal() {
-        const garments = (STATE.bootstrap && STATE.bootstrap.garments) || [];
-        const dl = document.getElementById("ob-garments-datalist");
-        if (dl) {
-            dl.innerHTML = garments.map((g) => `<option value="${esc((g.sku ? g.sku + " — " : "") + g.name)}">Sell ₹${Number(g.selling_price || 0)} | Cost ₹${Number(g.cost_price || 0)}</option>`).join("");
-        }
-        const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-        document.getElementById("ob-date").value = today;
-        document.getElementById("ob-bill-no").value = "";
-        document.getElementById("ob-cust-name").value = "";
-        document.getElementById("ob-cust-phone").value = "";
-        document.getElementById("ob-discount").value = "0";
-        document.getElementById("ob-total").value = "";
-        document.getElementById("ob-cost").value = "";
-        document.getElementById("ob-notes").value = "";
-        _obRows = [{ garment_id: null, sku: "", garment_name: "", category: "Suiting & Shirting", colour: "Standard", pcs: 1, qty: 1, uom: "Meters", unit_price: "", unit_cost: "" }];
-        renderOnlineBillRows();
-        openModal("modal-add-online-bill");
-    }
-    function addOnlineBillRow() {
-        _obRows.push({ garment_id: null, sku: "", garment_name: "", category: "Suiting & Shirting", colour: "Standard", pcs: 1, qty: 1, uom: "Meters", unit_price: "", unit_cost: "" });
-        renderOnlineBillRows();
-    }
-    function removeOnlineBillRow(i) {
-        if (_obRows.length <= 1) return;
-        _obRows.splice(i, 1);
-        renderOnlineBillRows();
-    }
-    function onOnlineBillProductPick(i, val) {
-        const txt = String(val || "").trim();
-        const parts = txt.split(/\s+—\s+/);
-        const candSku = (parts[0] || "").trim().toUpperCase();
-        const garments = (STATE.bootstrap && STATE.bootstrap.garments) || [];
-        const m = garments.find((g) => (candSku && String(g.sku || "").toUpperCase() === candSku) || String(g.name || "").toLowerCase() === txt.toLowerCase());
-        if (m) {
-            _obRows[i].garment_id = Number(m.id) || null;
-            _obRows[i].sku = m.sku || "";
-            _obRows[i].garment_name = m.name || txt;
-            _obRows[i].category = m.category || "Suiting & Shirting";
-            _obRows[i].colour = m.colour || "Standard";
-            _obRows[i].unit_price = Number(m.selling_price || 0) || "";
-            _obRows[i].unit_cost = Number(m.cost_price || 0) || "";
-            renderOnlineBillRows();
-        } else {
-            _obRows[i].garment_name = parts.length > 1 ? parts.slice(1).join(" — ") : txt;
-            if (parts.length > 1) _obRows[i].sku = parts[0];
-        }
-    }
-    function onOnlineBillField(i, k, v) {
-        if (!_obRows[i]) return;
-        _obRows[i][k] = (k === "pcs") ? Math.max(1, Math.round(Number(v) || 1)) : (["qty", "unit_price", "unit_cost"].includes(k) ? (v === "" ? "" : Number(v)) : v);
-        const vEl = document.getElementById(`ob-val-${i}`);
-        if (vEl) vEl.textContent = fmtINR(Number(_obRows[i].qty || 0) * Number(_obRows[i].unit_price || 0));
-        recalcOnlineBillTotals();
-    }
-    function renderOnlineBillRows() {
-        const tb = document.getElementById("ob-items-tbody");
-        if (!tb) return;
-        tb.innerHTML = _obRows.map((r, i) => `
-            <tr style="border-bottom:1px solid var(--border);">
-                <td class="mono" style="padding:5px;">${i + 1}</td>
-                <td style="padding:5px;"><input type="text" list="ob-garments-datalist" class="input" style="height:30px;font-size:0.76rem;" placeholder="SKU or Article *" value="${esc(r.sku && r.garment_name ? r.sku + " — " + r.garment_name : r.garment_name)}" onchange="onOnlineBillProductPick(${i}, this.value)" required /></td>
-                <td style="padding:5px;"><input type="text" class="input" style="height:30px;font-size:0.76rem;" value="${esc(r.colour)}" oninput="onOnlineBillField(${i},'colour',this.value)" /></td>
-                <td style="padding:5px;"><input type="number" class="input mono" min="1" step="1" style="height:30px;font-size:0.76rem;" value="${r.pcs}" oninput="onOnlineBillField(${i},'pcs',this.value)" required /></td>
-                <td style="padding:5px;"><input type="number" class="input mono" min="0.05" step="0.05" style="height:30px;font-size:0.76rem;" value="${r.qty}" oninput="onOnlineBillField(${i},'qty',this.value)" required /></td>
-                <td style="padding:5px;"><select class="select" style="height:30px;font-size:0.74rem;padding:0 4px;" onchange="onOnlineBillField(${i},'uom',this.value)"><option value="Meters" ${r.uom === "Meters" ? "selected" : ""}>Meters</option><option value="Pieces" ${r.uom === "Pieces" ? "selected" : ""}>Pieces</option></select></td>
-                <td style="padding:5px;"><input type="number" class="input mono" min="0.01" step="0.01" placeholder="Rate *" style="height:30px;font-size:0.76rem;" value="${r.unit_price}" oninput="onOnlineBillField(${i},'unit_price',this.value)" required /></td>
-                <td style="padding:5px;"><input type="number" class="input mono" min="0.01" step="0.01" placeholder="Cost *" style="height:30px;font-size:0.76rem;" value="${r.unit_cost}" oninput="onOnlineBillField(${i},'unit_cost',this.value)" required /></td>
-                <td class="mono" id="ob-val-${i}" style="padding:5px;text-align:right;font-weight:700;">${fmtINR(Number(r.qty || 0) * Number(r.unit_price || 0))}</td>
-                <td style="padding:5px;">${_obRows.length > 1 ? `<button type="button" class="btn" style="height:24px;padding:0 6px;" onclick="removeOnlineBillRow(${i})">&times;</button>` : ""}</td>
-            </tr>
-        `).join("");
-        recalcOnlineBillTotals();
-    }
-    function recalcOnlineBillTotals() {
-        const sub = +_obRows.reduce((s, r) => s + Number(r.qty || 0) * Number(r.unit_price || 0), 0).toFixed(2);
-        const cost = +_obRows.reduce((s, r) => s + Number(r.qty || 0) * Number(r.unit_cost || 0), 0).toFixed(2);
-        const disc = Math.max(0, Number(document.getElementById("ob-discount").value || 0));
-        if (sub > 0) document.getElementById("ob-total").value = Math.max(0, +(sub - disc).toFixed(2));
-        if (cost > 0) document.getElementById("ob-cost").value = cost;
-        updateOnlineBillProfitBanner();
-    }
-    function prorateOnlineBillCost() {
-        const target = Number(document.getElementById("ob-cost").value || 0);
-        if (!(target > 0) || !_obRows.length) return toast("Enter Total Cost > ₹0 first to prorate.");
-        const totVal = _obRows.reduce((s, r) => s + Math.max(0, Number(r.qty || 0) * Number(r.unit_price || 0)), 0);
-        const totQty = _obRows.reduce((s, r) => s + Math.max(0.01, Number(r.qty || 1)), 0);
-        let rem = target;
-        _obRows.forEach((r, idx) => {
-            const q = Math.max(0.01, Number(r.qty || 1));
-            const lv = Math.max(0, q * Number(r.unit_price || 0));
-            const share = idx === _obRows.length - 1 ? rem : +(target * (totVal > 0 ? lv / totVal : q / totQty)).toFixed(2);
-            rem = +(rem - share).toFixed(2);
-            r.unit_cost = +(Math.max(0.01, share) / q).toFixed(2);
-        });
-        renderOnlineBillRows();
-        document.getElementById("ob-cost").value = target;
-        updateOnlineBillProfitBanner();
-    }
-    function updateOnlineBillProfitBanner() {
-        const tot = Number(document.getElementById("ob-total").value || 0);
-        const cost = Number(document.getElementById("ob-cost").value || 0);
-        const el = document.getElementById("ob-profit-banner");
-        if (!el) return;
-        if (!(tot > 0) || !(cost > 0)) {
-            el.textContent = "Compulsory Rule: Both Final Bill Total and Total Cost (COGS) must be > ₹0 (Selling Price can never equal Gross Profit).";
-            return;
-        }
-        const gp = +(tot - cost).toFixed(2);
-        const pct = ((gp / tot) * 100).toFixed(1);
-        el.innerHTML = gp <= 0
-            ? `<strong style="color:#DC2626;">BELOW-COST LOSS WARNING:</strong> Total ${fmtINR(tot)} &minus; Cost ${fmtINR(cost)} = <strong>${fmtINR(gp)} (${pct}%)</strong>`
-            : `<strong>Verified Profit:</strong> Bill Total <strong>${fmtINR(tot)}</strong> &minus; Verified Cost <strong>${fmtINR(cost)}</strong> = Gross Profit <strong style="color:#16A34A;">${fmtINR(gp)} (${pct}%)</strong>`;
-    }
-    async function submitOnlineDetailedBill(e) {
-        e.preventDefault();
-        const tot = Number(document.getElementById("ob-total").value || 0);
-        const cost = Number(document.getElementById("ob-cost").value || 0);
-        if (!(tot > 0) || !(cost > 0)) return toast("Both Bill Total and Cost (COGS) must be > ₹0.");
-        for (let i = 0; i < _obRows.length; i++) {
-            if (!(Number(_obRows[i].unit_cost) > 0)) prorateOnlineBillCost();
-            if (!(Number(_obRows[i].unit_cost) > 0)) return toast(`Row #${i + 1}: Cost Rate > ₹0 is compulsory.`);
-        }
-        if (cost >= tot && !window.confirm(`Cost (${fmtINR(cost)}) is >= Bill Total (${fmtINR(tot)}). Record below-cost bill anyway?`)) return;
-        const btn = document.getElementById("ob-submit-btn");
-        if (btn) { btn.disabled = true; btn.textContent = "Submitting..."; }
-        try {
-            const res = await apiFetch("/api/finance?action=addManualBill", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    bill_date: document.getElementById("ob-date").value,
-                    bill_no: document.getElementById("ob-bill-no").value,
-                    customer_name: document.getElementById("ob-cust-name").value || "Walk-in Customer",
-                    customer_phone: document.getElementById("ob-cust-phone").value,
-                    discount_amount: Number(document.getElementById("ob-discount").value || 0),
-                    grand_total: tot,
-                    total_cost: cost,
-                    payment_mode: document.getElementById("ob-mode").value,
-                    notes: document.getElementById("ob-notes").value,
-                    items: _obRows,
-                }),
-            });
-            if (res && res.ok) {
-                closeModal("modal-add-online-bill");
-                toast(res.message || "Detailed bill queued to Showroom!");
-                await refreshAllData();
-            } else {
-                toast((res && res.error) || "Could not submit bill.");
-            }
-        } catch (ex) { toast(ex.message || "Network error."); }
-        finally { if (btn) { btn.disabled = false; btn.textContent = "Queue Detailed Bill to Showroom & Sync"; } }
-    }
-
     // ==================== BUSINESS SETTINGS & PASSWORD ====================
     async function loadBusinessSettings() {
         try {
@@ -3170,14 +3038,10 @@
             const s = (res && res.settings) || {};
             if (s.store_name) applyStoreName(s.store_name);
             document.getElementById("set-store-name").value = s.store_name || "";
-            document.getElementById("set-owner-name").value = s.owner_name || "";
             document.getElementById("set-phone").value = s.phone || "";
-            document.getElementById("set-alt-phone").value = s.alt_phone || "";
-            document.getElementById("set-email").value = s.email || "";
             document.getElementById("set-gstin").value = s.gstin || "";
             document.getElementById("set-addr1").value = s.address_line1 || "";
             document.getElementById("set-addr2").value = s.address_line2 || "";
-            document.getElementById("set-city").value = s.city || "";
             document.getElementById("set-website").value = s.website_url || "";
             document.getElementById("set-insta").value = s.instagram_url || "";
             document.getElementById("set-fb").value = s.facebook_url || "";
@@ -3193,14 +3057,10 @@
         try {
             const payload = {
                 store_name: document.getElementById("set-store-name").value,
-                owner_name: document.getElementById("set-owner-name").value,
                 phone: document.getElementById("set-phone").value,
-                alt_phone: document.getElementById("set-alt-phone").value,
-                email: document.getElementById("set-email").value,
                 gstin: document.getElementById("set-gstin").value,
                 address_line1: document.getElementById("set-addr1").value,
                 address_line2: document.getElementById("set-addr2").value,
-                city: document.getElementById("set-city").value,
                 website_url: document.getElementById("set-website").value,
                 instagram_url: document.getElementById("set-insta").value,
                 facebook_url: document.getElementById("set-fb").value,
@@ -3214,7 +3074,7 @@
             });
             if (res && res.ok) {
                 applyStoreName(payload.store_name);
-                toast("Business profile saved.");
+                toast("Sent to the shop PC. It is saved there within a minute.");
             } else {
                 toast((res && res.error) || "Could not save business profile.");
             }
