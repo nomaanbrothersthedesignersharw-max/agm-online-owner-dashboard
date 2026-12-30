@@ -387,6 +387,22 @@
     .health-numbers tbody th { border-top: 1px solid var(--border); }
     @media (min-width: 900px) { .health-wide { grid-column: span 2; } }
     .health-red { color: var(--red); }
+    .msg-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.85rem; font-weight: 700; }
+    .msg-bar .input { width: 170px; }
+    .msg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .msg-tiles > div, .msg-days > details, .msg-note { background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .msg-tiles strong { display: block; font-size: 1.35rem; font-family: var(--font-mono); }
+    .msg-tiles span, .msg-tiles small, .msg-line small { font-size: 0.78rem; color: var(--text-muted); display: block; }
+    .msg-note { font-size: 0.84rem; line-height: 1.5; margin-bottom: 12px; }
+    .msg-days { display: flex; flex-direction: column; gap: 8px; }
+    .msg-days summary { cursor: pointer; font-size: 0.88rem; }
+    .msg-days summary b { display: inline-block; min-width: 116px; }
+    .msg-line { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 0.85rem; }
+    .msg-line:first-child { margin-top: 10px; }
+    .msg-line > span { min-width: 0; overflow-wrap: anywhere; }
+    .msg-line > span:last-child { text-align: right; flex: none; max-width: 52%; }
+    .msg-ok { color: var(--green); font-weight: 700; }
+    .msg-bad { color: var(--red); font-weight: 700; }
     .health-card summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; padding: 6px 0; }
     .health-msg { font-size: 0.8rem; padding: 8px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
     .health-msg span { color: var(--text-muted); }
@@ -1014,6 +1030,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 <span>Dealers &amp; Payables</span>
             </button>
+            <button class="nav-btn" data-view="messages" onclick="switchView('messages')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                <span>Messages</span>
+            </button>
             <button class="nav-btn" data-view="health" onclick="switchView('health')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>
                 <span>Shop Health</span>
@@ -1619,6 +1639,10 @@
             </section>
 
             <!-- ==================== IS EVERYTHING WORKING? ==================== -->
+            <section id="view-messages" class="view-pane">
+                <div class="msg-bar"><label for="msg-month">Month</label><input type="month" id="msg-month" class="input" onchange="loadMessages()" /><button type="button" class="btn btn-sm" onclick="loadMessages()">Refresh</button></div>
+                <div id="msg-page" aria-live="polite"></div>
+            </section>
             <section id="view-health" class="view-pane">
                 <div class="health-top" id="health-top" role="status">
                     <div><div id="health-headline">Checking...</div><div id="health-time"></div></div>
@@ -1821,6 +1845,7 @@
         dealers: "Dealers & Payables",
         settings: "Business Settings",
         health: "Shop Health",
+        messages: "WhatsApp Messages",
     };
 
     function switchView(name) {
@@ -1831,7 +1856,8 @@
             b.classList.toggle("active", b.dataset.view === name);
         });
         if (name === "health") loadHealth();
-        document.getElementById("period-select").hidden = name === "health"; // this page is always about now
+        if (name === "messages") loadMessages();
+        document.getElementById("period-select").hidden = name === "health" || name === "messages"; // one is always about now, the other has its own month
         document.getElementById("topbar-title").textContent = VIEW_TITLES[name] || "Executive Overview";
         toggleMobileSidebar(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2589,6 +2615,48 @@
         else document.getElementById("rep-days").innerHTML = d.profit.days.map((r) => `<tr><td data-label="Day" style="font-weight:700;">${dayText(r.day, { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</td>${profitCells(r)}</tr>`).join("");
         if (!d.profit.customers.length) note("rep-customers", "No sales in these days.");
         else document.getElementById("rep-customers").innerHTML = d.profit.customers.map((r) => `<tr><td data-label="Customer"><div style="font-weight:700;">${esc(r.name)}</div><div style="font-size:0.73rem;color:var(--text-muted);">Last bill ${dayText(r.last_day, { day: "2-digit", month: "short", year: "numeric" })}</div></td>${profitCells(r)}</tr>`).join("");
+    }
+
+    // ---- Messages: every bill matched to its WhatsApp message, and the reports sent to the owner ----
+    const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+    const istTime = (v, o) => new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...o });
+    let _msgTurn = 0;
+    async function loadMessages() {
+        const box = document.getElementById("msg-month"), page = document.getElementById("msg-page"), turn = ++_msgTurn;
+        const now = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 7);
+        box.max = now;
+        if (!box.value) box.value = now;
+        if (!page.innerHTML) page.innerHTML = '<div class="msg-note">Loading...</div>';
+        const d = await apiFetch("/api/messages?month=" + encodeURIComponent(box.value)).catch(() => null);
+        if (turn !== _msgTurn) return;
+        if (!d || !d.ok) { page.innerHTML = `<div class="msg-note">${esc((d && d.error) || "The messages could not be read. Please try again in a minute.")}</div>`; return; }
+        if (!d.ready) { page.innerHTML = '<div class="msg-note">The shop PC does not send its messages yet. They appear here by themselves once the new version is installed there.</div>'; return; }
+        const day = (v) => new Date(v + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+        const known = d.days.filter((x) => x.known), sum = (k) => known.reduce((n, x) => n + x[k], 0);
+        const tile = (t, n, sub, bad) => `<div><span>${t}</span><strong class="${bad ? "msg-bad" : ""}">${n}</strong><small>${sub}</small></div>`;
+        const result = (x) => !x.known ? "no record" : [`${x.sent} sent`, x.waiting ? `${x.waiting} waiting` : "", x.missed ? `<span class="msg-bad">${x.missed} not sent</span>` : "", x.nonumber ? `${x.nonumber} without a number` : ""].filter(Boolean).join(", ") + (x.missed || x.waiting ? "" : ' <span class="msg-ok">Matches</span>');
+        const other = [["SAVE_NUMBER", "asked to save the number"], ["GROUP", "sent to many"], ["PERSONAL", "written by hand"]].filter(([k]) => d.others[k]).map(([k, t]) => `${d.others[k]} ${t}`).join(", ");
+        const days = [...new Set(d.owner.map((r) => r.day))];
+        page.innerHTML = `${d.record_from.slice(0, 7) >= d.month ? `<div class="msg-note">The record starts on ${day(d.record_from)}. Messages before that were not kept.</div>` : ""}
+            <div class="msg-tiles">${tile("Bills", sum("bills"), "Cancelled bills not counted")}${tile("Message sent", sum("sent"), sum("waiting") ? `${sum("waiting")} still waiting` : "Bills with a sent message")}${tile("Not sent", sum("missed"), sum("missed") ? "Send them from the shop PC" : "Nothing missed", sum("missed"))}${tile("No mobile number", sum("nonumber"), "Nothing can be sent")}</div>
+            <h2 class="health-group">Messages to customers, by day</h2>${other ? `<div class="msg-note">Besides the bills: ${other}.</div>` : ""}
+            <div class="msg-days">${d.days.map((x) => `<details data-day="${esc(x.day)}" ontoggle="openMessageDay(this)"><summary><b>${day(x.day)}</b> ${plural(x.bills, "bill")}: ${result(x)}</summary><div data-known="${x.known}"></div></details>`).join("") || '<div class="msg-note">No bills in this month.</div>'}</div>
+            <h2 class="health-group">Reports sent to you</h2>
+            <div class="msg-days">${days.map((v, i) => `<details${i === 0 ? " open" : ""}><summary><b>${day(v)}</b> ${plural(d.owner.filter((r) => r.day === v).reduce((n, r) => n + r.sent, 0), "message")} sent${d.owner.some((r) => r.day === v && r.missed) ? ', <span class="msg-bad">' + d.owner.filter((r) => r.day === v).reduce((n, r) => n + r.missed, 0) + " not sent</span>" : ""}</summary>${d.owner.filter((r) => r.day === v).map((r) => `<div class="msg-line"><span>${esc(r.title)}<small>To the number ending ${esc(r.to_last4)}</small></span><span>${r.sent ? `<span class="msg-ok">Sent ${r.sent === 1 ? "once" : r.sent + " times"}</span>` : ""}${r.missed ? ` <span class="msg-bad">${r.sent ? r.missed + " not sent" : "Not sent"}</span>` : ""}<small>${r.last_at ? istTime(r.last_at, { hour: "numeric", minute: "2-digit" }) : ""}</small></span></div>`).join("")}</details>`).join("") || '<div class="msg-note">No reports in this month.</div>'}</div>`;
+    }
+    async function openMessageDay(box) {
+        if (!box.open || box.dataset.done) return;
+        box.dataset.done = "1";
+        const into = box.querySelector("div"), known = into.dataset.known === "true";
+        into.innerHTML = '<div class="msg-line">Loading...</div>';
+        const d = await apiFetch("/api/messages?day=" + encodeURIComponent(box.dataset.day)).catch(() => null);
+        if (!d || !d.ok) { delete box.dataset.done; into.innerHTML = '<div class="msg-line">This could not be read. Close it and open it again.</div>'; return; }
+        const say = (b) => !known ? ["", "No record"] : { sent: ["msg-ok", b.times > 1 ? `Sent ${b.times} times` : "Sent"], waiting: ["", "Waiting"], unsure: ["msg-bad", "Not sure"], failed: ["msg-bad", "Not sent"], none: ["msg-bad", "Not sent"], nonumber: ["", "No number"] }[b.state];
+        const why = (b) => !known ? "" : b.state === "sent" ? istTime(b.sent_at, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + (b.no_file ? ", without the receipt" : "") : b.state === "none" ? "No message was made" : b.state === "unsure" ? "Check the chat at the shop" : "";
+        const names = { SAVE_NUMBER: "Asked to save our number", GROUP: "Message to many customers", PERSONAL: "Written by hand" };
+        const states = { sent: "sent", waiting: "waiting", sending: "waiting", failed: "not sent", unsure: "not sure" };
+        into.innerHTML = d.bills.map((b) => { const [c, t] = say(b); return `<div class="msg-line"><span><strong>${esc(b.bill_no)}</strong> ${esc(b.customer_name || "Walk-in")}<small>${fmtINR(b.total)}</small></span><span><span class="${c}">${t}</span><small>${esc(why(b))}</small></span></div>`; }).join("")
+            + d.others.map((o) => `<div class="msg-line"><span>${names[o.kind]}</span><span>${o.n} ${states[o.state]}</span></div>`).join("");
     }
 
     const HEALTH_BADGE = { good: "badge-green", warn: "badge-amber", bad: "badge-red", off: "badge-slate", wait: "badge-slate" };

@@ -28,7 +28,7 @@ async function call(handler, opts) {
 const SCHEMA = `
     DROP VIEW IF EXISTS agm_sales_adjustments;
     DROP FUNCTION IF EXISTS agm_bill_cost(numeric, numeric, numeric, bigint);
-    DROP TABLE IF EXISTS shop_status, dashboard_auth, dashboard_login_attempts, owner_action_requests, bills, bill_items, shop_expenses, garments, sync_state, customers, store_settings, staff_members, returns, return_items CASCADE;
+    DROP TABLE IF EXISTS shop_status, shop_messages, dashboard_auth, dashboard_login_attempts, owner_action_requests, bills, bill_items, shop_expenses, garments, sync_state, customers, store_settings, staff_members, returns, return_items CASCADE;
     CREATE TABLE customers (id BIGSERIAL PRIMARY KEY, full_name TEXT);
     CREATE TABLE bills (id BIGSERIAL PRIMARY KEY, bill_no TEXT UNIQUE, printed_bill_no TEXT, customer_id BIGINT, customer_name TEXT, customer_phone TEXT, payment_mode TEXT, subtotal NUMERIC DEFAULT 0, discount_amount NUMERIC DEFAULT 0,
         grand_total NUMERIC DEFAULT 0, total_gst NUMERIC DEFAULT 0, cgst_amount NUMERIC DEFAULT 0, sgst_amount NUMERIC DEFAULT 0, total_cost NUMERIC DEFAULT 0, credit_note_amount NUMERIC DEFAULT 0, profit_method TEXT DEFAULT '', status TEXT DEFAULT 'COMPLETED',
@@ -73,7 +73,7 @@ test.before(async () => {
     const u = new URL(DB); u.hostname = "127.0.0.1"; u.port = String(await door.listen());
     Object.assign(process.env, { PRIMARY_DATABASE_URL: u.toString(), SUPABASE_DATABASE_URL: COPY, SESSION_SECRET: crypto.randomBytes(32).toString("hex"), DASHBOARD_PASSWORD: "correct-horse-1" });
     lib = require("../lib/db");
-    api = Object.fromEntries(["auth", "finance", "bootstrap", "bills", "reports", "health", "status"].map((n) => [n, require(`../api/${n}`)]));
+    api = Object.fromEntries(["auth", "finance", "bootstrap", "bills", "reports", "health", "status", "messages"].map((n) => [n, require(`../api/${n}`)]));
     const r = await call(api.auth, { method: "POST", query: { action: "login" }, body: { password: "correct-horse-1" } });
     assert.equal(r.statusCode, 200, JSON.stringify(r.body));
     cookie = String(r.headers["set-cookie"]).split(";")[0];
@@ -150,6 +150,29 @@ test("is everything working: real shop status, and sign-in is needed", { skip },
     r = await call(api.status, { cookie });
     assert.deepEqual([card(r, "pc").badge, card(r, "database").text, card(r, "whatsapp").numbers.today.sent], ["Connected", "Working. 2 bills.", 0]);
     assert.ok((await call(api.finance, { query: { action: "pulse" }, cookie })).body.sync.heard_at);
+});
+
+test("messages: the days add up to the bills, days before the record are not called unsent, and nothing private is sent", { skip }, async () => {
+    assert.equal((await call(api.messages, {})).statusCode, 401);
+    assert.equal((await call(api.messages, { cookie })).body.ready, false, "the shop PC does not send them yet");
+    await neon.query(`CREATE TABLE shop_messages (id BIGINT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', bill_no TEXT NOT NULL DEFAULT '', to_last4 TEXT NOT NULL DEFAULT '', state TEXT NOT NULL, no_file BOOLEAN NOT NULL DEFAULT FALSE,
+            tries INT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), sent_at TIMESTAMPTZ, updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+        CREATE TEMP TABLE keep AS SELECT id FROM bills; UPDATE bills SET created_at = created_at - interval '400 days';
+        INSERT INTO bills (bill_no, customer_name, customer_phone, status, created_at) VALUES ('M-1', 'Asha', '9812345671', 'COMPLETED', '2026-11-20 12:00'), ('M-2', 'Bilal', '+91 98123 45672', 'COMPLETED', '2026-11-20 23:50'), ('M-3', 'Chand', '9812345673', 'COMPLETED', '2026-11-20 13:00'),
+            ('M-4', 'Walk-in', '', 'COMPLETED', '2026-11-20 14:00'), ('M-5', 'Dev', '9812345675', 'VOID', '2026-11-20 15:00'), ('M-0', 'Old', '9812345670', 'COMPLETED', '2026-11-02 12:00');
+        INSERT INTO shop_messages (id, kind, title, bill_no, to_last4, state, created_at, sent_at) VALUES (1, 'BILL', 'Bill', 'M-1', '5671', 'sent', '2026-11-20 12:01+05:30', '2026-11-20 12:02+05:30'), (2, 'BILL', 'Bill', 'M-1', '5671', 'sent', '2026-11-20 12:05+05:30', '2026-11-20 12:05+05:30'),
+            (3, 'BILL', 'Bill', 'M-2', '5672', 'waiting', '2026-11-20 23:51+05:30', NULL), (4, 'OWNER', 'Daily report', '', '0001', 'sent', '2026-11-20 22:30+05:30', '2026-11-20 22:30+05:30'), (5, 'OWNER', 'Daily report', '', '0001', 'sent', '2026-11-20 22:40+05:30', '2026-11-20 22:40+05:30'),
+            (6, 'SAVE_NUMBER', 'x', '', '5671', 'sent', '2026-11-20 12:07+05:30', '2026-11-20 12:07+05:30')`);
+    await neon.query("UPDATE shop_status SET info = jsonb_set(info, '{whatsapp,record_from}', '\"2026-11-10\"')");
+    const r = (await call(api.messages, { query: { month: "2026-11" }, cookie })).body;
+    assert.deepEqual(r.days, [{ day: "2026-11-20", bills: 4, sent: 1, waiting: 1, missed: 1, nonumber: 1, known: true }, { day: "2026-11-02", bills: 1, sent: 0, waiting: 0, missed: 1, nonumber: 0, known: false }]);
+    assert.deepEqual([r.owner.length, r.owner[0].sent, r.owner[0].to_last4, r.others], [1, 2, "0001", { SAVE_NUMBER: 1 }]);
+    const d = (await call(api.messages, { query: { day: "2026-11-20" }, cookie })).body;
+    assert.deepEqual(d.bills.map((b) => [b.bill_no, b.state, b.times]), [["M-2", "waiting", 0], ["M-4", "nonumber", 0], ["M-3", "none", 0], ["M-1", "sent", 2]]);
+    assert.doesNotMatch(JSON.stringify([r, d]), /98123/, "no mobile number leaves the server");
+    for (const bad of [{ month: "2026-13" }, { day: "2026-11-20'; --" }]) assert.equal((await call(api.messages, { query: bad, cookie })).statusCode, 400);
+    assert.equal((await call(api.messages, { method: "POST", cookie })).statusCode, 405);
+    await neon.query("DELETE FROM bills WHERE bill_no LIKE 'M-%'; UPDATE bills SET created_at = created_at + interval '400 days'; DROP TABLE keep");
 });
 
 test("Neon down: every page is read from Supabase, marked as the copy, and nothing can be changed", { skip }, async () => {
