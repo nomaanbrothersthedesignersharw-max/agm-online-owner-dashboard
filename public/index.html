@@ -1690,8 +1690,8 @@
                     <form class="panel-body" onsubmit="changeOwnerPassword(event)" style="display:flex;flex-direction:column;gap:14px;max-width:460px;">
                         <div style="font-size:0.79rem;color:var(--text-muted);">Minimum 4 characters (PIN or password). Updating your password keeps this device signed in and automatically signs out all other phones/browsers.</div>
                         <div class="field"><label>Current Password</label><input type="password" id="pwd-current" class="input mono" required /></div>
-                        <div class="field"><label>New Password (4+ characters)</label><input type="password" id="pwd-new" class="input mono" minlength="4" required /></div>
-                        <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm" class="input mono" minlength="4" required /></div>
+                        <div class="field"><label>New Password (8 or more characters)</label><input type="password" id="pwd-new" class="input mono" minlength="8" required /></div>
+                        <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm" class="input mono" minlength="8" required /></div>
                         <div>
                             <button type="submit" class="btn btn-dark">Update Password</button>
                         </div>
@@ -3155,7 +3155,7 @@
         const cur = document.getElementById("pwd-current").value;
         const nw = document.getElementById("pwd-new").value;
         const cf = document.getElementById("pwd-confirm").value;
-        if (nw.length < 4) { toast("New password must be at least 4 characters."); return; }
+        if (nw.length < 8) { toast("New password must be at least 8 characters."); return; }
         if (nw !== cf) { toast("New passwords do not match."); return; }
         const res = await apiFetch("/api/auth?action=changePassword", {
             method: "POST",

@@ -107,6 +107,39 @@ test("brute force is locked out after 5 failures per IP", { skip }, async () => 
     assert.equal(blocked.statusCode, 429);
 });
 
+test("many tries at the same moment do not get past the limit", { skip }, async () => {
+    const all = await Promise.all(Array.from({ length: 30 }, (_, i) => login("guess-" + i, "10.8.8.8")));
+    assert.ok(all.filter((r) => r.statusCode === 401).length <= 5);
+    assert.ok(all.filter((r) => r.statusCode === 429).length >= 25);
+    assert.equal((await login("correct-horse-1", "10.8.8.7")).statusCode, 200, "another place can still sign in");
+});
+
+test("a new password needs 8 characters; a wrong custom date is not an error", { skip }, async () => {
+    const c = cookieFrom(await login("correct-horse-1", "10.0.0.4"));
+    const r = mockRes();
+    await auth(mockReq({ method: "POST", query: { action: "changePassword" }, body: { currentPassword: "correct-horse-1", newPassword: "short12" }, cookie: c, ip: "10.0.0.4" }), r);
+    assert.equal(r.statusCode, 400);
+    const { getPeriodBounds } = require("../lib/dates");
+    assert.equal(getPeriodBounds("custom", "2026-02-31", "").label, "All Time");
+    assert.equal(getPeriodBounds("custom", "2026-12-01", "2026-12-05").end, "2026-12-05");
+});
+
+test("customer receipt page: needs a signed link, says when a bill is cancelled, never shows a technical error", { skip }, async () => {
+    process.env.RECEIPT_SIGN_SECRET = "r".repeat(40);
+    delete require.cache[require.resolve("../api/receipt")];
+    const receipt = require("../api/receipt");
+    const sig = (n) => crypto.createHmac("sha256", "r".repeat(40)).update(n).digest("hex").slice(0, 24);
+    const open = async (bill, s) => { const r = mockRes(); await receipt(mockReq({ query: { bill, sig: s } }), r); return r; };
+    assert.equal((await open("INV-77", "0".repeat(24))).statusCode, 403);
+    const broken = await open("INV-77", sig("INV-77")); // store_settings does not exist here
+    assert.equal(broken.statusCode, 500);
+    assert.doesNotMatch(String(broken.body), /relation|store_settings/);
+    await pool.query("CREATE TABLE IF NOT EXISTS store_settings (id INT PRIMARY KEY, store_name TEXT)");
+    await pool.query("INSERT INTO bills (bill_no, grand_total, status) VALUES ('INV-77', 100, 'CANCELLED') ON CONFLICT DO NOTHING");
+    assert.match((await open("INV-77", sig("INV-77"))).body, /This bill was cancelled/);
+    await pool.query("DELETE FROM bills WHERE bill_no = 'INV-77'; DROP TABLE store_settings");
+});
+
 test("destructive actions are refused; allowed owner actions are queued, not applied", { skip }, async () => {
     const c = cookieFrom(await login());
     for (const action of ["deleteExpense", "deleteStaff", "deletePayable", "editExpense", "addExpense"]) {

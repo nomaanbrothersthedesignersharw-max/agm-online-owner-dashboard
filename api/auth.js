@@ -10,8 +10,8 @@ const {
     setSessionCookie,
     clearSessionCookie,
     clientIp,
-    isLoginBlocked,
-    recordLoginAttempt,
+    beginLoginAttempt,
+    passLoginAttempt,
     isSameOrigin,
     parseBody,
     _resetVersionCache,
@@ -47,14 +47,15 @@ module.exports = async function handler(req, res) {
             const sess = await getSession(req);
             if (!sess) return res.status(401).json({ ok: false, error: "Please sign in first." });
             const ip = clientIp(req);
-            if (await isLoginBlocked(ip)) return res.status(429).json({ ok: false, error: "Too many attempts. Try again in 15 minutes." });
             const row = await getAuthRow();
+            const attempt = await beginLoginAttempt(ip);
+            if (!attempt) return res.status(429).json({ ok: false, error: "Too many attempts. Try again in 15 minutes." });
             const currentPwd = String(body.currentPassword || body.current_password || "");
             const newPwd = String(body.newPassword || body.new_password || "");
             if (!row || !checkPassword(currentPwd, row.hash)) {
-                await recordLoginAttempt(ip, false);
                 return res.status(401).json({ ok: false, error: "Current password is incorrect." });
             }
+            await passLoginAttempt(attempt);
             if (newPwd.length < MIN_PASSWORD_LEN) {
                 return res.status(400).json({ ok: false, error: `New password must be at least ${MIN_PASSWORD_LEN} characters.` });
             }
@@ -72,19 +73,17 @@ module.exports = async function handler(req, res) {
 
         // Default POST: login
         const ip = clientIp(req);
-        if (await isLoginBlocked(ip)) {
-            return res.status(429).json({ ok: false, error: "Too many failed attempts. Try again in 15 minutes." });
-        }
         const row = await getAuthRow();
         if (!row) {
             return res.status(503).json({ ok: false, error: "No dashboard password set. Add DASHBOARD_PASSWORD in Vercel, redeploy, then sign in." });
         }
+        const attempt = await beginLoginAttempt(ip);
+        if (!attempt) return res.status(429).json({ ok: false, error: "Too many failed attempts. Try again in 15 minutes." });
         const pwd = String(body.password || body.pin || "");
         if (!pwd || !checkPassword(pwd, row.hash)) {
-            await recordLoginAttempt(ip, false);
             return res.status(401).json({ ok: false, error: "Invalid password. Please try again." });
         }
-        await recordLoginAttempt(ip, true);
+        await passLoginAttempt(attempt);
         setSessionCookie(res, row.version);
         return res.status(200).json({ ok: true, authenticated: true, role: "owner" });
     } catch (err) {

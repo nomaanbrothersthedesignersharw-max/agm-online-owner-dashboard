@@ -79,6 +79,7 @@ module.exports = async function handler(req, res) {
     .sub { font-size: 0.8rem; color: #CBD5E1; margin-top: 4px; line-height: 1.4; }
     .body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
     .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; font-size: 0.82rem; }
+    .void { border: 2px solid #B91C1C; color: #B91C1C; border-radius: 10px; padding: 12px; text-align: center; font-weight: 800; }
     .meta-k { color: #64748B; font-size: 0.72rem; text-transform: uppercase; font-weight: 700; }
     .meta-v { font-weight: 700; color: #0F172A; margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -108,6 +109,7 @@ module.exports = async function handler(req, res) {
         </div>
     </div>
     <div class="body">
+        ${["VOID", "CANCELLED", "DELETED"].includes(String(bill.status || "").toUpperCase()) ? `<div class="void">This bill was cancelled</div>` : ""}
         <div class="meta">
             <div><div class="meta-k">Invoice No</div><div class="meta-v">${escHtml(bill.bill_no)}</div></div>
             <div><div class="meta-k">Date</div><div class="meta-v">${escHtml(dt)}</div></div>
@@ -137,6 +139,7 @@ module.exports = async function handler(req, res) {
 </html>`);
     } catch (err) {
         res.setHeader("Content-Type", "text/plain; charset=utf-8");
-        return res.status(500).send("Unable to load receipt: " + err.message);
+        console.error("[receipt]", err.code || "", err.message);
+        return res.status(500).send("The receipt could not be loaded. Please try again in a minute.");
     }
 };
